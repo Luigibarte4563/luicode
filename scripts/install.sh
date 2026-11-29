@@ -113,6 +113,7 @@ REPO_RELEASES_FEED_URL="https://github.com/$REPO_SLUG/releases.atom"
 # macOS desktop app identifiers
 LUICODE_MACOS_BUNDLE_ID="luicode.installer"
 LUICODE_MACOS_OWNER_FILE=".luicode_owner"
+LUICODE_RELEASE_PIN_FILE="$HOME/.luicode/release.pin"
 
 parse_args() {
     while [ "$#" -gt 0 ]; do
