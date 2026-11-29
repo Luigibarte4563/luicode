@@ -1,6 +1,9 @@
 import asyncio
 import contextlib
 import os
+import shutil
+import subprocess
+import sys
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
@@ -25,6 +28,18 @@ os.environ.setdefault("MODEL", "nvidia_nim/test-model")
 os.environ["PTB_TIMEDELTA"] = "1"
 # Tests keep proxy authentication disabled unless a case enables it explicitly.
 os.environ["ANTHROPIC_AUTH_TOKEN"] = ""
+
+# Ensure uv is on PATH for installer tests and other subprocesses.
+# The CI environment installs uv via astral-sh/setup-uv, but the PATH may not
+# propagate to subprocesses spawned by pytest. Find uv and prepend its directory.
+_uv_path = shutil.which("uv") or (
+    subprocess.run([sys.executable, "-m", "uv", "--version"], capture_output=True, text=True).stdout
+    and shutil.which("uv")
+)
+if _uv_path:
+    uv_dir = os.path.dirname(_uv_path)
+    if uv_dir not in os.environ["PATH"]:
+        os.environ["PATH"] = f"{uv_dir}{os.pathsep}{os.environ['PATH']}"
 
 
 @pytest.fixture(autouse=True)
