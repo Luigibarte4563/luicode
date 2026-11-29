@@ -1,15 +1,55 @@
 import asyncio
 import threading
+from dataclasses import dataclass
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
 from luicode.application.errors import ApplicationUnavailableError
 from luicode.config.loader import ManagedConfigStore
+from luicode.config.settings import Settings
 from luicode.runtime.application import ApplicationRuntime
 from luicode.runtime.configuration import ConfigurationService
 from luicode.runtime.provider_manager import ProviderRuntimeManager
-from tests.runtime.test_application_runtime import TrackingFactory, _prepared, _settings
+
+
+def _settings(model: str) -> Settings:
+    return Settings().model_copy(
+        update={"model": model, "nvidia_nim_api_key": "test-key"}
+    )
+
+
+@dataclass
+class Prepared:
+    settings: Settings
+    path: str
+    pending_fields: tuple[str, ...] = ()
+    errors: tuple[str, ...] = ()
+    valid: bool = True
+    changed_keys: tuple[str, ...] = ()
+
+    def applied_response(self) -> dict:
+        if not self.valid:
+            return {"applied": False, "valid": False, "errors": list(self.errors), "pending_fields": []}
+        return {"applied": True, "valid": True, "errors": [], "pending_fields": list(self.pending_fields)}
+
+
+def _prepared(settings: Settings, path: str, pending_fields: tuple[str, ...] = ()) -> Prepared:
+    return Prepared(settings=settings, path=path, pending_fields=pending_fields, valid=True)
+
+
+@dataclass
+class TrackingFactory:
+    runtimes: list = None
+
+    def __post_init__(self):
+        self.runtimes = []
+
+    def __call__(self, settings: Settings):
+        from luicode.providers.runtime.runtime import ProviderRuntime
+        runtime = ProviderRuntime(settings)
+        self.runtimes.append(runtime)
+        return runtime
 
 
 @pytest.mark.asyncio
@@ -32,7 +72,6 @@ async def test_awaitable_restart_callback_is_not_executed_under_apply_lock(tmp_p
     runtime = ApplicationRuntime(
         manager,
         configuration=configuration,
-        transcriber=None,
         restart_callback=callback,
     )
     with patch(
@@ -82,7 +121,7 @@ async def test_cancelled_commit_settles_before_shutdown(tmp_path, pending, fail)
     configuration.commit.side_effect = commit
     restart = MagicMock(return_value=None)
     runtime = ApplicationRuntime(
-        manager, configuration=configuration, transcriber=None, restart_callback=restart
+        manager, configuration=configuration, restart_callback=restart
     )
     with patch(
         "luicode.runtime.application.check_credentials",
@@ -130,7 +169,6 @@ async def test_cancellation_at_finalization_handoff_prevents_persistence(
     runtime = ApplicationRuntime(
         manager,
         configuration=ConfigurationService(store),
-        transcriber=None,
         restart_callback=restart,
     )
     updates = {"PORT": "8123"} if restart_required else {"MODEL": "nvidia_nim/new"}
@@ -184,7 +222,7 @@ async def test_cancellation_waiting_for_replacement_does_not_persist(tmp_path):
     configuration.prepare.return_value = _prepared(
         _settings("nvidia_nim/new"), tmp_path
     )
-    runtime = ApplicationRuntime(manager, configuration=configuration, transcriber=None)
+    runtime = ApplicationRuntime(manager, configuration=configuration)
     with patch(
         "luicode.runtime.application.check_credentials",
         AsyncMock(return_value=()),
@@ -214,7 +252,6 @@ async def test_worker_commit_retains_ownership_against_queued_apply(
     runtime = ApplicationRuntime(
         manager,
         configuration=ConfigurationService(store),
-        transcriber=None,
         restart_callback=restart,
     )
     entered, release = threading.Event(), threading.Event()

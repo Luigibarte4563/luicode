@@ -18,8 +18,6 @@ dependencies = [
     "pydantic>=2.13.5",
     "python-dotenv>=1.2.2",
     "tiktoken>=0.13.0",
-    "python-telegram-bot>=22.8",
-    "discord.py>=2.7.1",
     "openai>=3.18.0",
     "loguru>=0.7.0",
     "aiohttp>=3.14.3",
@@ -34,10 +32,6 @@ dependencies = [
     "Pillow>=12.0.0; sys_platform == 'win32' or sys_platform == 'darwin'",
     "github-copilot-sdk==1.0.14",
     "simplejson>=4.1.2",
-    # NVIDIA NIM voice transcription ships in the standard installation.
-    "grpcio>=1.84.0",
-    "grpcio-tools>=1.81.1",
-    "nvidia-riva-client>=2.26.0",
 ]
 
 [project.urls]
@@ -68,16 +62,6 @@ luicode-upgrade = "luicode.cli.updater:luicode_upgrade"
 luicode-desktop = "luicode.cli.desktop_entrypoint:launch"
 
 [project.optional-dependencies]
-voice_local = [
-    "torch>=2.14.0",
-    "transformers>=5.17.0",
-    "accelerate>=1.15.0",
-    "librosa>=1.0.0",
-]
-browser = [
-    "browser-harness>=0.1.13",
-    "cdp-use>=1.4.5",
-]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/luicode"]
@@ -163,10 +147,8 @@ markers = [
     "live: opt-in local smoke tests that can touch real services",
     "interactive: smoke tests requiring manual user interaction",
     "provider: live provider checks",
-    "messaging: live messaging platform checks",
     "cli: CLI integration checks",
     "clients: client compatibility checks",
-    "voice: voice transcription checks",
     "contract: deterministic feature contract checks",
     "smoke_target(name): route a smoke test behind LUICODE_SMOKE_TARGETS",
     "xdist_group(name): group smoke provider items under pytest-xdist --dist=loadgroup",
@@ -176,14 +158,7 @@ markers = [
 python-version = "3.14"
 
 [tool.ty.analysis]
-# Optional voice_local extra: torch, transformers, librosa for local whisper transcription
-# Optional browser extra: browser-harness, cdp-use for browser automation
 allowed-unresolved-imports = [
-    "torch",
-    "transformers",
-    "librosa",
     "pystray",
     "PIL",
-    "browser_harness.**",
-    "cdp_use.**",
 ]

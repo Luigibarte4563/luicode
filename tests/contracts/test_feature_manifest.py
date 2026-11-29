@@ -2,7 +2,6 @@ import re
 from pathlib import Path
 
 from luicode.config.provider_catalog import PROVIDER_CATALOG
-from luicode.messaging.platforms.factory import create_messaging_components
 from luicode.providers.base import BaseProvider
 from luicode.providers.cloudflare import CloudflareProvider
 from luicode.providers.deepseek import DeepSeekProvider
@@ -89,8 +88,6 @@ def test_provider_and_platform_registries_include_builtins() -> None:
     assert issubclass(OpenAIChatProvider, BaseProvider)
     for provider_class in specialized_provider_classes.values():
         assert issubclass(provider_class, BaseProvider)
-
-    assert create_messaging_components("not-a-platform") is None
 
 
 def _collect_test_names(root: Path) -> set[str]:

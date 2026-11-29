@@ -45,7 +45,6 @@ from luicode.config.loader import clear_settings_cache
 from luicode.config.model_refs import parse_provider_type
 from luicode.config.paths import (
     codex_model_catalog_path,
-    messaging_state_dir_path,
 )
 from luicode.config.server_urls import local_admin_url, local_proxy_root_url
 from luicode.config.settings import Settings
@@ -53,21 +52,12 @@ from luicode.core.json_types import JsonObject
 from luicode.harnesses import (
     codex_integration,
 )
-from luicode.messaging.platforms import factory as messaging_platform_factory
-from luicode.messaging.platforms.factory import MessagingPlatformOptions
-from luicode.messaging.platforms.ports import (
-    MessagingPlatformComponents,
-    MessagingRuntime,
-)
-from luicode.messaging.voice import Transcriber
 from luicode.providers.credential_validation import (
     CredentialStatus,
     check_credentials,
 )
 
 if TYPE_CHECKING:
-    import luicode.cli.managed as cli_managed
-    import luicode.messaging.workflow as messaging_workflow_module
     from luicode.runtime.usage_sqlite import UsageDatabase
 
 from luicode.application.readiness import InitializationWait
@@ -189,10 +179,7 @@ class ApplicationRuntime:
         provider_manager: ProviderRuntimeManager,
         *,
         configuration: ConfigurationService,
-        transcriber: Transcriber | None,
         code_service: CodeService | None = None,
-        transcriber_factory: Callable[[Settings], Awaitable[Transcriber | None]]
-        | None = None,
         restart_callback: RestartCallback | None = None,
         connected_accounts: Mapping[str, ConnectedAccountPort] | None = None,
     ) -> None:
@@ -200,8 +187,6 @@ class ApplicationRuntime:
         self._configuration = configuration
         self._code_service = code_service
         self._folder_picker = NativeFolderPicker()
-        self._transcriber = transcriber
-        self._transcriber_factory = transcriber_factory
         self._restart_callback = restart_callback
         self._connected_accounts = dict(connected_accounts or {})
         self._connected_account_revisions = {
@@ -210,11 +195,6 @@ class ApplicationRuntime:
         }
         self._config_lock = asyncio.Lock()
         self._pending_fields: list[str] = []
-        self._messaging_runtime: MessagingRuntime | None = None
-        self._messaging_workflow: messaging_workflow_module.MessagingWorkflow | None = (
-            None
-        )
-        self._cli_manager: cli_managed.ManagedClaudeSessionManager | None = None
         self._started = False
         self._instance_id = uuid.uuid4().hex
         self._draining = False
@@ -228,10 +208,6 @@ class ApplicationRuntime:
         self._codex_update = IntegrationUpdate()
         self._jetbrains_update = IntegrationUpdate()
         self._http_ready = asyncio.Event()
-        self._messaging_state = (
-            "disabled" if self.settings.messaging_platform == "none" else "starting"
-        )
-        self._messaging_error: str | None = None
         self._usage_sink: UsageSink | None = None
         self._usage_events: EventPublisher | None = None
 
@@ -379,12 +355,6 @@ class ApplicationRuntime:
                             self._code_service.start(), name="luicode-code-startup"
                         )
                     )
-                self._startup_tasks.append(
-                    asyncio.create_task(
-                        self._start_messaging_if_configured(),
-                        name="luicode-messaging-startup",
-                    )
-                )
                 self._started = True
         except asyncio.CancelledError:
             await self.close()
@@ -776,10 +746,6 @@ class ApplicationRuntime:
                 "code": self._code_service.storage_status()
                 if self._code_service
                 else {"state": "disabled"},
-                "messaging": {
-                    "state": self._messaging_state,
-                    "message": self._messaging_error,
-                },
                 "integrations": {
                     "claude-vscode": self._claude_update.snapshot(),
                     "claude-desktop": self._desktop_update.snapshot(),
@@ -886,12 +852,6 @@ class ApplicationRuntime:
         return True
 
     async def stop_all(self) -> StopResult | None:
-        if self._messaging_workflow is not None:
-            outcome = await self._messaging_workflow.stop_all_tasks()
-            return StopResult(cancelled_count=outcome.cancelled_count)
-        if self._cli_manager is not None:
-            await self._cli_manager.stop_all()
-            return StopResult(source="cli_manager")
         return None
 
     async def _commit_admin_update(
@@ -919,136 +879,8 @@ class ApplicationRuntime:
             result["instance_id"] = self._instance_id
         return result
 
-    async def _start_messaging_if_configured(self) -> None:
-        if self.settings.messaging_platform == "none":
-            return
-        try:
-
-            def load_modules() -> None:
-                for name in ("cli.managed", "messaging.session", "messaging.workflow"):
-                    importlib.import_module(f"luicode.{name}")
-                importlib.import_module(
-                    f"luicode.messaging.platforms.{self.settings.messaging_platform}"
-                )
-
-            await run_sync_owned(load_modules)
-            if self._transcriber_factory is not None:
-                self._transcriber = await self._transcriber_factory(self.settings)
-            components = messaging_platform_factory.create_messaging_components(
-                self.settings.messaging_platform,
-                self._messaging_options(),
-            )
-            if components is not None:
-                await self._start_messaging_workflow(components)
-                self._messaging_state = "ready"
-            else:
-                self._messaging_state = "disabled"
-        except ImportError as exc:
-            self._messaging_state = "failed"
-            self._messaging_error = "Messaging could not start. Check its configuration and restart LUICODE."
-            cleaned = await self._cleanup_messaging()
-            if self.settings.log_api_error_tracebacks:
-                logger.warning("Messaging module import error: {}", exc)
-            else:
-                logger.warning(
-                    "Messaging module import error: exc_type={}",
-                    type(exc).__name__,
-                )
-            if not cleaned:
-                raise RuntimeError("Messaging startup cleanup incomplete") from exc
-        except Exception as exc:
-            self._messaging_state = "failed"
-            self._messaging_error = "Messaging could not start. Check its configuration and restart LUICODE."
-            cleaned = await self._cleanup_messaging()
-            if self.settings.log_api_error_tracebacks:
-                logger.error("Failed to start messaging platform: {}", exc)
-                logger.error(traceback.format_exc())
-            else:
-                logger.error(
-                    "Failed to start messaging platform: exc_type={}",
-                    type(exc).__name__,
-                )
-            if not cleaned:
-                raise RuntimeError("Messaging startup cleanup incomplete") from exc
-
-    def _messaging_options(self) -> MessagingPlatformOptions:
-        settings = self.settings
-        return MessagingPlatformOptions(
-            telegram_bot_token=settings.telegram_bot_token,
-            allowed_telegram_user_id=settings.allowed_telegram_user_id,
-            telegram_proxy_url=settings.telegram_proxy_url,
-            discord_bot_token=settings.discord_bot_token,
-            allowed_discord_channels=settings.allowed_discord_channels,
-            transcriber=self._transcriber,
-            messaging_rate_limit=settings.messaging_rate_limit,
-            messaging_rate_window=settings.messaging_rate_window,
-            log_raw_messaging_content=settings.log_raw_messaging_content,
-            log_messaging_error_details=settings.log_messaging_error_details,
-            log_api_error_tracebacks=settings.log_api_error_tracebacks,
-        )
-
-    async def _start_messaging_workflow(
-        self,
-        components: MessagingPlatformComponents,
-    ) -> None:
-        import luicode.cli.managed as cli_managed
-        import luicode.messaging.session as messaging_session
-        import luicode.messaging.workflow as messaging_workflow_module
-
-        settings = self.settings
-        self._messaging_runtime = components.runtime
-        workspace = (
-            os.path.abspath(settings.allowed_dir)
-            if settings.allowed_dir
-            else os.getcwd()
-        )
-        await run_sync_owned(partial(os.makedirs, workspace, exist_ok=True))
-        data_path = os.path.abspath(messaging_state_dir_path())
-        await run_sync_owned(partial(os.makedirs, data_path, exist_ok=True))
-        allowed_dirs = [workspace] if settings.allowed_dir else []
-
-        self._cli_manager = cli_managed.ManagedClaudeSessionManager(
-            workspace_path=workspace,
-            proxy_root_url=local_proxy_root_url(settings),
-            allowed_dirs=allowed_dirs,
-            auth_token=settings.proxy_auth_token,
-            log_raw_cli_diagnostics=settings.log_raw_cli_diagnostics,
-            log_messaging_error_details=settings.log_messaging_error_details,
-        )
-        session_store = await run_sync_owned(
-            partial(
-                messaging_session.SessionStore,
-                storage_path=os.path.join(data_path, "sessions.json"),
-                managed_message_cap=settings.max_message_log_entries_per_chat,
-            )
-        )
-        workflow = messaging_workflow_module.MessagingWorkflow(
-            platform_name=components.name,
-            outbound=components.outbound,
-            voice_cancellation=components.voice_cancellation,
-            cli_manager=self._cli_manager,
-            session_store=session_store,
-            debug_platform_edits=settings.debug_platform_edits,
-            debug_subagent_stack=settings.debug_subagent_stack,
-            log_raw_cli_diagnostics=settings.log_raw_cli_diagnostics,
-            log_messaging_error_details=settings.log_messaging_error_details,
-        )
-        self._messaging_workflow = workflow
-        workflow.restore()
-        components.runtime.on_message(workflow.handle_message)
-        await self._http_ready.wait()
-        if self._draining:
-            return
-        await components.runtime.start()
-        await workflow.repair_restored_statuses()
-        if components.startup_notice is not None:
-            await workflow.publish_startup_notice(components.startup_notice)
-        logger.info("{} platform started with messaging workflow", components.name)
-
     async def _close_owned_resources(self) -> bool:
         if not await best_effort("folder_picker.close", self._folder_picker.close()):
-            return False
-        if not await self._cleanup_messaging():
             return False
         verbose = self.settings.log_api_error_tracebacks
         if self._code_service is not None and not await best_effort(
@@ -1056,8 +888,6 @@ class ApplicationRuntime:
             self._code_service.close(),
             log_verbose_errors=verbose,
         ):
-            return False
-        if not await self._cleanup_transcriber():
             return False
         if self._usage_sink is not None and not await best_effort(
             "usage_sink.close", self._usage_sink.close()
@@ -1099,70 +929,3 @@ class ApplicationRuntime:
                 f"Provider {provider_id!r} does not support connected-account login."
             )
         return manager
-
-    async def _cleanup_messaging(self) -> bool:
-        verbose = self.settings.log_api_error_tracebacks
-        workflow = self._messaging_workflow
-        runtime = self._messaging_runtime
-        cli_manager = self._cli_manager
-
-        if runtime is not None:
-            quiesced = await best_effort(
-                "messaging_runtime.quiesce",
-                runtime.quiesce(),
-                log_verbose_errors=verbose,
-            )
-            if not quiesced:
-                # Delivery must remain available until ingress is known stopped.
-                # Retaining the graph lets the next close retry this exact gate.
-                return False
-
-        if workflow is not None:
-            closed = await best_effort(
-                "messaging_workflow.close",
-                workflow.close(),
-                log_verbose_errors=verbose,
-            )
-            if not closed:
-                # Active workflow tasks may still need delivery, transcription,
-                # CLI sessions, and providers while a later close retries drain.
-                return False
-            if self._messaging_workflow is workflow:
-                self._messaging_workflow = None
-            if self._cli_manager is cli_manager:
-                self._cli_manager = None
-        elif cli_manager is not None:
-            drained = await best_effort(
-                "cli_manager.stop_all",
-                cli_manager.stop_all(),
-                log_verbose_errors=verbose,
-            )
-            if not drained:
-                return False
-            if self._cli_manager is cli_manager:
-                self._cli_manager = None
-
-        if runtime is not None:
-            closed = await best_effort(
-                "messaging_runtime.close",
-                runtime.close(),
-                log_verbose_errors=verbose,
-            )
-            if not closed:
-                return False
-            if self._messaging_runtime is runtime:
-                self._messaging_runtime = None
-        return True
-
-    async def _cleanup_transcriber(self) -> bool:
-        transcriber = self._transcriber
-        if transcriber is None:
-            return True
-        closed = await best_effort(
-            "transcriber.close",
-            transcriber.close(),
-            log_verbose_errors=self.settings.log_api_error_tracebacks,
-        )
-        if closed and self._transcriber is transcriber:
-            self._transcriber = None
-        return closed

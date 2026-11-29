@@ -15,7 +15,6 @@ from pathlib import Path
 from typing import Protocol
 
 from luicode.api.ports import AdminRuntimePort
-from luicode.application.browser_agent.ports import ConfigValuesWriter
 from luicode.application.ports import (
     ModelCatalogPort,
     ProviderPort,
@@ -28,7 +27,7 @@ from luicode.runtime.provider_manager import ProviderRuntimeManager
 
 # (owner, ports it must satisfy)
 _OWNERS: tuple[tuple[type, tuple[type, ...]], ...] = (
-    (ApplicationRuntime, (AdminRuntimePort, TaskController, ConfigValuesWriter)),
+    (ApplicationRuntime, (AdminRuntimePort, TaskController)),
     (ProviderRuntimeManager, (RequestRuntimePort, ModelCatalogPort)),
     # Concrete providers derive from BaseProvider and must keep serving the
     # application's structural provider port.

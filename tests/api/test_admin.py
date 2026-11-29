@@ -127,7 +127,6 @@ def _clear_process_config(monkeypatch) -> None:
         "OLLAMA_API_KEY",
         "ANTHROPIC_AUTH_TOKEN",
         "PROXY_AUTH_ENABLED",
-        "TELEGRAM_PROXY_URL",
         "LUICODE_ENV_FILE",
         "CLOUDFLARE_API_TOKEN",
         "CLOUDFLARE_ACCOUNT_ID",
@@ -136,8 +135,6 @@ def _clear_process_config(monkeypatch) -> None:
         "HOST",
         "PORT",
         "LUICODE_OPEN_BROWSER",
-        "VOICE_NOTE_ENABLED",
-        "WHISPER_DEVICE",
         "LOG_FILE",
         "ZAI_BASE_URL",
         "CLAUDE_WORKSPACE",
@@ -164,7 +161,7 @@ def _catalog_proxy_env_keys() -> tuple[str, ...]:
 
 
 @pytest.mark.parametrize(
-    "path", ["/admin", "/admin/model_config", "/admin/messaging", "/admin/integrations"]
+    "path", ["/admin", "/admin/model_config", "/admin/integrations"]
 )
 def test_admin_page_is_loopback_only(monkeypatch, tmp_path, path):
     _set_home(monkeypatch, tmp_path)
@@ -728,7 +725,6 @@ def test_admin_config_masks_secrets_and_exposes_manifest(monkeypatch, tmp_path):
     assert "GEMINI_API_KEY" in keys
     assert "GROQ_API_KEY" in keys
     assert "SAMBANOVA_API_KEY" in keys
-    assert "TELEGRAM_PROXY_URL" in keys
     assert "CEREBRAS_API_KEY" in keys
     assert "OLLAMA_API_KEY" in keys
     assert "LUICODE_OPEN_BROWSER" in keys
@@ -743,13 +739,6 @@ def test_admin_config_masks_secrets_and_exposes_manifest(monkeypatch, tmp_path):
     assert auth_field["value"] == MASKED_SECRET
     assert auth_field["source"] == "default"
     assert auth_field["nullable"] is False
-    telegram_proxy_field = next(
-        field for field in body["fields"] if field["key"] == "TELEGRAM_PROXY_URL"
-    )
-    assert telegram_proxy_field["secret"] is True
-    assert telegram_proxy_field["value"] is None
-    assert telegram_proxy_field["configured"] is False
-    assert telegram_proxy_field["nullable"] is True
     assert body["paths"] == {"managed": str(tmp_path / ".luicode" / ".env")}
     catalog_smoke_keys = {
         f"LUICODE_SMOKE_MODEL_{provider_id.upper()}" for provider_id in PROVIDER_CATALOG
@@ -837,13 +826,9 @@ def test_admin_config_masks_secrets_and_exposes_manifest(monkeypatch, tmp_path):
     }
     assert {
         "ANTHROPIC_AUTH_TOKEN",
-        "DEBUG_PLATFORM_EDITS",
-        "DEBUG_SUBAGENT_STACK",
         "LOG_RAW_API_PAYLOADS",
         "LOG_API_ERROR_TRACEBACKS",
-        "LOG_RAW_MESSAGING_CONTENT",
         "LOG_RAW_CLI_DIAGNOSTICS",
-        "LOG_MESSAGING_ERROR_DETAILS",
     } <= restart_required
 
 
@@ -1055,48 +1040,6 @@ def test_admin_rejects_invalid_provider_progress_timeout_without_writing(
     assert any("PROVIDER_PROGRESS_TIMEOUT" in error for error in body["errors"])
     managed_env = tmp_path / ".luicode" / ".env"
     assert "PROVIDER_PROGRESS_TIMEOUT=" not in managed_env.read_text(encoding="utf-8")
-
-
-def test_admin_apply_masks_telegram_proxy_credentials(monkeypatch, tmp_path):
-    _set_home(monkeypatch, tmp_path)
-    _clear_process_config(monkeypatch)
-    app = create_test_app()
-    proxy_url = "https://user:password@proxy.example:8443"
-
-    response = _local_client(app).post(
-        "/admin/api/config/apply",
-        json={"values": {"TELEGRAM_PROXY_URL": proxy_url}},
-    )
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["applied"] is True
-    assert "TELEGRAM_PROXY_URL=********" in body["env_preview"]
-    assert proxy_url not in body["env_preview"]
-    env_file = tmp_path / ".luicode" / ".env"
-    text = env_file.read_text(encoding="utf-8")
-    assert f"TELEGRAM_PROXY_URL={proxy_url}" in text
-
-
-def test_admin_apply_null_removes_optional_secret(monkeypatch, tmp_path):
-    _set_home(monkeypatch, tmp_path)
-    _clear_process_config(monkeypatch)
-    env_file = tmp_path / ".luicode" / ".env"
-    env_file.parent.mkdir(parents=True)
-    env_file.write_text(
-        "LUICODE_CONFIG_SCHEMA=1\nTELEGRAM_PROXY_URL=https://secret.invalid\n",
-        encoding="utf-8",
-    )
-    app = create_test_app()
-
-    response = _local_client(app).post(
-        "/admin/api/config/apply",
-        json={"values": {"TELEGRAM_PROXY_URL": None}},
-    )
-
-    assert response.status_code == 200
-    assert response.json()["applied"] is True
-    assert "TELEGRAM_PROXY_URL=" not in env_file.read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("submitted", [MASKED_SECRET, "", "   "])
@@ -1555,90 +1498,13 @@ def test_admin_apply_writes_cloudflare_fields_and_masks_preview(monkeypatch, tmp
     assert "CLOUDFLARE_ACCOUNT_ID=cf-account" in text
 
 
-def test_admin_apply_writes_huggingface_key_and_masks_preview(monkeypatch, tmp_path):
-    _set_home(monkeypatch, tmp_path)
-    _clear_process_config(monkeypatch)
-    app = create_test_app()
-
-    response = _local_client(app).post(
-        "/admin/api/config/apply",
-        json={
-            "values": {
-                "MODEL": "huggingface/openai/gpt-oss-120b:fastest",
-                "HUGGINGFACE_API_KEY": "hf-secret",
-            }
-        },
-    )
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["applied"] is True
-    assert body["pending_fields"] == ["HUGGINGFACE_API_KEY"]
-    assert "HUGGINGFACE_API_KEY=********" in body["env_preview"]
-    env_file = tmp_path / ".luicode" / ".env"
-    text = env_file.read_text(encoding="utf-8")
-    assert "MODEL=huggingface/openai/gpt-oss-120b:fastest" in text
-    assert "HUGGINGFACE_API_KEY=hf-secret" in text
-
-
-@pytest.mark.parametrize(
-    ("device", "credential_key"),
-    [
-        ("nvidia_nim", "NVIDIA_NIM_API_KEY"),
-        ("cpu", "HUGGINGFACE_API_KEY"),
-    ],
-)
-def test_admin_key_change_requires_restart_for_active_voice_backend(
-    monkeypatch,
-    tmp_path,
-    device,
-    credential_key,
-):
-    _set_home(monkeypatch, tmp_path)
-    _clear_process_config(monkeypatch)
-    env_file = tmp_path / ".luicode" / ".env"
-    env_file.parent.mkdir(parents=True)
-    env_file.write_text(
-        "\n".join(
-            [
-                "VOICE_NOTE_ENABLED=true",
-                f"WHISPER_DEVICE={device}",
-                f"{credential_key}=old-key",
-                "",
-            ]
-        ),
-        encoding="utf-8",
-    )
-    app = create_test_app()
-
-    response = _local_client(app).post(
-        "/admin/api/config/apply",
-        json={"values": {credential_key: "new-key"}},
-    )
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["applied"] is True
-    assert body["pending_fields"] == [credential_key]
-    assert body["restart"] == {
-        "required": True,
-        "automatic": False,
-        "admin_url": None,
-        "fields": [credential_key],
-    }
-
-
 @pytest.mark.parametrize(
     ("key", "initial", "updated"),
     [
         ("ANTHROPIC_AUTH_TOKEN", "old-token", "new-token"),
-        ("DEBUG_PLATFORM_EDITS", "true", "false"),
-        ("DEBUG_SUBAGENT_STACK", "true", "false"),
         ("LOG_RAW_API_PAYLOADS", "true", "false"),
         ("LOG_API_ERROR_TRACEBACKS", "true", "false"),
-        ("LOG_RAW_MESSAGING_CONTENT", "true", "false"),
         ("LOG_RAW_CLI_DIAGNOSTICS", "true", "false"),
-        ("LOG_MESSAGING_ERROR_DETAILS", "true", "false"),
     ],
 )
 def test_admin_constructor_captured_setting_requires_restart(
@@ -2074,22 +1940,20 @@ def test_admin_migration_removes_blank_required_managed_values(monkeypatch, tmp_
     env_file = tmp_path / ".luicode" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text(
-        "MESSAGING_PLATFORM=\nWHISPER_DEVICE=\n",
+        "ANTHROPIC_AUTH_TOKEN=\n",
         encoding="utf-8",
     )
     app = create_test_app()
 
     response = _local_client(app).post(
         "/admin/api/config/apply",
-        json={"values": {"NVIDIA_NIM_API_KEY": "nim-secret"}},
+        json={"values": {"ANTHROPIC_AUTH_TOKEN": "new-token"}},
     )
 
     assert response.status_code == 200
     assert response.json()["applied"] is True
     managed_text = (tmp_path / ".luicode" / ".env").read_text("utf-8")
-    assert "NVIDIA_NIM_API_KEY=nim-secret" in managed_text
-    assert "MESSAGING_PLATFORM=" not in managed_text
-    assert "WHISPER_DEVICE=" not in managed_text
+    assert "ANTHROPIC_AUTH_TOKEN=new-token" in managed_text
 
 
 def test_admin_migrates_empty_auth_token_to_explicit_disabled_state(
@@ -2136,7 +2000,7 @@ def test_admin_apply_rejects_missing_required_value_without_writing(
     _clear_process_config(monkeypatch)
     env_file = tmp_path / ".luicode" / ".env"
     env_file.parent.mkdir(parents=True)
-    original = "ANTHROPIC_AUTH_TOKEN=\nMESSAGING_PLATFORM=none\n"
+    original = "LOG_LEVEL=INFO\n"
     env_file.write_text(original, encoding="utf-8")
     app = create_test_app()
     _local_client(app).get("/admin/api/config")
@@ -2144,14 +2008,14 @@ def test_admin_apply_rejects_missing_required_value_without_writing(
 
     response = _local_client(app).post(
         "/admin/api/config/apply",
-        json={"values": {"MESSAGING_PLATFORM": submitted}},
+        json={"values": {"LOG_LEVEL": submitted}},
     )
 
     assert response.status_code == 200
     body = response.json()
     assert body["applied"] is False
     assert body["valid"] is False
-    assert f"MESSAGING_PLATFORM: {message}" in body["errors"]
+    assert f"LOG_LEVEL: {message}" in body["errors"]
     assert env_file.read_bytes() == baseline
 
 

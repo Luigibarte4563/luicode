@@ -125,9 +125,6 @@ def test_settings_defaults_are_valid_and_nonempty() -> None:
     assert settings.http_read_timeout == 120.0
     assert settings.http_write_timeout == 10.0
     assert settings.http_connect_timeout == HTTP_CONNECT_TIMEOUT_DEFAULT
-    assert settings.voice_note_enabled is True
-    assert settings.whisper_device == "cpu"
-    assert settings.whisper_model == "base"
     assert settings.enable_web_server_tools is True
     assert settings.proxy_auth_enabled is False
     assert settings.proxy_auth_token == "luicode"
@@ -225,8 +222,6 @@ def test_loader_rejects_invalid_provider_progress_timeout(value: str) -> None:
         "GROQ_API_KEY",
         "OPENROUTER_PROXY",
         "MODEL_OPUS",
-        "TELEGRAM_BOT_TOKEN",
-        "ALLOWED_DIR",
     ],
 )
 def test_optional_blank_process_values_normalize_to_none(key: str) -> None:
@@ -458,7 +453,6 @@ def test_optional_strings_share_one_normalization_rule() -> None:
     assert settings.groq_api_key == "key"
     assert settings.open_router_proxy is None
     assert settings.model_opus is None
-    assert settings.allowed_dir is None
 
 
 @pytest.mark.parametrize("value", [None, "", "   ", (), []])
@@ -499,7 +493,7 @@ def test_model_fallbacks_reject_blank_and_duplicate_members(value: str) -> None:
 
 @pytest.mark.parametrize(
     "field",
-    ["MODEL", "HOST", "WHISPER_MODEL", "LOG_LEVEL", "ANTHROPIC_AUTH_TOKEN"],
+    ["MODEL", "HOST", "LOG_LEVEL", "ANTHROPIC_AUTH_TOKEN"],
 )
 def test_required_strings_reject_blank(field: str) -> None:
     with pytest.raises(ValidationError):

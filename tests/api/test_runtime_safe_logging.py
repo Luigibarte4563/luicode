@@ -5,40 +5,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from luicode.config.settings import Settings
-from luicode.runtime.application import ApplicationRuntime, best_effort
-from luicode.runtime.configuration import ConfigurationService
-from luicode.runtime.provider_manager import ProviderRuntimeManager
-
-
-@pytest.mark.asyncio
-async def test_messaging_start_failure_default_logs_exclude_traceback(caplog):
-    settings = Settings().model_copy(
-        update={
-            "messaging_platform": "telegram",
-            "telegram_bot_token": "t",
-            "allowed_telegram_user_id": "1",
-            "log_api_error_tracebacks": False,
-        }
-    )
-    runtime = ApplicationRuntime(
-        ProviderRuntimeManager(settings),
-        configuration=AsyncMock(spec=ConfigurationService),
-        transcriber=None,
-    )
-
-    with (
-        patch(
-            "luicode.runtime.application.messaging_platform_factory.create_messaging_components",
-            side_effect=RuntimeError("SECRET_RUNTIME_DETAIL"),
-        ),
-        caplog.at_level(logging.ERROR),
-    ):
-        await runtime._start_messaging_if_configured()
-
-    blob = " | ".join(record.getMessage() for record in caplog.records)
-    assert "SECRET_RUNTIME_DETAIL" not in blob
-    assert "exc_type=RuntimeError" in blob
+from luicode.runtime.application import best_effort
 
 
 @pytest.mark.asyncio

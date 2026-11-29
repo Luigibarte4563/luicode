@@ -43,7 +43,7 @@ jobs:
       - name: Run smoke
         env:
           LUICODE_LIVE_SMOKE: "1"
-          LUICODE_SMOKE_TARGETS: "auth,config,extensibility,messaging"
+          LUICODE_SMOKE_TARGETS: "auth,config,extensibility"
           LUICODE_ALLOW_NO_PROVIDER_SMOKE: "1"
         run: uv run --locked pytest smoke -n 0 -s --tb=short
 

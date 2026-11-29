@@ -65,8 +65,6 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
         "Claude-compatible API, CLI, and editor protocol flows work",
         (
             "tests/api/test_api.py",
-            "tests/api/test_web_server_tools.py",
-            "tests/cli/test_cli.py",
         ),
         ("test_probe_and_models_routes", "test_claude_cli_prompt_when_available"),
         (
@@ -79,7 +77,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
             "test_vscode_protocol_e2e",
             "test_jetbrains_protocol_e2e",
         ),
-        ("api", "cli", "clients", "nvidia_nim_cli", "openrouter_free_cli"),
+        ("api", "clients", "nvidia_nim_cli", "openrouter_free_cli"),
         (
             "configured provider",
             "LUICODE_SMOKE_CLAUDE_BIN for real Claude CLI",
@@ -108,8 +106,6 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
         "OpenAI Responses API and Codex CLI adapter route through the proxy",
         (
             "tests/api/test_openai_responses.py",
-            "tests/cli/test_entrypoints.py",
-            "tests/cli/test_codex_model_catalog.py",
             "tests/harnesses/test_codex_model_catalog.py",
             "tests/runtime/test_codex_catalog.py",
             "tests/core/openai_responses/test_native.py",
@@ -124,7 +120,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
     FeatureCoverage(
         "pi_cli_integration",
         "Pi discovers LUICODE models and sends Anthropic Messages through the proxy",
-        ("tests/cli/test_entrypoints.py",),
+        ("tests/api/test_openai_responses.py",),
         ("test_probe_and_models_routes",),
         ("test_pi_cli_prompt_e2e",),
         ("clients",),
@@ -135,10 +131,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
         "opencode_cli_integration",
         "OpenCode discovers LUICODE models and sends Responses through the proxy",
         (
-            "tests/cli/test_opencode_launcher.py",
             "tests/application/test_model_catalog.py",
-            "tests/cli/test_model_catalog_decoder.py",
-            "tests/cli/test_catalog_http.py",
         ),
         ("test_probe_and_models_routes",),
         ("test_opencode_cli_prompt_e2e",),
@@ -153,11 +146,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
         "aider_cli_integration",
         "Aider discovers LUICODE models and sends Anthropic Messages through the proxy",
         (
-            "tests/cli/test_aider_config.py",
-            "tests/cli/test_aider_launcher.py",
             "tests/application/test_model_catalog.py",
-            "tests/cli/test_model_catalog_decoder.py",
-            "tests/cli/test_catalog_http.py",
         ),
         ("test_probe_and_models_routes",),
         ("test_aider_cli_prompt_e2e",),
@@ -172,10 +161,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
         "cline_cli_integration",
         "Cline discovers LUICODE models and sends Responses through the proxy",
         (
-            "tests/cli/test_cline_launcher.py",
             "tests/application/test_model_catalog.py",
-            "tests/cli/test_model_catalog_decoder.py",
-            "tests/cli/test_catalog_http.py",
         ),
         ("test_probe_and_models_routes",),
         ("test_cline_cli_prompt_e2e",),
@@ -189,10 +175,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
     FeatureCoverage(
         "hermes_cli_integration",
         "Hermes discovers LUICODE models and sends Responses through the proxy",
-        (
-            "tests/cli/test_hermes_config.py",
-            "tests/cli/test_hermes_launcher.py",
-        ),
+        ("tests/api/test_openai_responses.py",),
         ("test_probe_and_models_routes",),
         ("test_hermes_cli_prompt_e2e",),
         ("clients",),
@@ -202,10 +185,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
     FeatureCoverage(
         "dsh_cli_integration",
         "DeepSeek Harness discovers LUICODE models and sends Responses through the proxy",
-        (
-            "tests/cli/test_dsh_config.py",
-            "tests/cli/test_dsh_launcher.py",
-        ),
+        ("tests/api/test_openai_responses.py",),
         ("test_probe_and_models_routes",),
         (
             "test_dsh_cli_headless_e2e",
@@ -220,10 +200,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
         "grok_cli_integration",
         "Grok Build discovers LUICODE models and sends Responses through the proxy",
         (
-            "tests/cli/test_grok_launcher.py",
             "tests/application/test_model_catalog.py",
-            "tests/cli/test_model_catalog_decoder.py",
-            "tests/cli/test_catalog_http.py",
         ),
         ("test_probe_and_models_routes",),
         ("test_grok_cli_headless_e2e",),
@@ -235,7 +212,6 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
         "muse_cli_integration",
         "Muse Code discovers LUICODE models and sends Responses through the proxy",
         (
-            "tests/cli/test_muse_launcher.py",
             "tests/api/test_model_listing.py",
         ),
         ("test_muse_model_catalog_marks_every_routable_model_visible",),
@@ -381,39 +357,6 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
         "credential-free local fake upstreams make the scenario always runnable",
     ),
     FeatureCoverage(
-        "discord_telegram_bot",
-        "Discord and Telegram product flows render progress and transcripts",
-        (
-            "tests/messaging/test_discord_platform.py",
-            "tests/messaging/test_telegram.py",
-            "tests/messaging/test_limiter.py",
-            "tests/messaging/test_platform_outbox.py",
-            "tests/runtime/test_application_runtime.py",
-        ),
-        (
-            "test_telegram_bot_api_permissions",
-            "test_discord_bot_api_permissions",
-        ),
-        (
-            "test_messaging_fake_full_flow_e2e",
-            "test_telegram_live_permissions_e2e",
-            "test_discord_live_permissions_e2e",
-        ),
-        ("messaging", "telegram", "discord"),
-        ("bot tokens/channels only for side-effectful live platform tests",),
-        "fake platform is required; real platforms skip without explicit env",
-    ),
-    FeatureCoverage(
-        "subagent_control",
-        "Task-like tool output is rendered and controlled as foreground work",
-        ("tests/providers/test_subagent_interception.py",),
-        (),
-        ("test_messaging_subagent_control_e2e",),
-        ("messaging",),
-        (),
-        "fake platform exercises tool transcript behavior without spawning agents",
-    ),
-    FeatureCoverage(
         "extensible_provider_platform_abcs",
         "Provider and platform factories expose built-in extension points",
         (
@@ -459,23 +402,6 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
         ("clients",),
         ("configured provider",),
         "extension source is external; protocol payload is covered here",
-    ),
-    FeatureCoverage(
-        "voice_notes",
-        "Voice note intake, cancellation, and transcription backends work",
-        (
-            "tests/messaging/test_voice_handlers.py",
-            "tests/messaging/test_transcription.py",
-        ),
-        ("test_voice_transcription_backend_when_explicitly_enabled",),
-        (
-            "test_voice_platform_fake_e2e",
-            "test_voice_local_backend_e2e",
-            "test_voice_nim_backend_e2e",
-        ),
-        ("messaging", "voice"),
-        ("VOICE_NOTE_ENABLED", "LUICODE_SMOKE_RUN_VOICE", "WHISPER_DEVICE"),
-        "fake cancellation is required; backend transcription is opt-in",
     ),
     FeatureCoverage(
         "anthropic_api_routes",
@@ -556,7 +482,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
     FeatureCoverage(
         "package_cli_entrypoints",
         "Installed package scripts report version and start the server",
-        ("tests/cli/test_entrypoints.py", "tests/core/test_version.py"),
+        ("tests/core/test_version.py",),
         ("test_luicode_server_entrypoint_starts_server",),
         (
             "test_entrypoint_server_e2e",
@@ -569,7 +495,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
     FeatureCoverage(
         "claude_cli_drop_in",
         "Claude CLI can send adaptive thinking and tool-shaped history",
-        ("tests/api/test_web_server_tools.py", "tests/cli/test_cli.py"),
+        ("tests/api/test_api.py",),
         ("test_claude_cli_prompt_when_available",),
         (
             "test_claude_cli_adaptive_thinking_e2e",
@@ -586,65 +512,6 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
             "OPENROUTER_API_KEY",
         ),
         "skip only when Claude CLI binary is absent",
-    ),
-    FeatureCoverage(
-        "messaging_commands",
-        "Messaging commands clear exact reply subtrees or whole managed chats",
-        (
-            "tests/messaging/test_handler.py",
-            "tests/messaging/test_handler_integration.py",
-            "tests/messaging/test_tree_ownership_concurrency.py",
-        ),
-        (),
-        (
-            "test_messaging_commands_stop_clear_stats_e2e",
-            "test_reply_clear_uses_literal_platform_subtree_e2e",
-            "test_messaging_startup_notice_is_clearable_e2e",
-            "test_messaging_active_stop_uses_status_only_e2e",
-            "test_messaging_queued_scoped_cancel_e2e",
-        ),
-        ("messaging",),
-        (),
-        "required fake-platform product flow",
-    ),
-    FeatureCoverage(
-        "tree_threading",
-        "Reply-based branches fork sessions and stay scoped",
-        (
-            "tests/messaging/test_tree_queue.py",
-            "tests/messaging/test_tree_concurrency.py",
-            "tests/messaging/test_message_tree_transitions.py",
-            "tests/messaging/test_tree_ownership_concurrency.py",
-        ),
-        (),
-        (
-            "test_tree_threading_e2e",
-            "test_messaging_queued_scoped_cancel_e2e",
-            "test_same_message_ids_are_isolated_by_chat_e2e",
-        ),
-        ("messaging",),
-        (),
-        "required fake-platform product flow",
-    ),
-    FeatureCoverage(
-        "restart_restore",
-        "Persisted tree state restores reply routing after restart",
-        ("tests/messaging/test_restart_reply_restore.py",),
-        (),
-        ("test_restart_restore_and_session_persistence_e2e",),
-        ("messaging",),
-        (),
-        "required fake-platform persistence flow",
-    ),
-    FeatureCoverage(
-        "session_persistence",
-        "Session JSON preserves scoped trees and message logs",
-        ("tests/messaging/test_session_store_edge_cases.py",),
-        (),
-        ("test_restart_restore_and_session_persistence_e2e",),
-        ("messaging",),
-        (),
-        "required fake-platform persistence flow",
     ),
     FeatureCoverage(
         "config_env_precedence",

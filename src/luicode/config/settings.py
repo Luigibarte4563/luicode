@@ -329,18 +329,6 @@ class Settings(BaseModel):
         default=None, validation_alias="OLLAMA_API_KEY"
     )
 
-    # ==================== Messaging Platform Selection ====================
-    # Valid: "telegram" | "discord" | "none"
-    messaging_platform: NonEmptyString = Field(
-        default="discord", validation_alias="MESSAGING_PLATFORM"
-    )
-    messaging_rate_limit: int = Field(
-        default=1, validation_alias="MESSAGING_RATE_LIMIT"
-    )
-    messaging_rate_window: float = Field(
-        default=1.0, validation_alias="MESSAGING_RATE_WINDOW"
-    )
-
     # ==================== NVIDIA NIM Config ====================
     nvidia_nim_api_key: OptionalNonEmptyString = Field(
         default=None,
@@ -647,36 +635,6 @@ class Settings(BaseModel):
         default=False, validation_alias="WEB_FETCH_ALLOW_PRIVATE_NETWORKS"
     )
 
-    # ==================== Browser Agent (Jev Ultrafast browse_web) ====================
-    # Off by default; only the Admin Connect flow may enable it (SEC-1).
-    jev_enabled: bool = Field(default=False, validation_alias="JEV_ENABLED")
-    # Key for Jev's TypeSafe action model.
-    typesafe_api_key: OptionalNonEmptyString = Field(
-        default=None, validation_alias="TYPESAFE_API_KEY"
-    )
-    # Key for Jev's optional OpenAI-compatible text-writing helper.
-    text_model_api_key: OptionalNonEmptyString = Field(
-        default=None, validation_alias="TEXT_MODEL_API_KEY"
-    )
-    # Model used only when a field value must be written.
-    jev_text_model: NonEmptyString = Field(
-        default="inception/mercury-2.5", validation_alias="JEV_TEXT_MODEL"
-    )
-    # Comma-separated hostname allowlist; unset requires per-domain approval.
-    # None means "no allowlist configured", which is not the same as an empty
-    # string, so this uses the project's optional-secret idiom.
-    jev_allowed_domains: OptionalNonEmptyString = Field(
-        default=None, validation_alias="JEV_ALLOWED_DOMAINS"
-    )
-    # Per-task step cap applied by LUICODE, independent of Jev's own MAX_STEPS.
-    jev_max_steps: int = Field(default=30, validation_alias="JEV_MAX_STEPS")
-    # Per-task wall-clock cap.
-    jev_timeout_seconds: int = Field(default=60, validation_alias="JEV_TIMEOUT_SECONDS")
-    # Run Jev in a separate Chrome profile so it never touches logged-in sessions.
-    jev_dedicated_profile: bool = Field(
-        default=True, validation_alias="JEV_DEDICATED_PROFILE"
-    )
-
     # ==================== Debug / diagnostic logging (avoid sensitive content) ====================
     # Minimum log level for the JSON file sink (DEBUG, INFO, WARNING, ERROR, CRITICAL).
     log_level: NonEmptyString = Field(default="INFO", validation_alias="LOG_LEVEL")
@@ -691,69 +649,13 @@ class Settings(BaseModel):
     log_api_error_tracebacks: bool = Field(
         default=False, validation_alias="LOG_API_ERROR_TRACEBACKS"
     )
-    # When false (default), messaging logs omit text/transcription previews (metadata only).
-    log_raw_messaging_content: bool = Field(
-        default=False, validation_alias="LOG_RAW_MESSAGING_CONTENT"
-    )
     # When true, log full Claude CLI stderr, non-JSON lines, and parser error text.
     log_raw_cli_diagnostics: bool = Field(
         default=False, validation_alias="LOG_RAW_CLI_DIAGNOSTICS"
     )
-    # When true, log exception text / CLI error strings in messaging (may leak user content).
-    log_messaging_error_details: bool = Field(
-        default=False, validation_alias="LOG_MESSAGING_ERROR_DETAILS"
-    )
-    debug_platform_edits: bool = Field(
-        default=False, validation_alias="DEBUG_PLATFORM_EDITS"
-    )
-    debug_subagent_stack: bool = Field(
-        default=False, validation_alias="DEBUG_SUBAGENT_STACK"
-    )
 
     # ==================== NIM Settings ====================
     nim: NimSettings = Field(default_factory=NimSettings)
-
-    # ==================== Voice Note Transcription ====================
-    voice_note_enabled: bool = Field(
-        default=True, validation_alias="VOICE_NOTE_ENABLED"
-    )
-    # Device: "cpu" | "cuda" | "nvidia_nim"
-    # - "cpu"/"cuda": local Whisper (requires voice_local extra: uv sync --extra voice_local)
-    # - "nvidia_nim": NVIDIA NIM Whisper API (included in the standard installation)
-    whisper_device: NonEmptyString = Field(
-        default="cpu", validation_alias="WHISPER_DEVICE"
-    )
-    # Whisper model ID or short name (for local Whisper) or NVIDIA NIM model (for nvidia_nim)
-    # Local Whisper: "tiny", "base", "small", "medium", "large-v2", "large-v3", "large-v3-turbo"
-    # NVIDIA NIM: "nvidia/parakeet-ctc-1.1b-asr", "openai/whisper-large-v3", etc.
-    whisper_model: NonEmptyString = Field(
-        default="base", validation_alias="WHISPER_MODEL"
-    )
-    # ==================== Bot Wrapper Config ====================
-    telegram_bot_token: OptionalNonEmptyString = Field(
-        default=None,
-        validation_alias="TELEGRAM_BOT_TOKEN",
-    )
-    allowed_telegram_user_id: OptionalNonEmptyString = Field(
-        default=None,
-        validation_alias="ALLOWED_TELEGRAM_USER_ID",
-    )
-    telegram_proxy_url: OptionalNonEmptyString = Field(
-        default=None, validation_alias="TELEGRAM_PROXY_URL"
-    )
-    discord_bot_token: OptionalNonEmptyString = Field(
-        default=None, validation_alias="DISCORD_BOT_TOKEN"
-    )
-    allowed_discord_channels: OptionalNonEmptyString = Field(
-        default=None, validation_alias="ALLOWED_DISCORD_CHANNELS"
-    )
-    allowed_dir: OptionalNonEmptyString = Field(
-        default=None,
-        validation_alias="ALLOWED_DIR",
-    )
-    max_message_log_entries_per_chat: int | None = Field(
-        default=None, validation_alias="MAX_MESSAGE_LOG_ENTRIES_PER_CHAT"
-    )
 
     # ==================== Server ====================
     # Loopback by default: this proxy can spend the configured provider
@@ -773,13 +675,6 @@ class Settings(BaseModel):
         validation_alias="ANTHROPIC_AUTH_TOKEN",
     )
 
-    @field_validator("max_message_log_entries_per_chat", mode="before")
-    @classmethod
-    def parse_optional_log_cap(cls, v: object) -> object:
-        if v == "" or v is None:
-            return None
-        return v
-
     @field_validator("log_level")
     @classmethod
     def validate_log_level(cls, v: str) -> str:
@@ -798,38 +693,6 @@ class Settings(BaseModel):
             raise ValueError("REASONING_POLICY cannot inherit")
         return value
 
-    @field_validator("whisper_device")
-    @classmethod
-    def validate_whisper_device(cls, v: str) -> str:
-        if v not in ("cpu", "cuda", "nvidia_nim"):
-            raise ValueError(
-                f"whisper_device must be 'cpu', 'cuda', or 'nvidia_nim', got {v!r}"
-            )
-        return v
-
-    @field_validator("messaging_platform")
-    @classmethod
-    def validate_messaging_platform(cls, v: str) -> str:
-        if v not in ("telegram", "discord", "none"):
-            raise ValueError(
-                f"messaging_platform must be 'telegram', 'discord', or 'none', got {v!r}"
-            )
-        return v
-
-    @field_validator("messaging_rate_limit")
-    @classmethod
-    def validate_messaging_rate_limit(cls, v: int) -> int:
-        if v <= 0:
-            raise ValueError("messaging_rate_limit must be > 0")
-        return v
-
-    @field_validator("messaging_rate_window")
-    @classmethod
-    def validate_messaging_rate_window(cls, v: float) -> float:
-        if v <= 0:
-            raise ValueError("messaging_rate_window must be > 0")
-        return float(v)
-
     @field_validator("web_fetch_allowed_schemes")
     @classmethod
     def validate_web_fetch_allowed_schemes(cls, v: str) -> str:
@@ -842,47 +705,6 @@ class Settings(BaseModel):
                     f"Invalid URL scheme in web_fetch_allowed_schemes: {scheme!r}"
                 )
         return ",".join(schemes)
-
-    @field_validator("jev_max_steps")
-    @classmethod
-    def validate_jev_max_steps(cls, v: int) -> int:
-        if v <= 0:
-            raise ValueError("jev_max_steps must be > 0")
-        return v
-
-    @field_validator("jev_timeout_seconds")
-    @classmethod
-    def validate_jev_timeout_seconds(cls, v: int) -> int:
-        if v <= 0:
-            raise ValueError("jev_timeout_seconds must be > 0")
-        return v
-
-    @field_validator("jev_allowed_domains")
-    @classmethod
-    def validate_jev_allowed_domains(cls, v: str | None) -> str | None:
-        """Accept literal hostnames only; wildcards and schemes are rejected."""
-        if v is None:
-            return None
-        domains: list[str] = []
-        for part in v.split(","):
-            entry = part.strip()
-            if not entry:
-                continue
-            if any(character in entry for character in ":/\\?#@*"):
-                raise ValueError(
-                    f"Invalid JEV_ALLOWED_DOMAINS entry {entry!r}: use a literal "
-                    "hostname without a scheme, port, path, or wildcard."
-                )
-            try:
-                domain = entry.encode("idna").decode("ascii").lower()
-            except UnicodeError as exc:
-                raise ValueError(
-                    f"Invalid JEV_ALLOWED_DOMAINS entry {entry!r}: not a hostname."
-                ) from exc
-            domains.append(domain)
-        if len(domains) != len(set(domains)):
-            raise ValueError("JEV_ALLOWED_DOMAINS must not contain duplicates.")
-        return ",".join(domains)
 
     @field_validator(
         "model", "model_fable", "model_opus", "model_sonnet", "model_haiku"
@@ -917,15 +739,4 @@ class Settings(BaseModel):
             )
         return self
 
-    @model_validator(mode="after")
-    def check_nvidia_nim_api_key(self) -> Settings:
-        if (
-            self.voice_note_enabled
-            and self.whisper_device == "nvidia_nim"
-            and self.nvidia_nim_api_key is None
-        ):
-            raise ValueError(
-                "NVIDIA_NIM_API_KEY is required when WHISPER_DEVICE is 'nvidia_nim'. "
-                "Set it in the Admin UI."
-            )
-        return self
+    

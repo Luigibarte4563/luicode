@@ -37,7 +37,6 @@ LUICODE_MACOS_OWNER_FILE=".luicode-owner"
 LUICODE_COMMANDS="luicode-desktop luicode-server luicode-claude luicode-codex luicode-pi luicode-opencode luicode-cline luicode-hermes luicode-dsh luicode-grok luicode-muse luicode-aider luicode-jcode luicode-update luicode-upgrade luicode-init luicode"
 
 dry_run=0
-voice_local=0
 latest_release=0
 install_claude=1
 install_codex=1
@@ -53,7 +52,6 @@ install_aider=1
 # user opts in rather than having it happen as a side effect of updating.
 install_jcode=0
 enable_rtk=0
-torch_backend=""
 temporary_file=""
 temporary_binary=""
 tool_bin=""
@@ -97,8 +95,6 @@ Usage: install.sh [options]
 Installs or updates luicode and lets you choose which coding agents to install or verify.
 
 Options:
-  --voice-local            Install local Whisper voice transcription support (not available on Android/Termux).
-  --torch-backend VALUE    Use a uv PyTorch backend, such as cu130. Requires local voice.
   --rtk                    Install and configure RTK for the selected coding agents.
   --latest-release         Install the newest published release tag instead of tracking main.
   --dry-run                Print commands without running them.
@@ -2175,19 +2171,6 @@ NOTES
 parse_args() {
     while [ "$#" -gt 0 ]; do
         case "$1" in
-            --voice-local)
-                voice_local=1
-                ;;
-            --torch-backend)
-                shift
-                [ "$#" -gt 0 ] || fail "--torch-backend requires a value."
-                torch_backend=$1
-                [ -n "$torch_backend" ] || fail "--torch-backend requires a non-empty value."
-                ;;
-            --torch-backend=*)
-                torch_backend=${1#*=}
-                [ -n "$torch_backend" ] || fail "--torch-backend requires a non-empty value."
-                ;;
             --rtk)
                 enable_rtk=1
                 ;;
@@ -2208,18 +2191,6 @@ parse_args() {
         esac
         shift
     done
-}
-
-validate_args() {
-    if [ -n "$torch_backend" ] && [ "$voice_local" -ne 1 ]; then
-        fail "--torch-backend requires --voice-local."
-    fi
-    if [ "$TERMUX" -eq 1 ] && [ "$voice_local" -eq 1 ]; then
-        fail "--voice-local is not supported on Android/Termux (no local Whisper support). Use NVIDIA NIM remote transcription instead."
-    fi
-    if [ "$TERMUX" -eq 1 ] && [ -n "$torch_backend" ]; then
-        fail "--torch-backend is not supported on Android/Termux."
-    fi
 }
 
 latest_release_tag() {
@@ -2298,20 +2269,15 @@ record_release_pin() {
 }
 
 package_spec() {
-    # NVIDIA NIM voice ships in the standard install, so only the local Whisper
-    # extra is selectable. The spec points at a GitHub archive rather than PyPI so
+    # NVIDIA NIM voice ships in the standard install.
+    # The spec points at a GitHub archive rather than PyPI so
     # the install works on platforms with no trusted-publishing support, including
     # Android/Termux. A release upgrade swaps the branch archive for a tag archive.
-    # On Android/Termux, local Whisper is not supported.
     archive_url=$REPO_ARCHIVE_URL
     if [ "$latest_release" -eq 1 ]; then
         archive_url="https://github.com/$REPO_SLUG/archive/refs/tags/$LUICODE_RELEASE_TAG.zip"
     fi
-    if [ "$voice_local" -eq 1 ] && [ "$TERMUX" -eq 0 ]; then
-        printf 'luicode[voice_local] @ %s' "$archive_url"
-    else
-        printf 'luicode @ %s' "$archive_url"
-    fi
+    printf 'luicode @ %s' "$archive_url"
     # Warn about main-tracking reproducibility
     if [ "$latest_release" -eq 0 ] && [ "$dry_run" -eq 0 ]; then
         printf '\nWARNING: Installing from main branch (non-reproducible).\n' >&2
@@ -2327,11 +2293,7 @@ install_luicode() {
         # On Termux, use the system Python from pkg instead of uv-managed Python
         if [ "$dry_run" -eq 1 ]; then
             print_command pkg install python nodejs
-            if [ -n "$torch_backend" ]; then
-                print_command uv tool install --force --refresh-package luicode --torch-backend "$torch_backend" "$spec"
-            else
-                print_command uv tool install --force --refresh-package luicode "$spec"
-            fi
+            print_command uv tool install --force --refresh-package luicode "$spec"
             return 0
         fi
         run pkg install python nodejs
@@ -2339,11 +2301,7 @@ install_luicode() {
         return 0
     fi
 
-    if [ -n "$torch_backend" ]; then
-        run uv tool install --force --refresh-package luicode --python "$PYTHON_VERSION" --torch-backend "$torch_backend" "$spec"
-    else
-        run uv tool install --force --refresh-package luicode --python "$PYTHON_VERSION" "$spec"
-    fi
+    run uv tool install --force --refresh-package luicode --python "$PYTHON_VERSION" "$spec"
 }
 
 configure_and_verify_luicode() {

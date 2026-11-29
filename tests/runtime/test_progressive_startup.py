@@ -30,7 +30,6 @@ def _settings():
             "model": "nvidia_nim/one",
             "nvidia_nim_api_key": "test",
             "groq_api_key": "test",
-            "messaging_platform": "none",
         }
     )
 
@@ -59,7 +58,6 @@ async def test_http_and_admin_serve_while_selected_catalog_is_held():
     runtime = ApplicationRuntime(
         manager,
         configuration=ConfigurationService(ManagedConfigStore()),
-        transcriber=None,
     )
     app = create_app(
         ApiServices(manager, runtime, runtime, web_tools=StubWebToolsClient())

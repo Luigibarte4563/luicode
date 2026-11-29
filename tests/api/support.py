@@ -76,7 +76,6 @@ def create_test_app(
     runtime = ApplicationRuntime(
         manager,
         configuration=ConfigurationService(store),
-        transcriber=None,
         restart_callback=restart_callback,
         connected_accounts=connected_accounts,
     )

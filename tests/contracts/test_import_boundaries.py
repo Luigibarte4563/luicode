@@ -15,7 +15,6 @@ ALLOWED_PACKAGE_DEPENDENCIES: dict[str, set[str]] = {
     "config": {"core"},
     "core": set(),
     "application": {"config", "core"},
-    "messaging": {"core"},
     "providers": {"application", "config", "core"},
     "api": {"application", "config", "core"},
     "harnesses": {"application", "config", "core"},
@@ -27,7 +26,6 @@ ALLOWED_PACKAGE_DEPENDENCIES: dict[str, set[str]] = {
         "config",
         "core",
         "harnesses",
-        "messaging",
         "providers",
     },
 }
@@ -40,29 +38,11 @@ IMPORT_EXCEPTIONS: dict[tuple[str, str], str] = {
         "Owner: installed server command. "
         "Reason: the command delegates construction to the process composition root."
     ),
-    (
-        "luicode.application.browser_agent.admin",
-        "luicode.runtime.browser_agent.jev",
-    ): (
-        "Owner: Browser Agent admin service. "
-        "Reason: the Admin card reports whether Jev is installed and at which "
-        "version, and that probe is owned by the runtime adapter. The import is "
-        "deferred into the two call sites so importing the application layer never "
-        "pulls in the blocking runner."
-    ),
 }
 
 FACADE_ONLY_BOUNDARIES = {
     "luicode.core.openai_responses",
-    "luicode.messaging.trees",
     "luicode.providers.openai_chat",
-}
-
-DEFERRED_IMPORT_OWNERS = {
-    "librosa": "luicode.messaging.transcription",
-    "torch": "luicode.messaging.transcription",
-    "transformers": "luicode.messaging.transcription",
-    "riva": "luicode.providers.nvidia_nim.voice",
 }
 
 
@@ -665,84 +645,6 @@ def test_providers_do_not_own_wire_error_type_literals() -> None:
         )
 
     assert sorted(offenders) == []
-
-
-def test_transcription_dependencies_have_one_lazy_owner() -> None:
-    seen: set[str] = set()
-    offenders: list[str] = []
-    for record in _scan_imports(_PACKAGE_ROOT):
-        dependency = record.imported.split(".", 1)[0]
-        owner = DEFERRED_IMPORT_OWNERS.get(dependency)
-        if owner is None:
-            continue
-        seen.add(dependency)
-        if record.importer != owner or not record.inside_function:
-            offenders.append(record.describe())
-
-    assert seen == set(DEFERRED_IMPORT_OWNERS)
-    assert sorted(offenders) == []
-
-
-def test_runtime_imports_without_loading_transcription_dependencies() -> None:
-    blocked = sorted(DEFERRED_IMPORT_OWNERS)
-    script = "\n".join(
-        (
-            "import importlib.abc",
-            "import sys",
-            f"BLOCKED = {blocked!r}",
-            "class Blocker(importlib.abc.MetaPathFinder):",
-            "    def find_spec(self, fullname, path=None, target=None):",
-            "        if fullname.split('.', 1)[0] in BLOCKED:",
-            "            raise ModuleNotFoundError(fullname)",
-            "        return None",
-            "sys.meta_path.insert(0, Blocker())",
-            "import luicode.runtime.bootstrap",
-            "import luicode.api.app",
-        )
-    )
-
-    completed = subprocess.run(
-        [sys.executable, "-c", script],
-        capture_output=True,
-        check=False,
-        text=True,
-    )
-
-    assert completed.returncode == 0, completed.stderr or completed.stdout
-
-
-def test_supported_messaging_facade_is_explicit() -> None:
-    import luicode.messaging as facade
-    from luicode.messaging.managed_protocols import (
-        ManagedClaudeSessionManagerProtocol,
-        ManagedClaudeSessionProtocol,
-    )
-    from luicode.messaging.models import IncomingMessage, MessageScope
-    from luicode.messaging.platforms.ports import OutboundMessenger
-
-    expected = {
-        "IncomingMessage": IncomingMessage,
-        "ManagedClaudeSessionManagerProtocol": ManagedClaudeSessionManagerProtocol,
-        "ManagedClaudeSessionProtocol": ManagedClaudeSessionProtocol,
-        "MessageScope": MessageScope,
-        "OutboundMessenger": OutboundMessenger,
-    }
-
-    assert set(facade.__all__) == set(expected)
-    assert all(getattr(facade, name) is value for name, value in expected.items())
-
-
-def test_message_tree_mutability_stays_behind_its_facade() -> None:
-    import luicode.messaging.trees as facade
-
-    for internal_owner in {
-        "MessageNode",
-        "MessageTree",
-        "TreeQueueProcessor",
-        "TreeRepository",
-    }:
-        assert internal_owner not in facade.__all__
-        assert not hasattr(facade, internal_owner)
 
 
 def _module_paths(package_root: Path) -> dict[str, Path]:

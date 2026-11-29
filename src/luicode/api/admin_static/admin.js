@@ -41,14 +41,6 @@ const VIEW_GROUPS = [
     containerId: "modelConfigSections",
   },
   {
-    id: "messaging",
-    label: "Messaging",
-    title: "Messaging",
-    subtitle: "Send and receive messages with luicode through your messaging apps.",
-    sections: ["messaging", "voice"],
-    containerId: "messagingSections",
-  },
-  {
     id: "usage",
     label: "Usage",
     title: "Usage Dashboard",
@@ -63,14 +55,6 @@ const VIEW_GROUPS = [
     subtitle: "Connect luicode to your editors and coding agents.",
     sections: [],
     containerId: "view-integrations",
-  },
-  {
-    id: "browser",
-    label: "Browser agent",
-    title: "Browser Agent",
-    subtitle: "Delegate a web task to a browser agent in one tool call.",
-    sections: ["browser_agent"],
-    containerId: "browserAgentSections",
   },
   {
     id: "code",

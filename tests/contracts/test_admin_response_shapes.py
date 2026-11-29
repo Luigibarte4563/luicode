@@ -47,7 +47,6 @@ def test_status_payload_shape(client: TestClient) -> None:
         "code",
         "generation_id",
         "integrations",
-        "messaging",
         "providers",
     ]
     assert sorted(body["startup"]["integrations"]) == [

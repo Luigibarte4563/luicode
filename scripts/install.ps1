@@ -1,6 +1,4 @@
 param(
-    [switch] $VoiceLocal,
-    [string] $TorchBackend = "",
     [switch] $Rtk,
     [switch] $LatestRelease,
     [switch] $DryRun,
@@ -108,8 +106,6 @@ Usage: install.ps1 [options]
 Installs or updates luicode and lets you choose which coding agents to install or verify.
 
 Options:
-  -VoiceLocal            Install local Whisper voice transcription support.
-  -TorchBackend VALUE    Use a uv PyTorch backend, such as cu130. Requires local voice.
   -Rtk                   Install and configure RTK for the selected coding agents.
   -LatestRelease         Install the newest published release tag instead of tracking main.
   -DryRun                Print commands without running them.
@@ -1922,16 +1918,13 @@ function Write-ReleasePin {
 }
 
 function Get-PackageSpec {
-    # NVIDIA NIM voice ships in the standard install, so only the local Whisper
-    # extra is selectable. The spec points at a GitHub archive rather than PyPI so
+    # NVIDIA NIM voice ships in the standard install.
+    # The spec points at a GitHub archive rather than PyPI so
     # the install works on platforms with no trusted-publishing support, including
     # Android/Termux. A release upgrade swaps the branch archive for a tag archive.
     $archiveUrl = $RepoArchiveUrl
     if ($LatestRelease) {
         $archiveUrl = "https://github.com/$RepoSlug/archive/refs/tags/$script:LuicodeReleaseTag.zip"
-    }
-    if ($VoiceLocal) {
-        return "luicode[voice_local] @ $archiveUrl"
     }
     return "luicode @ $archiveUrl"
 }
@@ -1948,9 +1941,6 @@ function Install-Luicode {
         "--python",
         $PythonRequest
     )
-    if (-not [string]::IsNullOrWhiteSpace($TorchBackend)) {
-        $arguments += @("--torch-backend", $TorchBackend)
-    }
     $arguments += $packageSpec
 
     $uvPath = "uv"
@@ -2121,10 +2111,6 @@ if ($Help) {
 if ($RemainingArgs.Count -gt 0) {
     Show-Usage
     throw "Unknown option: $($RemainingArgs -join ' ')"
-}
-
-if ((-not [string]::IsNullOrWhiteSpace($TorchBackend)) -and (-not $VoiceLocal)) {
-    throw "-TorchBackend requires -VoiceLocal."
 }
 
 # Preserve the user's winning command before adding installer search paths.

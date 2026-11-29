@@ -8,11 +8,17 @@ from luicode.application.errors import ApplicationUnavailableError
 from luicode.config import loader
 from luicode.config.loader import ManagedConfigStore
 from luicode.config.paths import config_lock_path
+from luicode.config.settings import Settings
 from luicode.core.interprocess_lock import InterprocessFileLock
 from luicode.runtime.application import ApplicationRuntime
 from luicode.runtime.configuration import ConfigurationService
 from luicode.runtime.provider_manager import ProviderRuntimeManager
-from tests.runtime.test_application_runtime import _settings
+
+
+def _settings(model: str) -> Settings:
+    return Settings().model_copy(
+        update={"model": model, "nvidia_nim_api_key": "test-key"}
+    )
 
 
 @pytest.mark.asyncio
@@ -27,7 +33,7 @@ async def test_shutdown_drains_initialization_worker(cancel, fail):
     store = ManagedConfigStore()
     manager = ProviderRuntimeManager(_settings("nvidia_nim/old"))
     runtime = ApplicationRuntime(
-        manager, configuration=ConfigurationService(store), transcriber=None
+        manager, configuration=ConfigurationService(store)
     )
     consolidate = loader.consolidate_managed_config
 
@@ -100,7 +106,6 @@ async def test_closed_runtime_cannot_start_another_configuration_writer():
     runtime = ApplicationRuntime(
         ProviderRuntimeManager(_settings("nvidia_nim/old")),
         configuration=ConfigurationService(store),
-        transcriber=None,
     )
     await runtime.close()
     with pytest.raises(ApplicationUnavailableError):

@@ -40,7 +40,6 @@ def runtime():
         update={
             "port": 8000,
             "proxy_auth_token": TOKEN,
-            "messaging_platform": "none",
             "model": "nvidia_nim/one",
             "nvidia_nim_api_key": "test",
         }
@@ -62,7 +61,6 @@ def runtime():
     return ApplicationRuntime(
         manager,
         configuration=ConfigurationService(ManagedConfigStore()),
-        transcriber=None,
     )
 
 
