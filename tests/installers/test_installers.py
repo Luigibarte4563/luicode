@@ -708,7 +708,9 @@ printf '%s  %s\n' "$checksum" "$1"
     # separate path, so a host Termux session must not leak into them.
     env.pop("TERMUX_VERSION", None)
     env.pop("PREFIX", None)
-    return PosixHarness(tmp_path, bin_dir, fixtures, tool_bin, log, env)
+    harness = PosixHarness(tmp_path, bin_dir, fixtures, tool_bin, log, env)
+    harness.add_uv("0.12.13")
+    return harness
 
 
 class TestAgentDetectionStateMachine:
@@ -3119,9 +3121,11 @@ $installer = [scriptblock]::Create($installerSource)
     env.pop("UV_TOOL_BIN_DIR", None)
     env.pop("CARGO_HOME", None)
     env.pop("GROK_BIN_DIR", None)
-    return PowerShellHarness(
+    harness = PowerShellHarness(
         tmp_path, bin_dir, fixtures, tool_bin, log, env, powershell, wrapper
     )
+    harness.add_uv("0.12.13")
+    return harness
 
 
 class TestPowerShellModuleIsolation:
