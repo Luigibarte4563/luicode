@@ -361,6 +361,11 @@ detect_platform() {
     esac
 }
 
+set_python_version() {
+    PYTHON_VERSION=$(tr -d '[:space:]' < .python-version)
+    test -n "$PYTHON_VERSION"
+}
+
 add_uv_tool_bin_directory() {
     # uv tool dir --bin prints the directory where uv installs tool binaries.
     # It may not be on PATH yet, so we add it.
@@ -422,6 +427,7 @@ main() {
     fi
 
     detect_platform
+    set_python_version
 
     step "Checking prerequisites"
     require_command uv
