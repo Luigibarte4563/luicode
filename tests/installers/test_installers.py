@@ -182,7 +182,7 @@ def _posix_uv_command(version: str) -> str:
 echo "uv:$*" >> "$CALL_LOG"
 tool_bin=${{UV_TOOL_BIN_DIR:-$FAKE_TOOL_BIN}}
 if [ "${{1:-}}" = "--version" ]; then
-    if [ "${{LUICODE_RUNNING_PHASE:-}}" = "late" ]; then
+    if [ "${{LUICODE_RUNNING_PHASE:-early}}" != "early" ]; then
         : > "$LUICODE_PROCESS_MARKER"
     fi
     if [ "$FAIL_STEP" = "uv-verify" ]; then
@@ -2551,7 +2551,7 @@ if "%1"=="tool" if "%2"=="update-shell" goto update_shell
 if "%1"=="tool" if "%2"=="dir" if "%3"=="--bin" goto tool_bin
 exit /b 59
 :version
-if "%LUICODE_RUNNING_PHASE%"=="late" type nul > "%LUICODE_PROCESS_MARKER%"
+if not "%LUICODE_RUNNING_PHASE%"=="early" type nul > "%LUICODE_PROCESS_MARKER%"
 if "%FAIL_STEP%"=="uv-verify" exit /b 52
 echo uv {version}
 exit /b 0
