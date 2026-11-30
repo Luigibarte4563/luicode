@@ -135,6 +135,12 @@ REPO_ARCHIVE_URL="https://github.com/$REPO_SLUG/archive/refs/heads/main.zip"
 # GitHub API so the shell installer needs no jq, keeping both platforms in step.
 REPO_RELEASES_FEED_URL="https://github.com/$REPO_SLUG/releases.atom"
 
+# Coding agent installer URLs (kept for consistency with install.ps1; luicode
+# installs agents via uv tool, but the URLs document the upstream sources).
+PI_INSTALL_URL="https://pi.dev/install.sh"
+GROK_INSTALL_URL="https://x.ai/cli/install.sh"
+MUSE_INSTALL_URL="https://dev.meta.ai/install.sh"
+
 # macOS desktop app identifiers
 LUICODE_MACOS_BUNDLE_ID="luicode.installer"
 LUICODE_MACOS_OWNER_FILE=".luicode_owner"
