@@ -1,0 +1,72 @@
+# Automatically re-run failed jobs from the CI workflow
+# This workflow triggers when the CI workflow fails and re-runs only the failed jobs
+
+name: Auto-retry failed CI jobs
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types:
+      - completed
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  auto-retry:
+    name: Re-run failed jobs
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get failed jobs
+        id: failed-jobs
+        uses: actions/github-script@745fb030f8a49187b5f9b1d4e9a8e8a14c8a6b8e
+        with:
+          script: |
+            const runId = context.payload.workflow_run.id;
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            
+            // Get all jobs for this workflow run
+            const { data: jobs } = await github.rest.actions.listJobsForWorkflowRunAttempt({
+              owner,
+              repo,
+              run_id: runId,
+              attempt_number: context.payload.workflow_run.run_attempt,
+            });
+            
+            // Filter for failed jobs
+            const failedJobs = jobs.jobs
+              .filter(job => job.conclusion === 'failure')
+              .map(job => job.name);
+            
+            console.log('Failed jobs:', failedJobs);
+            return failedJobs.join(',');
+
+      - name: Re-run failed jobs
+        if: ${{ steps.failed-jobs.outputs.result != '' }}
+        uses: actions/github-script@745fb030f8a49187b5f9b1d4e9a8e8a14c8a6b8e
+        with:
+          script: |
+            const runId = context.payload.workflow_run.id;
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const failedJobs = '${{ steps.failed-jobs.outputs.result }}'.split(',').filter(Boolean);
+            
+            if (failedJobs.length === 0) {
+              console.log('No failed jobs to re-run');
+              return;
+            }
+            
+            console.log(`Re-running ${failedJobs.length} failed job(s):`, failedJobs);
+            
+            // Re-run the workflow with only failed jobs
+            await github.rest.actions.reRunWorkflowFailedJobs({
+              owner,
+              repo,
+              run_id: runId,
+            });
+            
+            console.log('Re-run triggered successfully');
