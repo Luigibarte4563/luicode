@@ -110,22 +110,40 @@ require_uv_version() {
     local version
     version=$(uv --version 2>/dev/null | awk '{print $2}')
     [ -n "$version" ] || fail "could not determine uv version"
-    # Compare version strings (major.minor.patch)
-    local IFS=.
+    # Compare version strings (major.minor.patch) - POSIX sh compatible
+    # Parse major.minor.patch using IFS and set
+    IFS=.
     set -f
-    local min_parts=($MIN_UV_VERSION)
-    local cur_parts=($version)
+    # shellcheck disable=SC2086
+    set -- $MIN_UV_VERSION
+    min_major=${1:-0}
+    min_minor=${2:-0}
+    min_patch=${3:-0}
+    set -- $version
+    cur_major=${1:-0}
+    cur_minor=${2:-0}
+    cur_patch=${3:-0}
     set +f
-    for i in 0 1 2; do
-        local min_part=${min_parts[i]:-0}
-        local cur_part=${cur_parts[i]:-0}
-        if [ "$cur_part" -lt "$min_part" ]; then
-            fail "uv $MIN_UV_VERSION or newer is required; found uv $version"
-        fi
-        if [ "$cur_part" -gt "$min_part" ]; then
-            return 0
-        fi
-    done
+    IFS=' '
+
+    # Compare major
+    if [ "$cur_major" -lt "$min_major" ]; then
+        fail "uv $MIN_UV_VERSION or newer is required; found uv $version"
+    fi
+    if [ "$cur_major" -gt "$min_major" ]; then
+        return 0
+    fi
+    # Compare minor
+    if [ "$cur_minor" -lt "$min_minor" ]; then
+        fail "uv $MIN_UV_VERSION or newer is required; found uv $version"
+    fi
+    if [ "$cur_minor" -gt "$min_minor" ]; then
+        return 0
+    fi
+    # Compare patch
+    if [ "$cur_patch" -lt "$min_patch" ]; then
+        fail "uv $MIN_UV_VERSION or newer is required; found uv $version"
+    fi
 }
 
 # Set to your luicode repository (owner/repo).
