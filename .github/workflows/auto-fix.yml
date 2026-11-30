@@ -1,0 +1,77 @@
+# Auto-fix failed CI jobs using opencode
+# Triggers on CI workflow failure, runs opencode to analyze and fix the error
+
+name: Auto-fix CI failures
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types:
+      - completed
+
+permissions:
+  contents: write
+  actions: read
+  pull-requests: write
+
+jobs:
+  auto-fix:
+    name: Analyze and fix failed job
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: auto-fix-${{ github.event.workflow_run.id }}
+      cancel-in-progress: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Install GitHub CLI
+        uses: actions/setup-node@1d0ff4e6b7f8d6f4e3c5c8e8f8a8b8c8d8e8f8a8
+        with:
+          node-version: "20"
+          cache: "npm"
+      - run: npm install -g gh
+
+      - name: Install opencode
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/sst/opencode/main/install.sh | bash
+          echo "$HOME/.opencode/bin" >> $GITHUB_PATH
+
+      - name: Set up Python and uv
+        uses: ./.github/actions/ci-environment
+        with:
+          uv-version: ${{ env.CI_UV_VERSION }}
+          runner-label: ubuntu-latest
+          prepare-node: "false"
+
+      - name: Run auto-fix
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python scripts/auto_fix.py \
+            --run-id ${{ github.event.workflow_run.id }} \
+            --attempt ${{ github.event.workflow_run.run_attempt }} \
+            --repo ${{ github.repository }} \
+            --max-turns 5 \
+            --create-pr
+
+      - name: Report result
+        if: always()
+        run: |
+          if [ ${{ job.status }} == 'success' ]; then
+            echo "✅ Auto-fix completed successfully"
+          else
+            echo "❌ Auto-fix failed - manual intervention required"
+          fi
