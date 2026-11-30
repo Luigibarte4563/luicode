@@ -122,6 +122,11 @@ jobs:
           version: ${{ env.CI_UV_VERSION }}
           enable-cache: false
 
+      - name: Verify uv installation
+        run: |
+          uv --version
+          command -v uv
+
       - name: Run tests
         run: uv run --locked pytest -q --tb=short
 
