@@ -4,6 +4,9 @@
 
 set -euo pipefail
 
+# Minimum uv version required (must match pyproject.toml tool.uv.required-version)
+MIN_UV_VERSION="0.12.13"
+
 # Include every entry point plus the retired `luicode-init` so updates reject
 # older LUICODE processes before replacement.
 LUICODE_COMMANDS="luicode-desktop luicode-server luicode-claude luicode-codex luicode-pi luicode-opencode luicode-cline luicode-hermes luicode-dsh luicode-grok luicode-muse luicode-aider luicode-jcode luicode-update luicode-upgrade luicode-init luicode"
@@ -101,6 +104,28 @@ run() {
 
 require_command() {
     command -v "$1" >/dev/null 2>&1 || fail "required command not found: $1"
+}
+
+require_uv_version() {
+    local version
+    version=$(uv --version 2>/dev/null | awk '{print $2}')
+    [ -n "$version" ] || fail "could not determine uv version"
+    # Compare version strings (major.minor.patch)
+    local IFS=.
+    set -f
+    local min_parts=($MIN_UV_VERSION)
+    local cur_parts=($version)
+    set +f
+    for i in 0 1 2; do
+        local min_part=${min_parts[i]:-0}
+        local cur_part=${cur_parts[i]:-0}
+        if [ "$cur_part" -lt "$min_part" ]; then
+            fail "uv $MIN_UV_VERSION or newer is required; found uv $version"
+        fi
+        if [ "$cur_part" -gt "$min_part" ]; then
+            return 0
+        fi
+    done
 }
 
 # Set to your luicode repository (owner/repo).
@@ -431,6 +456,7 @@ main() {
 
     step "Checking prerequisites"
     require_command uv
+    require_uv_version
     require_command python3
     require_command node
     require_command curl
