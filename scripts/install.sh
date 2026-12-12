@@ -39,6 +39,57 @@ probe_marker=""
 # in find_installed_coding_agent are always safe.
 original_opencode_path=""
 
+find_installed_coding_agent() (
+    # Lookup may prepare search paths, but must not change the installer's state.
+    case "$1" in
+        pi|cline|dsh)
+            add_npm_bin_directories
+            ;;
+        aider)
+            if ! command -v aider >/dev/null 2>&1; then
+                if [ -n "${UV_TOOL_BIN_DIR:-}" ]; then
+                    add_path_entry "$UV_TOOL_BIN_DIR"
+                elif [ -n "${XDG_BIN_HOME:-}" ]; then
+                    add_path_entry "$XDG_BIN_HOME"
+                elif [ -n "${XDG_DATA_HOME:-}" ]; then
+                    add_path_entry "$XDG_DATA_HOME/../bin"
+                elif [ -n "${HOME:-}" ]; then
+                    add_path_entry "$HOME/.local/bin"
+                fi
+            fi
+            ;;
+    esac
+
+    if [ "$1" = opencode ] && [ -n "$original_opencode_path" ]; then
+        printf '%s\n' "$original_opencode_path"
+        return 0
+    fi
+    command_path=$(command -v "$1" 2>/dev/null) || return 1
+    printf '%s\n' "$command_path"
+)
+
+add_known_bin_directories() {
+    if [ -n "${XDG_BIN_HOME:-}" ]; then
+        add_path_entry "$XDG_BIN_HOME"
+    fi
+
+    if [ -n "${HOME:-}" ]; then
+        add_path_entry "$HOME/.local/bin"
+        add_path_entry "$HOME/.cargo/bin"
+        add_path_entry "$HOME/.opencode/bin"
+        add_path_entry "${XDG_DATA_HOME:-$HOME/.local/share}/pi-node/current/bin"
+    fi
+
+    if [ -n "${GROK_BIN_DIR:-}" ]; then
+        add_path_entry "$GROK_BIN_DIR"
+    elif [ -n "${HOME:-}" ]; then
+        add_path_entry "$HOME/.grok/bin"
+    fi
+
+    export PATH
+    hash -r 2>/dev/null || true
+}
+
 # Android/Termux detection
 is_termux() {
     case "${PREFIX:-}" in
@@ -100,6 +151,23 @@ run() {
         return 0
     fi
     "$@"
+}
+
+add_path_entry() {
+    case ":$PATH:" in
+        *":$1:"*) ;;
+        *) export PATH="$1:$PATH" ;;
+    esac
+}
+
+add_npm_bin_directories() {
+    if [ -n "${NPM_PREFIX:-}" ]; then
+        add_path_entry "$NPM_PREFIX/bin"
+    fi
+    if command -v npm >/dev/null 2>&1; then
+        npm_prefix=$(npm config get prefix 2>/dev/null || true)
+        [ -n "$npm_prefix" ] && add_path_entry "$npm_prefix/bin"
+    fi
 }
 
 require_command() {
