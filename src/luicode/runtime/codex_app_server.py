@@ -2,6 +2,7 @@
 
 import asyncio
 
+from luicode.application.code_sessions.models import HarnessEvent
 from luicode.application.code_sessions.ports import (
     CodeCatalog,
     HarnessConnection,
@@ -30,22 +31,34 @@ class CodexAppServer:
         self._dispatch_count = 0
 
     async def _packet(self, data: dict):
-        """Process an incoming packet."""
+        """Process an incoming packet and queue it for dispatch."""
         if "id" in data and data["id"] == "register":
             for key, (method, future) in list(self._pending.items()):
                 if method == "thread/resume":
                     future.set_result(data.get("result"))
                     del self._pending[key]
                     break
+        self._queue.put_nowait(data)
 
     async def _dispatch(self):
-        """Dispatch queued packets."""
+        """Dispatch queued packets and events to the session sink."""
         self._dispatch_count += 1
         while not self._queue.empty():
             try:
-                self._queue.get_nowait()
+                item = self._queue.get_nowait()
             except asyncio.QueueEmpty:
                 break
+            if item is None:
+                continue
+            if isinstance(item, HarnessEvent):
+                await self.sink(item)
+                continue
+            if isinstance(item, dict):
+                event = self._protocol.notification(
+                    item.get("method"), item.get("params") or {}
+                )
+                if event is not None:
+                    await self.sink(event)
 
 
 class _CodexHarnessSelection:

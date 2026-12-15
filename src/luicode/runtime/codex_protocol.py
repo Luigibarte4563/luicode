@@ -54,6 +54,21 @@ class CodexProtocol:
         turn_id = (
             string_value(params.get("turnId")) or string_value(turn.get("id")) or None
         )
+        if method == "thread/started":
+            thread = object_value(params.get("thread"))
+            source = object_value(thread.get("source")) if thread else {}
+            sub_agent = object_value(source.get("subAgent")) if source else {}
+            thread_spawn = object_value(sub_agent.get("thread_spawn"))
+            parent = string_value(thread_spawn.get("parent_thread_id")) or None
+            return HarnessEvent(
+                self.generation,
+                string_value(thread.get("id")) or None,
+                "thread_started",
+                raw={
+                    "threadId": string_value(thread.get("id")) or None,
+                    "parentThreadId": parent,
+                },
+            )
         if method == "thread/tokenUsage/updated":
             used = object_value(object_value(params.get("tokenUsage")).get("last")).get(
                 "totalTokens"

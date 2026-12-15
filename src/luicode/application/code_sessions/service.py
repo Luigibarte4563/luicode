@@ -748,6 +748,12 @@ class CodeService:
                         await self._commit_progress(owner, progress)
                         self._publish(owner, "session.updated")
                     return
+                if event.kind == "thread_started":
+                    owner.state.register_child_thread(
+                        event.thread_id,
+                        event.raw.get("parentThreadId") if event.raw else None,
+                    )
+                    return
                 run = owner.state.run
                 matches = owner.state.matches_turn(event)
                 if (
@@ -769,9 +775,12 @@ class CodeService:
                 elif (
                     event.kind == "item"
                     and event.item is not None
-                    and event.item.kind == "subagent_auto_review"
                     and run is not None
+                    and event.item.kind in {"auto_review", "subagent_auto_review"}
+                    and event.thread_id not in {None, owner.state.session.native_thread_id}
                 ):
+                    # A review reported on a child thread belongs to the parent
+                    # session and is staged as a subagent_auto_review.
                     item, changed = owner.state.stage_review(
                         event.item, event.generation
                     )
@@ -785,6 +794,11 @@ class CodeService:
                     and event.item is not None
                     and matches
                     and run is not None
+                    and not (
+                        event.item.kind in {"auto_review", "subagent_auto_review"}
+                        and event.thread_id
+                        not in {None, owner.state.session.native_thread_id}
+                    )
                 ):
                     self._update_item(owner, event.item, run)
                     if event.item.complete or owner.state.dirty_characters >= 4096:
@@ -863,7 +877,6 @@ class CodeService:
         except Exception as exc:
             if owner.state.run:
                 await self._fail(owner, owner.state.run.id, _error_message(exc))
-
     async def _flush_locked(self, owner: _SessionRuntime) -> None:
         items = owner.state.pending_items
         if not items:
@@ -925,7 +938,7 @@ class CodeService:
                 items=progress.items,
                 prompts=progress.prompts,
             )
-        except CodeConflictError, CodeNotFoundError:
+        except (CodeConflictError, CodeNotFoundError):
             raise
         except Exception:
             owner.storage_failed = True

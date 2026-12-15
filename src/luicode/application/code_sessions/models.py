@@ -167,6 +167,7 @@ class HarnessEvent:
     kind: Literal[
         "turn_started",
         "turn_completed",
+        "thread_started",
         "item",
         "prompt",
         "resolved",

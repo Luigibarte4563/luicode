@@ -61,6 +61,9 @@ class SessionState:
         self._dirty: set[str] = set()
         self._dirty_characters = 0
         self._review_generations: dict[str, str] = {}
+        # Native child threads spawned by this session. Events reported on a
+        # child thread belong to the parent session's transcript and liveness.
+        self._child_threads: set[str] = set()
 
     @property
     def session(self) -> CodeSession:
@@ -318,10 +321,26 @@ class SessionState:
         )
 
     def accepts_event(self, event: HarnessEvent) -> bool:
-        return self._session.status == "ready" and event.thread_id in {
+        if self._session.status != "ready":
+            return False
+        if event.kind == "thread_started":
+            # Thread registration is always accepted so child threads can be
+            # discovered before they are known to the session.
+            return True
+        return event.thread_id in {
             None,
             self._session.native_thread_id,
-        }
+        } | self._child_threads
+
+    def register_child_thread(self, thread_id: str, parent_thread_id: str | None = None) -> None:
+        if not thread_id:
+            return
+        if (
+            parent_thread_id is None
+            or parent_thread_id == self._session.native_thread_id
+            or parent_thread_id in self._child_threads
+        ):
+            self._child_threads.add(thread_id)
 
     def matches_turn(self, event: HarnessEvent) -> bool:
         run = self._run
@@ -422,7 +441,12 @@ class SessionState:
         )
 
     def stage_item(
-        self, update: ItemUpdate, run: CodeRun, *, historical: bool = False
+        self,
+        update: ItemUpdate,
+        run: CodeRun,
+        *,
+        historical: bool = False,
+        kind: str | None = None,
     ) -> tuple[CodeItem, bool]:
         if update.kind != "subagent_auto_review":
             self._known_turns.add(update.turn_id)
@@ -447,6 +471,7 @@ class SessionState:
             detail = (
                 (existing.detail or detail) if preserve else (detail or existing.detail)
             )
+        item_kind = kind if kind is not None else update.kind
         item = CodeItem(
             id=existing.id if existing else str(uuid.uuid4()),
             session_id=self._session.id,
@@ -454,7 +479,7 @@ class SessionState:
             run_id=run.id,
             native_turn_id=update.turn_id,
             native_item_id=update.item_id,
-            kind=update.kind,
+            kind=item_kind,
             title=update.title or (existing.title if existing else ""),
             text=text,
             detail=detail,
@@ -479,7 +504,18 @@ class SessionState:
         if existing is not None and existing.complete and not update.complete:
             return None, False
         target = self._runs[existing.run_id] if existing else self._run
-        item, changed = self.stage_item(update, target)
+        # Child-thread reviews are sub-agent reviews: stage them as
+        # subagent_auto_review with the "Sub-agent Auto-review" title.
+        title = update.title
+        if title.startswith("Auto-review: "):
+            title = "Sub-agent " + title
+        item, changed = self.stage_item(
+            update, target, kind="subagent_auto_review"
+        )
+        if title != update.title:
+            item = item.model_copy(update={"title": title})
+            self._items[item.id] = item
+            self._dirty.add(item.id)
         previous = self._review_generations.get(item.id)
         if item.complete:
             self._review_generations.pop(item.id, None)
