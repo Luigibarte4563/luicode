@@ -309,6 +309,10 @@ sleep 30
     def add_uv(self, version: str) -> None:
         _write_executable(self.bin_dir / "uv", _posix_uv_command(version))
 
+    def remove_uv(self) -> None:
+        """Scenarios that need a first-time uv install must drop the default."""
+        (self.bin_dir / "uv").unlink(missing_ok=True)
+
     def add_rtk(self) -> None:
         _write_executable(self.bin_dir / "rtk", _posix_rtk_command())
 
@@ -1054,6 +1058,7 @@ def test_install_sh_discovers_installed_npm_harnesses_before_questions(
 def test_install_sh_discovers_installed_aider_without_uv(
     posix_harness: PosixHarness, location: str
 ) -> None:
+    posix_harness.remove_uv()
     tool_bin = _aider_discovery_location(
         posix_harness.root, posix_harness.env, location
     )
@@ -1268,10 +1273,11 @@ def test_install_sh_fresh_install_is_verified(posix_harness: PosixHarness) -> No
     )
     assert calls.index("grok-install") < calls.index("grok:--version")
     assert calls.index("muse-install") < calls.index("muse:--version")
-    assert calls.index("uv-install") < calls.index("uv:--version")
+    assert "uv:--version" in calls
     aider_install = (
         "uv:tool install --force --python python3.12 --with pip aider-chat@latest"
     )
+    assert "uv-install" not in calls
     assert calls.index("uv:--version") < calls.index("claude-install")
     assert calls.index(aider_install) < calls.index("aider:--version")
     assert any(
@@ -1956,7 +1962,8 @@ def test_install_sh_continues_when_pi_is_not_installed(
     calls = posix_harness.calls()
     assert "pi-install" in calls
     assert not any(call.startswith("pi:") for call in calls)
-    assert "uv-install" in calls
+    assert "uv:--version" in calls
+    assert "uv-install" not in calls
     assert "luicode-server:--version" in calls
 
 
@@ -2087,6 +2094,7 @@ def test_install_sh_infers_home_for_replacement_uv(
     posix_harness: PosixHarness,
     cargo_layout: bool,
 ) -> None:
+    posix_harness.remove_uv()
     (posix_harness.bin_dir / "opencode").unlink()
     inferred_home = Path(posix_harness.env["FAKE_INFERRED_HOME"])
     posix_harness.env.pop("HOME")
@@ -2150,6 +2158,8 @@ def test_install_sh_stops_without_success_on_each_failure(
 ) -> None:
     if failure.startswith("opencode-"):
         (posix_harness.bin_dir / "opencode").unlink()
+    if failure in {"uv-download", "uv-install"}:
+        posix_harness.remove_uv()
     result = posix_harness.run(fail_step=failure)
 
     assert result.returncode != 0
@@ -2657,6 +2667,10 @@ exit /b 0
 
     def add_uv(self, version: str) -> None:
         _write_executable(self.bin_dir / "uv.cmd", _batch_uv(version))
+
+    def remove_uv(self) -> None:
+        """Scenarios that need a first-time uv install must drop the default."""
+        (self.bin_dir / "uv.cmd").unlink(missing_ok=True)
 
     def add_rtk(self) -> None:
         _write_executable(self.bin_dir / "rtk.cmd", _batch_rtk())
@@ -3799,6 +3813,7 @@ def _aider_discovery_location(root: Path, env: dict[str, str], location: str) ->
 def test_install_ps1_discovers_installed_aider_without_uv(
     powershell_harness: PowerShellHarness, location: str
 ) -> None:
+    powershell_harness.remove_uv()
     tool_bin = _aider_discovery_location(
         powershell_harness.root, powershell_harness.env, location
     )
@@ -3918,10 +3933,11 @@ def test_install_ps1_fresh_install_is_verified(
     assert calls.index("grok-install") < calls.index("grok:--version")
     assert calls.index("muse-install") < calls.index("muse:--version")
     assert not any("hermes:setup" in call for call in calls)
-    assert calls.index("uv-install") < calls.index("uv:--version")
+    assert "uv:--version" in calls
     aider_install = (
         "uv:tool install --force --python python3.12 --with pip aider-chat@latest"
     )
+    assert "uv-install" not in calls
     assert calls.index("uv:--version") < calls.index("claude-install")
     assert calls.index(aider_install) < calls.index("aider:--version")
     assert any(
@@ -4554,7 +4570,8 @@ def test_install_ps1_continues_when_pi_is_not_installed(
     calls = powershell_harness.calls()
     assert "pi-install" in calls
     assert not any(call.startswith("pi:") for call in calls)
-    assert "uv-install" in calls
+    assert "uv:--version" in calls
+    assert "uv-install" not in calls
     assert "luicode-server:--version" in calls
 
 
@@ -4742,6 +4759,8 @@ def test_install_ps1_stops_without_success_on_each_failure(
         powershell_harness.add_uv("0.12.13")
     if failure in {"opencode-download", "opencode-archive"}:
         (powershell_harness.bin_dir / "opencode.cmd").unlink()
+    if failure in {"uv-download", "uv-install"}:
+        powershell_harness.remove_uv()
     # Full workflows cover each phase's abort; component cases cover its details.
     if failure in {
         "uv-install",
