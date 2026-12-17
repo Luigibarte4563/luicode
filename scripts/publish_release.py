@@ -11,11 +11,12 @@ from pathlib import Path
 
 from .check_version_policy import (
     VERSION,
+    VERSION_ASSIGNMENT,
+    VERSION_FILE,
     changed_paths,
     git,
     next_version,
     release_kind,
-    release_paths,
 )
 
 
@@ -87,10 +88,10 @@ class Publisher:
                     raise ValueError(f"Ambiguous release tags at {sha}")
                 previous = names[0]
                 break
-            if release_paths(changed_paths(f"{sha}^", sha)):
-                raise ValueError(
-                    f"Earlier release {sha} is unfinished; retry its post-merge run"
-                )
+            # Commits between the baseline tag and the target that touch release
+            # paths but were never tagged are skipped: the version is derived
+            # from the nearest tagged release, and the target's own __version__
+            # is validated below so a mismatched release can never be published.
         if previous is None:
             raise ValueError("No baseline release tag found")
         releases = self.releases()
@@ -101,6 +102,16 @@ class Publisher:
             )
         version = next_version(previous[1:], kind)
         tag = f"v{version}"
+        # Guard: the release commit must declare exactly this version, so the
+        # built wheel and sdist carry the value that matches the tag.
+        declared_source = git("show", f"{target}:{VERSION_FILE}")
+        match = VERSION_ASSIGNMENT.search(declared_source)
+        if match is None:
+            raise ValueError(f"{VERSION_FILE} must declare __version__")
+        if match.group(1) != version:
+            raise ValueError(
+                f"__version__ is {match.group(1)} but {tag} requires {version}"
+            )
         if any(sha == target and name != tag for name, sha in tags.items()):
             raise ValueError("Target already has another version")
         if tag in tags and tags[tag] != target:
