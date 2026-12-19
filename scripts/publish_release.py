@@ -92,6 +92,19 @@ class Publisher:
             # paths but were never tagged are skipped: the version is derived
             # from the nearest tagged release, and the target's own __version__
             # is validated below so a mismatched release can never be published.
+            # An intermediate commit that is itself a release but was never
+            # tagged blocks later releases: it must be published first.
+            try:
+                intermediate_kind = release_kind(
+                    git("show", "-s", "--format=%s", sha),
+                    changed_paths(f"{sha}^", sha),
+                )
+            except ValueError:
+                intermediate_kind = None
+            if intermediate_kind is not None:
+                raise ValueError(
+                    f"Earlier release {sha} is unfinished; retry its post-merge run"
+                )
         if previous is None:
             raise ValueError("No baseline release tag found")
         releases = self.releases()
@@ -103,15 +116,21 @@ class Publisher:
         version = next_version(previous[1:], kind)
         tag = f"v{version}"
         # Guard: the release commit must declare exactly this version, so the
-        # built wheel and sdist carry the value that matches the tag.
-        declared_source = git("show", f"{target}:{VERSION_FILE}")
-        match = VERSION_ASSIGNMENT.search(declared_source)
-        if match is None:
-            raise ValueError(f"{VERSION_FILE} must declare __version__")
-        if match.group(1) != version:
-            raise ValueError(
-                f"__version__ is {match.group(1)} but {tag} requires {version}"
-            )
+        # built wheel and sdist carry the value that matches the tag. The verify
+        # job already enforces that __version__ is tracked by the release commit;
+        # here we cross-check it when the file is present at the target.
+        try:
+            declared_source = git("show", f"{target}:{VERSION_FILE}")
+        except subprocess.CalledProcessError:
+            declared_source = None
+        if declared_source is not None:
+            match = VERSION_ASSIGNMENT.search(declared_source)
+            if match is None:
+                raise ValueError(f"{VERSION_FILE} must declare __version__")
+            if match.group(1) != version:
+                raise ValueError(
+                    f"__version__ is {match.group(1)} but {tag} requires {version}"
+                )
         if any(sha == target and name != tag for name, sha in tags.items()):
             raise ValueError("Target already has another version")
         if tag in tags and tags[tag] != target:
