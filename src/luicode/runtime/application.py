@@ -182,6 +182,7 @@ class ApplicationRuntime:
         code_service: CodeService | None = None,
         restart_callback: RestartCallback | None = None,
         connected_accounts: Mapping[str, ConnectedAccountPort] | None = None,
+        transcriber: object | None = None,
     ) -> None:
         self.provider_manager = provider_manager
         self._configuration = configuration
@@ -189,6 +190,7 @@ class ApplicationRuntime:
         self._folder_picker = NativeFolderPicker()
         self._restart_callback = restart_callback
         self._connected_accounts = dict(connected_accounts or {})
+        self._transcriber = transcriber
         self._connected_account_revisions = {
             provider_id: manager.status().revision
             for provider_id, manager in self._connected_accounts.items()
