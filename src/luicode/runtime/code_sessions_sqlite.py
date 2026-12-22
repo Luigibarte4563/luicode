@@ -774,7 +774,7 @@ CREATE TABLE IF NOT EXISTS code_items(
     kind TEXT NOT NULL, title TEXT NOT NULL, text TEXT NOT NULL, detail TEXT NOT NULL,
     complete INTEGER NOT NULL CHECK(complete IN (0,1)), raw TEXT NOT NULL,
     PRIMARY KEY(session_id,id), FOREIGN KEY(session_id,run_id) REFERENCES code_runs(session_id,id) ON DELETE CASCADE,
-    UNIQUE(session_id,sequence), UNIQUE(session_id,native_turn_id,native_item_id)
+    UNIQUE(session_id,sequence)
 );
 CREATE INDEX IF NOT EXISTS code_items_run ON code_items(session_id,run_id,sequence);
 CREATE TABLE IF NOT EXISTS code_deleted(id TEXT PRIMARY KEY NOT NULL);

@@ -3,6 +3,7 @@
 import asyncio
 import uuid
 from dataclasses import dataclass
+from typing import Any
 from unittest.mock import AsyncMock
 
 from luicode.application.code_sessions.models import (
@@ -37,6 +38,7 @@ class CodexPackets:
         self.native._protocol = CodexProtocol(connection.generation)
         self.parents: dict[str, str] = {}
         self.native.rpc = AsyncMock(side_effect=self.metadata)
+        connection.rpc = self.native.rpc
 
     async def metadata(self, method: str, params: JsonObject) -> JsonObject:
         assert method == "thread/read" and params["includeTurns"] is False
@@ -86,8 +88,10 @@ class CodexPackets:
         )
 
     async def review(
-        self, child="child", review_id="review", status="inProgress", turn="child-turn"
+        self, child="child", review_id=None, status="inProgress", turn="child-turn"
     ):
+        if review_id is None:
+            review_id = child
         payload = {
             "threadId": child,
             "turnId": turn,
@@ -227,6 +231,7 @@ class FakeConnection:
         self.answers: list[tuple[str | int, JsonObject]] = []
         self.requests: dict[str | int, PromptRequest] = {}
         self.closed = False
+        self.rpc: Any = None
 
     def supports(self, selection: HarnessSelection):
         return (

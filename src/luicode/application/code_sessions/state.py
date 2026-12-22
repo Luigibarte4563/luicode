@@ -29,6 +29,8 @@ from .models import (
     now_ms,
 )
 
+_NOT_PROVIDED = object()
+
 
 @dataclass(frozen=True, slots=True)
 class SessionProgress:
@@ -429,13 +431,14 @@ class SessionState:
             for turn in native.turns
         )
 
-    def _native_item(self, update: ItemUpdate) -> CodeItem | None:
+    def _native_item(self, update: ItemUpdate, kind: str | None = None) -> CodeItem | None:
         return next(
             (
                 item
                 for item in self._items.values()
                 if item.native_turn_id == update.turn_id
                 and item.native_item_id == update.item_id
+                and (kind is None or item.kind == kind)
             ),
             None,
         )
@@ -447,10 +450,14 @@ class SessionState:
         *,
         historical: bool = False,
         kind: str | None = None,
+        title: str | None = None,
+        existing: CodeItem | None = _NOT_PROVIDED,
     ) -> tuple[CodeItem, bool]:
         if update.kind != "subagent_auto_review":
             self._known_turns.add(update.turn_id)
-        existing = self._native_item(update)
+        if existing is _NOT_PROVIDED:
+            item_kind = kind if kind is not None else update.kind
+            existing = self._native_item(update, kind=item_kind)
         if existing is None and update.kind == "user":
             if update.client_id is not None and update.client_id != run.id:
                 raise CodeUnavailableError(
@@ -472,6 +479,7 @@ class SessionState:
                 (existing.detail or detail) if preserve else (detail or existing.detail)
             )
         item_kind = kind if kind is not None else update.kind
+        item_title = title if title is not None else update.title
         item = CodeItem(
             id=existing.id if existing else str(uuid.uuid4()),
             session_id=self._session.id,
@@ -480,7 +488,7 @@ class SessionState:
             native_turn_id=update.turn_id,
             native_item_id=update.item_id,
             kind=item_kind,
-            title=update.title or (existing.title if existing else ""),
+            title=item_title or (existing.title if existing else ""),
             text=text,
             detail=detail,
             raw=raw,
@@ -500,7 +508,12 @@ class SessionState:
     ) -> tuple[CodeItem | None, bool]:
         if self._run is None:
             return None, False
-        existing = self._native_item(update)
+        existing = self._native_item(update, kind="subagent_auto_review")
+        # Only match reviews reported on the same native thread; reviews from
+        # different sub-agent threads are distinct items even when they share a
+        # turn/item identity.
+        if existing is not None and existing.raw.get("threadId") != update.raw.get("threadId"):
+            existing = None
         if existing is not None and existing.complete and not update.complete:
             return None, False
         target = self._runs[existing.run_id] if existing else self._run
@@ -510,12 +523,8 @@ class SessionState:
         if title.startswith("Auto-review: "):
             title = "Sub-agent " + title
         item, changed = self.stage_item(
-            update, target, kind="subagent_auto_review"
+            update, target, kind="subagent_auto_review", title=title, existing=existing
         )
-        if title != update.title:
-            item = item.model_copy(update={"title": title})
-            self._items[item.id] = item
-            self._dirty.add(item.id)
         previous = self._review_generations.get(item.id)
         if item.complete:
             self._review_generations.pop(item.id, None)
@@ -621,6 +630,8 @@ class SessionState:
         message = event.message or "Codex reported an error."
         if event.kind == "error" and event.will_retry:
             message = f"Retrying… {message}"
+        if event.thread_id not in {None, self._session.native_thread_id}:
+            message = f"Sub-agent: {message}"
         return CodeItem(
             id=str(uuid.uuid4()),
             session_id=self._session.id,

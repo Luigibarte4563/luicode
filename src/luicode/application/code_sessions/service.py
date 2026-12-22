@@ -736,12 +736,45 @@ class CodeService:
     async def _event(self, owner: _SessionRuntime, event: HarnessEvent) -> None:
         try:
             async with owner.lock:
-                if (
-                    owner.deleted
-                    or event.generation != owner.generation
-                    or not owner.state.accepts_event(event)
-                ):
+                if owner.deleted or event.generation != owner.generation:
                     return
+                if event.kind == "thread_started":
+                    owner.state.register_child_thread(
+                        event.thread_id,
+                        event.raw.get("parentThreadId") if event.raw else None,
+                    )
+                    return
+                if not owner.state.accepts_event(event):
+                    # Try to discover the thread's parent via thread/read so
+                    # child-thread events are accepted even when no
+                    # thread/started notification was received (metadata
+                    # ownership).
+                    if (
+                        owner.state.run is not None
+                        and owner.state.busy
+                        and event.thread_id is not None
+                        and event.thread_id != owner.state.session.native_thread_id
+                        and owner.connection is not None
+                        and owner.connection.rpc is not None
+                    ):
+                        try:
+                            result = await owner.connection.rpc(
+                                "thread/read",
+                                {"threadId": event.thread_id, "includeTurns": False},
+                            )
+                            thread = result.get("thread") or {}
+                            source = thread.get("source") or {}
+                            sub_agent = source.get("subAgent") or {}
+                            thread_spawn = sub_agent.get("thread_spawn") or {}
+                            parent = thread_spawn.get("parent_thread_id")
+                            if parent:
+                                owner.state.register_child_thread(
+                                    event.thread_id, parent
+                                )
+                        except Exception:
+                            pass
+                    if not owner.state.accepts_event(event):
+                        return
                 if event.kind == "context_usage":
                     progress = owner.state.context_usage(event.context_used_tokens)
                     if progress is not None:
