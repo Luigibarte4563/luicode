@@ -16,14 +16,13 @@ from luicode.providers.model_listing import ModelListResponseError
 from luicode.providers.openai_chat import OpenAIChatProvider
 from luicode.providers.openai_chat.profiles import OPENAI_CHAT_PROFILES
 from tests.providers.support import (
-
-@pytest.mark.xdist_group("providers_experiential")
-
     immediate_admission,
     make_provider_config,
     profiled_provider,
     reasoning_for,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_experiential")
 
 _MODEL = "union-alpha"
 

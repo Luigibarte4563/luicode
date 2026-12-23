@@ -7,9 +7,6 @@ import pytest
 from luicode.config.provider_catalog import CEREBRAS_DEFAULT_BASE
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
-
-@pytest.mark.xdist_group("providers_cerebras")
-
     REASONING_OFF,
     SDKStreamDouble,
     immediate_admission,
@@ -17,6 +14,8 @@ from tests.providers.support import (
     profiled_provider,
     reasoning_for,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_cerebras")
 
 
 def make_request(model="llama3.1-8b", **overrides):

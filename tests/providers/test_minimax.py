@@ -10,9 +10,6 @@ from luicode.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
 from luicode.config.provider_catalog import MINIMAX_DEFAULT_BASE
 from luicode.core.anthropic.models import Message, MessagesRequest, Tool
 from luicode.core.anthropic.stream_contracts import (
-
-@pytest.mark.xdist_group("providers_minimax")
-
     parse_sse_text,
     text_content,
     thinking_content,
@@ -26,6 +23,8 @@ from tests.providers.support import (
     profiled_provider,
     reasoning_for,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_minimax")
 
 
 class AsyncStream(SDKStreamDouble):

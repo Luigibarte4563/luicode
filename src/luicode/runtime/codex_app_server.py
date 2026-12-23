@@ -1,8 +1,8 @@
 """Codex harness factory for code sessions."""
 
 import asyncio
+import contextlib
 import json
-import sys
 import tempfile
 import uuid
 from pathlib import Path
@@ -10,7 +10,6 @@ from pathlib import Path
 from luicode.application.code_sessions.models import (
     CodeUnavailableError,
     HarnessEvent,
-    ItemUpdate,
     NativeThread,
     NativeTurn,
     RunStatus,
@@ -18,7 +17,6 @@ from luicode.application.code_sessions.models import (
 from luicode.application.code_sessions.ports import (
     CodeCatalog,
     HarnessConnection,
-    HarnessFactory,
     HarnessSelection,
 )
 from luicode.application.model_catalog import read_model_catalog
@@ -67,7 +65,7 @@ class CodexAppServer:
         self._catalog_dir: tempfile.TemporaryDirectory | None = None
 
     @staticmethod
-    async def _write(native: "CodexAppServer", message: dict) -> None:
+    async def _write(native: CodexAppServer, message: dict) -> None:
         if (
             native.process is None
             or native.process.stdin is None
@@ -104,7 +102,7 @@ class CodexAppServer:
         while True:
             data = await self._queue.get()
             if isinstance(data, dict) and "id" in data and data["id"] in self._pending:
-                method, future = self._pending.pop(data["id"])
+                _method, future = self._pending.pop(data["id"])
                 if "error" in data:
                     future.set_exception(
                         CodeUnavailableError(data["error"].get("message", "RPC error"))
@@ -188,10 +186,10 @@ class CodexAppServer:
         self.thread_id = thread.get("id", "native-1")
         return NativeThread(
             id=self.thread_id,
-            turns=tuple(
+            turns=(
                 NativeTurn(
                     turn_id=t.get("id", ""),
-                    items=tuple(),
+                    items=(),
                     status=RunStatus(
                         t.get("status", "completed")
                         if t.get("status") in {"completed", "failed", "interrupted"}
@@ -249,7 +247,7 @@ class CodexAppServer:
                 if self.process.stdin is not None:
                     self.process.stdin.close()
                 await asyncio.wait_for(self.process.wait(), 5)
-            except (ProcessLookupError, asyncio.TimeoutError):
+            except TimeoutError, ProcessLookupError:
                 self.process.kill()
             await self.process.wait()
         if self._catalog_dir is not None:
@@ -259,15 +257,11 @@ class CodexAppServer:
         if self._dispatcher:
             self._dispatcher.cancel()
         if self._reader:
-            try:
+            with contextlib.suppress(asyncio.CancelledError):
                 await self._reader
-            except asyncio.CancelledError:
-                pass
         if self._dispatcher:
-            try:
+            with contextlib.suppress(asyncio.CancelledError):
                 await self._dispatcher
-            except asyncio.CancelledError:
-                pass
 
     def supports(self, selection: HarnessSelection) -> bool:
         return True
@@ -278,10 +272,10 @@ class CodexAppServer:
         self.thread_id = thread.get("id", thread_id)
         return NativeThread(
             id=self.thread_id,
-            turns=tuple(
+            turns=(
                 NativeTurn(
                     turn_id=t.get("id", ""),
-                    items=tuple(),
+                    items=(),
                     status=RunStatus(
                         t.get("status", "completed")
                         if t.get("status") in {"completed", "failed", "interrupted"}

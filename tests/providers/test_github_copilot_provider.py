@@ -15,9 +15,6 @@ from luicode.application.errors import InvalidRequestError
 from luicode.application.model_metadata import ProviderModelInfo
 from luicode.core.anthropic.models import MessagesRequest
 from luicode.core.anthropic.stream_contracts import (
-
-@pytest.mark.xdist_group("providers_github_copilot")
-
     assert_anthropic_stream_contract,
     parse_sse_text,
     text_content,
@@ -67,6 +64,8 @@ from tests.providers.test_openai_responses_transport import (
 from tests.providers.test_openai_responses_transport import (
     _sse as responses_sse,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_github_copilot")
 
 
 @pytest.mark.asyncio

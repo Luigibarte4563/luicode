@@ -7,13 +7,12 @@ from openai import BadRequestError
 from luicode.application.model_metadata import ProviderModelInfo
 from luicode.core.reasoning import ReasoningCapability, ReasoningPolicy
 from luicode.providers.reasoning_compatibility import (
-
-@pytest.mark.xdist_group("providers_reasoning_compat")
-
     ReasoningCorrection,
     prepare_messages_reasoning,
 )
 from tests.providers.request_factory import make_messages_request
+
+pytestmark = pytest.mark.xdist_group("providers_reasoning_compat")
 
 
 @pytest.mark.parametrize(

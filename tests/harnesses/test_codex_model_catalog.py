@@ -1,6 +1,8 @@
 from collections.abc import Mapping
 from typing import Any, cast
 
+import pytest
+
 from luicode.cli.launchers.catalog_http import catalog_models_from_response
 from luicode.harnesses.codex_model_catalog import (
     build_codex_model_catalog,

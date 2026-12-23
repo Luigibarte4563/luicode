@@ -11,9 +11,6 @@ import pytest
 
 from luicode.core.anthropic.models import MessagesRequest
 from luicode.core.anthropic.stream_contracts import (
-
-@pytest.mark.xdist_group("providers_openai_api")
-
     parse_sse_text,
     text_content,
 )
@@ -32,6 +29,8 @@ from tests.providers.test_openai_responses_transport import (
     _collect_native,
     _transport,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_openai_api")
 
 
 def _request(ingress: str, model: str = "future-model"):

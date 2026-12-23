@@ -80,8 +80,8 @@ def _history():
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_startup_removes_retired_history_and_preserves_other_files():
+@pytest.mark.tier1
+async def test_startup_removes_retired_history_and_preserves_other_files():
     runtime = _runtime()
     directory, owned = _history()
     root = paths.config_dir_path()
@@ -107,8 +107,8 @@ def test_startup_removes_retired_history_and_preserves_other_files():
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_fresh_and_repeated_startup_do_not_create_chat_directory():
+@pytest.mark.tier1
+async def test_fresh_and_repeated_startup_do_not_create_chat_directory():
     await _start_and_close()
     await _start_and_close()
     assert not (paths.config_dir_path() / "chat").exists()
@@ -123,8 +123,8 @@ def test_startup_removes_history_on_uvloop():
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_busy_history_is_left_intact_and_removed_on_next_startup(cleanup_logs):
+@pytest.mark.tier1
+async def test_busy_history_is_left_intact_and_removed_on_next_startup(cleanup_logs):
     directory, owned = _history()
     original = {path: path.read_bytes() for path in owned}
     lock = InterprocessFileLock(directory / "chat.lock")
@@ -142,8 +142,8 @@ def test_busy_history_is_left_intact_and_removed_on_next_startup(cleanup_logs):
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_partial_deletion_releases_lock_and_retries(monkeypatch, cleanup_logs):
+@pytest.mark.tier1
+async def test_partial_deletion_releases_lock_and_retries(monkeypatch, cleanup_logs):
     directory, owned = _history()
     unlink = Path.unlink
 
@@ -172,8 +172,8 @@ def test_partial_deletion_releases_lock_and_retries(monkeypatch, cleanup_logs):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("operation", ["resolve", "lstat", "open"])
-async @pytest.mark.tier1
-def test_inaccessible_history_does_not_block_startup(
+@pytest.mark.tier1
+async def test_inaccessible_history_does_not_block_startup(
     monkeypatch, cleanup_logs, operation
 ):
     directory, owned = _history()
@@ -197,8 +197,8 @@ def test_inaccessible_history_does_not_block_startup(
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_redirected_directory_is_left_untouched(tmp_path, cleanup_logs):
+@pytest.mark.tier1
+async def test_redirected_directory_is_left_untouched(tmp_path, cleanup_logs):
     root = paths.config_dir_path()
     root.mkdir()
     outside = tmp_path / "outside"
@@ -264,8 +264,8 @@ def test_concurrent_cleanups_leave_no_history():
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_startup_cancellation_waits_for_cleanup_and_lock_release(monkeypatch):
+@pytest.mark.tier1
+async def test_startup_cancellation_waits_for_cleanup_and_lock_release(monkeypatch):
     directory, owned = _history()
     runtime = _runtime()
     entered, release = threading.Event(), threading.Event()

@@ -334,8 +334,8 @@ def _routed_request(
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_fallback_receives_its_own_cached_capability_in_stream():
+@pytest.mark.tier1
+async def test_fallback_receives_its_own_cached_capability_in_stream():
     seen = []
 
     class MetadataProvider(ControlledProvider):
@@ -421,8 +421,8 @@ def _executor_stream(
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_executor_routes_native_responses_without_messages_conversion() -> None:
+@pytest.mark.tier1
+async def test_executor_routes_native_responses_without_messages_conversion() -> None:
     provider = ResponsesFakeProvider()
     routed = _routed_responses_request()
     request = routed.request
@@ -455,8 +455,8 @@ def test_executor_routes_native_responses_without_messages_conversion() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_executor_uses_structural_provider_port_and_defers_stream_startup() -> (
+@pytest.mark.tier1
+async def test_executor_uses_structural_provider_port_and_defers_stream_startup() -> (
     None
 ):
     provider = FakeProvider()
@@ -502,8 +502,8 @@ def _execution_failure(
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_primary_success_never_resolves_fallback() -> None:
+@pytest.mark.tier1
+async def test_primary_success_never_resolves_fallback() -> None:
     primary = FakeProvider()
     fallback = FakeProvider()
     resolved_ids: list[str] = []
@@ -525,8 +525,8 @@ def test_primary_success_never_resolves_fallback() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_retryable_preframe_failure_selects_fallback_after_closing_primary() -> (
+@pytest.mark.tier1
+async def test_retryable_preframe_failure_selects_fallback_after_closing_primary() -> (
     None
 ):
     order: list[str] = []
@@ -602,8 +602,8 @@ def test_retryable_preframe_failure_selects_fallback_after_closing_primary() -> 
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_fallback_chain_preserves_exact_last_failure() -> None:
+@pytest.mark.tier1
+async def test_fallback_chain_preserves_exact_last_failure() -> None:
     first = _execution_failure("first")
     second = _execution_failure("second")
     providers = {
@@ -628,8 +628,8 @@ def test_fallback_chain_preserves_exact_last_failure() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_multiple_retryable_failures_walk_fallbacks_in_order() -> None:
+@pytest.mark.tier1
+async def test_multiple_retryable_failures_walk_fallbacks_in_order() -> None:
     providers = {
         "provider": ControlledProvider([_execution_failure("primary")]),
         "second": ControlledProvider([_execution_failure("second")]),
@@ -657,8 +657,8 @@ def test_multiple_retryable_failures_walk_fallbacks_in_order() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_empty_primary_completion_does_not_select_fallback() -> None:
+@pytest.mark.tier1
+async def test_empty_primary_completion_does_not_select_fallback() -> None:
     primary = ControlledProvider([])
     fallback = FakeProvider()
     resolved_ids: list[str] = []
@@ -680,8 +680,8 @@ def test_empty_primary_completion_does_not_select_fallback() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_unexpected_primary_failure_does_not_select_fallback() -> None:
+@pytest.mark.tier1
+async def test_unexpected_primary_failure_does_not_select_fallback() -> None:
     primary = ControlledProvider([RuntimeError("unexpected")])
     fallback = FakeProvider()
     resolved_ids: list[str] = []
@@ -705,8 +705,8 @@ def test_unexpected_primary_failure_does_not_select_fallback() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_invalid_none_stream_remains_terminal() -> None:
+@pytest.mark.tier1
+async def test_invalid_none_stream_remains_terminal() -> None:
     primary = FakeProvider()
     fallback = FakeProvider()
     resolved_ids: list[str] = []
@@ -731,8 +731,8 @@ def test_invalid_none_stream_remains_terminal() -> None:
 
 @pytest.mark.parametrize("failure_kind", tuple(FailureKind))
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_nonretryable_provider_failure_selects_fallback_before_first_frame(
+@pytest.mark.tier1
+async def test_nonretryable_provider_failure_selects_fallback_before_first_frame(
     failure_kind: FailureKind,
 ) -> None:
     primary_failure = ExecutionFailure(
@@ -771,8 +771,8 @@ def test_nonretryable_provider_failure_selects_fallback_before_first_frame(
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_primary_canonical_startup_failure_selects_fallback() -> None:
+@pytest.mark.tier1
+async def test_primary_canonical_startup_failure_selects_fallback() -> None:
     primary_failure = ExecutionFailure(
         kind=FailureKind.CONTEXT_WINDOW_EXCEEDED,
         status_code=400,
@@ -801,8 +801,8 @@ def test_primary_canonical_startup_failure_selects_fallback() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_nonretryable_stream_construction_failure_selects_fallback() -> None:
+@pytest.mark.tier1
+async def test_nonretryable_stream_construction_failure_selects_fallback() -> None:
     primary_failure = ExecutionFailure(
         kind=FailureKind.PERMISSION,
         status_code=403,
@@ -827,8 +827,8 @@ def test_nonretryable_stream_construction_failure_selects_fallback() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_failure_after_first_frame_never_selects_fallback() -> None:
+@pytest.mark.tier1
+async def test_failure_after_first_frame_never_selects_fallback() -> None:
     primary_failure = _execution_failure("after frame")
     primary = ControlledProvider(["first-frame", primary_failure])
     fallback = FakeProvider()
@@ -854,8 +854,8 @@ def test_failure_after_first_frame_never_selects_fallback() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_lazy_fallback_startup_application_error_stops_unchanged() -> None:
+@pytest.mark.tier1
+async def test_lazy_fallback_startup_application_error_stops_unchanged() -> None:
     primary = ControlledProvider([_execution_failure("primary")])
     startup_error = InvalidRequestError("fallback is misconfigured")
     fallback = ApplicationErrorValidationProvider(startup_error)
@@ -879,8 +879,8 @@ def test_lazy_fallback_startup_application_error_stops_unchanged() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_candidate_requests_are_isolated_from_provider_mutation() -> None:
+@pytest.mark.tier1
+async def test_candidate_requests_are_isolated_from_provider_mutation() -> None:
     class MutatingProvider(ControlledProvider):
         async def stream_messages(
             self,
@@ -927,8 +927,8 @@ def test_candidate_requests_are_isolated_from_provider_mutation() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_closing_executor_stream_closes_provider_stream_once() -> None:
+@pytest.mark.tier1
+async def test_closing_executor_stream_closes_provider_stream_once() -> None:
     provider = FakeProvider()
     routed = _routed_request()
     executor = ProviderExecutor(
@@ -950,8 +950,8 @@ def test_closing_executor_stream_closes_provider_stream_once() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_stream_construction_failure_remains_deferred_to_iteration() -> None:
+@pytest.mark.tier1
+async def test_stream_construction_failure_remains_deferred_to_iteration() -> None:
     provider = FailingStreamConstructionProvider()
     fallback = FakeProvider()
     resolved_ids: list[str] = []
@@ -979,8 +979,8 @@ def test_stream_construction_failure_remains_deferred_to_iteration() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_executor_validation_is_deferred_until_iteration() -> None:
+@pytest.mark.tier1
+async def test_executor_validation_is_deferred_until_iteration() -> None:
     provider = FailingValidationProvider()
     token_counter = MagicMock(return_value=17)
     executor = ProviderExecutor(
@@ -1014,8 +1014,8 @@ def test_executor_rejects_invalid_progress_timeout(timeout_seconds: float) -> No
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_progress_timeout_before_first_chunk_is_canonical_and_correlated() -> (
+@pytest.mark.tier1
+async def test_progress_timeout_before_first_chunk_is_canonical_and_correlated() -> (
     None
 ):
     provider = ControlledProvider([WaitStep()])
@@ -1057,8 +1057,8 @@ def test_progress_timeout_before_first_chunk_is_canonical_and_correlated() -> (
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_application_progress_timeout_never_resolves_fallback() -> None:
+@pytest.mark.tier1
+async def test_application_progress_timeout_never_resolves_fallback() -> None:
     primary = ControlledProvider([WaitStep()])
     fallback = FakeProvider()
     resolved_ids: list[str] = []
@@ -1086,8 +1086,8 @@ def test_application_progress_timeout_never_resolves_fallback() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_provider_cleanup_cannot_delay_fallback_past_progress_deadline() -> None:
+@pytest.mark.tier1
+async def test_provider_cleanup_cannot_delay_fallback_past_progress_deadline() -> None:
     primary = CloseControlledProvider(
         _execution_failure("primary overloaded"),
         close_delay_seconds=0.05,
@@ -1124,8 +1124,8 @@ def test_provider_cleanup_cannot_delay_fallback_past_progress_deadline() -> None
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_cleanup_failure_trace_names_preserved_provider_failure() -> None:
+@pytest.mark.tier1
+async def test_cleanup_failure_trace_names_preserved_provider_failure() -> None:
     failure = _execution_failure("primary overloaded")
     provider = CloseControlledProvider(
         failure,
@@ -1154,8 +1154,8 @@ def test_cleanup_failure_trace_names_preserved_provider_failure() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_progress_timeout_renews_after_output_without_crossing_yield() -> None:
+@pytest.mark.tier1
+async def test_progress_timeout_renews_after_output_without_crossing_yield() -> None:
     second_wait = WaitStep()
     third_wait = WaitStep()
     provider = ControlledProvider(["first", second_wait, "second", third_wait, "third"])
@@ -1179,8 +1179,8 @@ def test_progress_timeout_renews_after_output_without_crossing_yield() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_empty_chunks_do_not_renew_provider_progress() -> None:
+@pytest.mark.tier1
+async def test_empty_chunks_do_not_renew_provider_progress() -> None:
     provider = ControlledProvider([EMPTY_FOREVER])
     stream = _executor_stream(
         provider,
@@ -1196,8 +1196,8 @@ def test_empty_chunks_do_not_renew_provider_progress() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_fallback_transition_does_not_reset_shared_progress_deadline() -> None:
+@pytest.mark.tier1
+async def test_fallback_transition_does_not_reset_shared_progress_deadline() -> None:
     primary_wait = WaitStep()
     primary = ControlledProvider(
         [primary_wait, _execution_failure("primary overloaded")]
@@ -1256,8 +1256,8 @@ def test_fallback_transition_does_not_reset_shared_progress_deadline() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_provider_owned_timeout_is_not_reclassified() -> None:
+@pytest.mark.tier1
+async def test_provider_owned_timeout_is_not_reclassified() -> None:
     provider = ControlledProvider([TimeoutError("provider-owned timeout")])
     stream = _executor_stream(
         provider,
@@ -1272,8 +1272,8 @@ def test_provider_owned_timeout_is_not_reclassified() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_cancelling_progress_wait_remains_cancellation() -> None:
+@pytest.mark.tier1
+async def test_cancelling_progress_wait_remains_cancellation() -> None:
     wait = WaitStep()
     provider = ControlledProvider([wait])
     fallback = FakeProvider()

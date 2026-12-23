@@ -1,13 +1,12 @@
 import pytest
 
 from luicode.core.anthropic import (
-
-@pytest.mark.xdist_group("providers_parsers")
-
     ContentType,
     HeuristicToolParser,
     ThinkTagParser,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_parsers")
 
 
 def test_think_tag_parser_basic():

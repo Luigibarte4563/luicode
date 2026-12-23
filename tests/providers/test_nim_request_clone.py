@@ -2,12 +2,13 @@
 
 from copy import deepcopy
 
+import pytest
+
 from luicode.providers.nvidia_nim.retry import (
-
-@pytest.mark.xdist_group("providers_nvidia_nim")
-
     clone_body_without_reasoning_budget,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_nvidia_nim")
 
 
 def test_clone_body_without_reasoning_budget_strips_top_level_and_nested():

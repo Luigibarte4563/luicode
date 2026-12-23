@@ -40,8 +40,8 @@ class DialogProcess:
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("cancelled", [False, True])
-async @pytest.mark.tier1
-def test_selection_and_cancellation_return_after_child_exit(
+@pytest.mark.tier1
+async def test_selection_and_cancellation_return_after_child_exit(
     monkeypatch, tmp_path, cancelled
 ):
     path = None if cancelled else str(tmp_path / "project café with spaces")
@@ -56,8 +56,8 @@ def test_selection_and_cancellation_return_after_child_exit(
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_selection_failure_racing_shutdown_is_reported_to_request(monkeypatch):
+@pytest.mark.tier1
+async def test_selection_failure_racing_shutdown_is_reported_to_request(monkeypatch):
     picker = NativeFolderPicker()
     started = asyncio.Event()
 
@@ -80,8 +80,8 @@ def test_selection_failure_racing_shutdown_is_reported_to_request(monkeypatch):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("output", ['{"path": 42}', "{}", "not json", '{"path":""}'])
-async @pytest.mark.tier1
-def test_invalid_child_result_gives_manual_entry_guidance(monkeypatch, output):
+@pytest.mark.tier1
+async def test_invalid_child_result_gives_manual_entry_guidance(monkeypatch, output):
     child = DialogProcess(f"print({output!r})")
     picker = NativeFolderPicker()
     monkeypatch.setattr(picker, "_spawn", child.spawn)
@@ -92,8 +92,8 @@ def test_invalid_child_result_gives_manual_entry_guidance(monkeypatch, output):
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_two_clicks_and_disconnect_during_spawn_keep_one_owned_child(monkeypatch):
+@pytest.mark.tier1
+async def test_two_clicks_and_disconnect_during_spawn_keep_one_owned_child(monkeypatch):
     child = DialogProcess("import threading\nthreading.Event().wait()")
     child.return_spawn.clear()
     picker = NativeFolderPicker()
@@ -116,8 +116,8 @@ def test_two_clicks_and_disconnect_during_spawn_keep_one_owned_child(monkeypatch
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_shutdown_closes_picker_and_rejects_new_clicks(monkeypatch):
+@pytest.mark.tier1
+async def test_shutdown_closes_picker_and_rejects_new_clicks(monkeypatch):
     child = DialogProcess("import threading\nthreading.Event().wait()")
     picker = NativeFolderPicker()
     monkeypatch.setattr(picker, "_spawn", child.spawn)
@@ -133,8 +133,8 @@ def test_shutdown_closes_picker_and_rejects_new_clicks(monkeypatch):
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_interrupted_close_still_waits_for_child_cleanup(monkeypatch):
+@pytest.mark.tier1
+async def test_interrupted_close_still_waits_for_child_cleanup(monkeypatch):
     child = DialogProcess("import threading\nthreading.Event().wait()")
     child.return_spawn.clear()
     picker = NativeFolderPicker()
@@ -154,8 +154,8 @@ def test_interrupted_close_still_waits_for_child_cleanup(monkeypatch):
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX process group ownership")
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_cancellation_reaps_a_helper_waiting_on_its_child(monkeypatch):
+@pytest.mark.tier1
+async def test_cancellation_reaps_a_helper_waiting_on_its_child(monkeypatch):
     child = DialogProcess(
         "import subprocess, sys\n"
         "subprocess.run([sys.executable, '-c', 'import threading; threading.Event().wait()'])"

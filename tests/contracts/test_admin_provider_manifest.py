@@ -1,4 +1,5 @@
 """Ensure admin UI manifest exposes every catalog credential/proxy binding."""
+
 import pytest
 
 from luicode.config.admin.manifest import FIELD_BY_KEY, FIELDS

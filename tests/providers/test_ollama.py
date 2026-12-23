@@ -5,9 +5,6 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from luicode.config.provider_catalog import (
-
-@pytest.mark.xdist_group("providers_ollama")
-
     OLLAMA_CLOUD_DEFAULT_BASE,
     OLLAMA_DEFAULT_BASE,
 )
@@ -25,6 +22,8 @@ from tests.providers.support import (
     profiled_provider,
     reasoning_for,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_ollama")
 
 OLLAMA_MODEL = "llama3.1:8b"
 OLLAMA_CLOUD_MODEL = "qwen3-coder:480b"

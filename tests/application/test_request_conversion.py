@@ -32,8 +32,8 @@ from tests.providers.test_opencode import (
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("wire", ["messages", "responses"])
-async @pytest.mark.tier1
-def test_executor_converts_chat_request_once(wire):
+@pytest.mark.tier1
+async def test_executor_converts_chat_request_once(wire):
     generation_calls = []
 
     def reply(request):
@@ -84,8 +84,8 @@ def test_executor_converts_chat_request_once(wire):
 @pytest.mark.parametrize("wire", ["messages", "responses"])
 @pytest.mark.parametrize("egress", ["chat", "responses"])
 @pytest.mark.parametrize("warm", [False, True])
-async @pytest.mark.tier1
-def test_executor_converts_selected_opencode_route_once(wire, egress, warm):
+@pytest.mark.tier1
+async def test_executor_converts_selected_opencode_route_once(wire, egress, warm):
     provider, generation, catalog = _provider_with_wire_transports(_catalog_payload())
     transport = provider._chat if egress == "chat" else provider._responses
     builders = {
@@ -119,8 +119,8 @@ def test_executor_converts_selected_opencode_route_once(wire, egress, warm):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("wire", ["messages", "responses"])
-async @pytest.mark.tier1
-def test_executor_converts_subscription_request_once(wire):
+@pytest.mark.tier1
+async def test_executor_converts_subscription_request_once(wire):
     generation = []
 
     def reply(request):

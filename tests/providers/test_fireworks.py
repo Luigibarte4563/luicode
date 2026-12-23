@@ -10,15 +10,14 @@ from luicode.config.provider_catalog import FIREWORKS_DEFAULT_BASE
 from luicode.core.anthropic.models import Message, MessagesRequest
 from luicode.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (
-
-@pytest.mark.xdist_group("providers_fireworks")
-
     REASONING_OFF,
     immediate_admission,
     make_provider_config,
     profiled_provider,
     reasoning_for,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_fireworks")
 
 
 @pytest.fixture

@@ -10,9 +10,6 @@ import openai
 import pytest
 
 from luicode.core.diagnostics import (
-
-@pytest.mark.xdist_group("providers_failure")
-
     ERROR_DETAIL_DISPLAY_CAP_BYTES,
     attach_upstream_error_body,
 )
@@ -25,6 +22,8 @@ from luicode.providers.failure_policy import (
     retryable_upstream_status,
 )
 from luicode.providers.stream_recovery import TruncatedProviderStreamError
+
+pytestmark = pytest.mark.xdist_group("providers_failure")
 
 
 def _openai_status_error(

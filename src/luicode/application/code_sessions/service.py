@@ -810,7 +810,8 @@ class CodeService:
                     and event.item is not None
                     and run is not None
                     and event.item.kind in {"auto_review", "subagent_auto_review"}
-                    and event.thread_id not in {None, owner.state.session.native_thread_id}
+                    and event.thread_id
+                    not in {None, owner.state.session.native_thread_id}
                 ):
                     # A review reported on a child thread belongs to the parent
                     # session and is staged as a subagent_auto_review.
@@ -910,6 +911,7 @@ class CodeService:
         except Exception as exc:
             if owner.state.run:
                 await self._fail(owner, owner.state.run.id, _error_message(exc))
+
     async def _flush_locked(self, owner: _SessionRuntime) -> None:
         items = owner.state.pending_items
         if not items:
@@ -971,7 +973,7 @@ class CodeService:
                 items=progress.items,
                 prompts=progress.prompts,
             )
-        except (CodeConflictError, CodeNotFoundError):
+        except CodeConflictError, CodeNotFoundError:
             raise
         except Exception:
             owner.storage_failed = True

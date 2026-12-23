@@ -10,9 +10,6 @@ from luicode.core.anthropic.stream_contracts import parse_sse_text
 from luicode.core.reasoning import ReasoningEffort, ReasoningPolicy
 from luicode.providers.gemini import GeminiProvider
 from luicode.providers.google_openai import (
-
-@pytest.mark.xdist_group("providers_gemini")
-
     GOOGLE_SKIP_THOUGHT_SIGNATURE_VALIDATOR,
 )
 from tests.providers.request_factory import make_messages_request
@@ -22,6 +19,8 @@ from tests.providers.support import (
     make_provider_config,
     reasoning_for,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_gemini")
 
 
 def make_request(**overrides):

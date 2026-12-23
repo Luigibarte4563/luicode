@@ -63,9 +63,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
     FeatureCoverage(
         "drop_in_claude_code_replacement",
         "Claude-compatible API, CLI, and editor protocol flows work",
-        (
-            "tests/api/test_api.py",
-        ),
+        ("tests/api/test_api.py",),
         ("test_probe_and_models_routes", "test_claude_cli_prompt_when_available"),
         (
             "test_api_basic_conversation_e2e",
@@ -130,9 +128,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
     FeatureCoverage(
         "opencode_cli_integration",
         "OpenCode discovers LUICODE models and sends Responses through the proxy",
-        (
-            "tests/application/test_model_catalog.py",
-        ),
+        ("tests/application/test_model_catalog.py",),
         ("test_probe_and_models_routes",),
         ("test_opencode_cli_prompt_e2e",),
         ("clients",),
@@ -145,9 +141,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
     FeatureCoverage(
         "aider_cli_integration",
         "Aider discovers LUICODE models and sends Anthropic Messages through the proxy",
-        (
-            "tests/application/test_model_catalog.py",
-        ),
+        ("tests/application/test_model_catalog.py",),
         ("test_probe_and_models_routes",),
         ("test_aider_cli_prompt_e2e",),
         ("clients",),
@@ -160,9 +154,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
     FeatureCoverage(
         "cline_cli_integration",
         "Cline discovers LUICODE models and sends Responses through the proxy",
-        (
-            "tests/application/test_model_catalog.py",
-        ),
+        ("tests/application/test_model_catalog.py",),
         ("test_probe_and_models_routes",),
         ("test_cline_cli_prompt_e2e",),
         ("clients",),
@@ -199,9 +191,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
     FeatureCoverage(
         "grok_cli_integration",
         "Grok Build discovers LUICODE models and sends Responses through the proxy",
-        (
-            "tests/application/test_model_catalog.py",
-        ),
+        ("tests/application/test_model_catalog.py",),
         ("test_probe_and_models_routes",),
         ("test_grok_cli_headless_e2e",),
         ("clients",),
@@ -211,9 +201,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
     FeatureCoverage(
         "muse_cli_integration",
         "Muse Code discovers LUICODE models and sends Responses through the proxy",
-        (
-            "tests/api/test_model_listing.py",
-        ),
+        ("tests/api/test_model_listing.py",),
         ("test_muse_model_catalog_marks_every_routable_model_visible",),
         ("test_muse_cli_headless_e2e",),
         ("clients",),

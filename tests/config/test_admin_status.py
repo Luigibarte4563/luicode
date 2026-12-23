@@ -1,5 +1,6 @@
-from luicode.config.admin.manifest import FIELD_BY_KEY
 import pytest
+
+from luicode.config.admin.manifest import FIELD_BY_KEY
 from luicode.config.admin.state import ConfigValueState
 from luicode.config.admin.status import provider_config_status
 from luicode.config.provider_catalog import PROVIDER_CATALOG

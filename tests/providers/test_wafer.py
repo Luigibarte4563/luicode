@@ -9,9 +9,6 @@ from luicode.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
 from luicode.config.provider_catalog import WAFER_DEFAULT_BASE
 from luicode.core.anthropic.models import Message, MessagesRequest, Tool
 from luicode.providers.openai_chat import (
-
-@pytest.mark.xdist_group("providers_wafer")
-
     OpenAIChatProvider,
 )
 from tests.providers.support import (
@@ -21,6 +18,8 @@ from tests.providers.support import (
     profiled_provider,
     reasoning_for,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_wafer")
 
 
 @pytest.fixture

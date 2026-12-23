@@ -5,9 +5,6 @@ import pytest
 from luicode.core.anthropic.models import ThinkingConfig
 from luicode.core.anthropic.native import NativeMessagesError
 from luicode.core.reasoning import (
-
-@pytest.mark.xdist_group("providers_messages_request")
-
     ReasoningControl,
     ReasoningEffort,
     ReasoningPolicy,
@@ -16,6 +13,8 @@ from luicode.providers.anthropic_messages.request_policy import (
     MessagesModelCapabilities,
     resolve_messages_options,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_messages_request")
 
 
 def test_unknown_defaults_do_not_invent_thinking_or_output_cap() -> None:

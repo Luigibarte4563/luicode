@@ -95,8 +95,8 @@ def test_sanitize_masks_nested_api_key_strings() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_traced_async_stream_logs_completion(tmp_path) -> None:
+@pytest.mark.tier1
+async def test_traced_async_stream_logs_completion(tmp_path) -> None:
     log_file = str(tmp_path / "complete.log")
     configure_logging(log_file, force=True, level="DEBUG")
 
@@ -125,8 +125,8 @@ def test_traced_async_stream_logs_completion(tmp_path) -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_traced_async_stream_logs_real_exception(tmp_path) -> None:
+@pytest.mark.tier1
+async def test_traced_async_stream_logs_real_exception(tmp_path) -> None:
     log_file = str(tmp_path / "error.log")
     configure_logging(log_file, force=True, level="DEBUG")
 
@@ -166,8 +166,8 @@ def test_traced_async_stream_logs_real_exception(tmp_path) -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_traced_async_stream_closes_quietly_on_generator_exit(tmp_path) -> None:
+@pytest.mark.tier1
+async def test_traced_async_stream_closes_quietly_on_generator_exit(tmp_path) -> None:
     log_file = str(tmp_path / "generator_exit.log")
     configure_logging(log_file, force=True, level="DEBUG")
 

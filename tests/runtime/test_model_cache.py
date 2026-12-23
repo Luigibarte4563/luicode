@@ -1,3 +1,5 @@
+import pytest
+
 from luicode.application.model_metadata import ProviderModelInfo
 from luicode.core.model_capabilities import ModelInputModality
 from luicode.providers.runtime.model_cache import ProviderModelCache

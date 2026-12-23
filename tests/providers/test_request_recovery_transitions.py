@@ -18,9 +18,6 @@ from luicode.core.anthropic.stream_contracts import parse_sse_text
 from luicode.core.failures import ExecutionFailure
 from luicode.core.reasoning import ReasoningPolicy
 from luicode.providers.admission import (
-
-@pytest.mark.xdist_group("providers_request_recovery")
-
     ProviderAdmissionController,
     ProviderOperationKind,
 )
@@ -39,6 +36,8 @@ from tests.providers.test_anthropic_messages_transport import (
     _transport as messages_transport,
 )
 from tests.providers.test_history_transports import _events_for
+
+pytestmark = pytest.mark.xdist_group("providers_request_recovery")
 
 
 class Endpoint:

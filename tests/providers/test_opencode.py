@@ -16,9 +16,6 @@ from luicode.application.errors import InvalidRequestError
 from luicode.application.execution import ProviderExecutor
 from luicode.application.model_metadata import ProviderModelInfo
 from luicode.application.routing import (
-
-@pytest.mark.xdist_group("providers_opencode")
-
     ProviderModelTarget,
     ResolvedModelRoute,
     RoutedMessagesRequest,
@@ -55,6 +52,8 @@ from tests.providers.support import (
     make_provider_config,
     reasoning_for,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_opencode")
 
 
 def _config():

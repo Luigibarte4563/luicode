@@ -9,9 +9,6 @@ import pytest
 from luicode.application.model_metadata import ProviderModelInfo
 from luicode.config.nim import NimSettings
 from luicode.config.provider_catalog import (
-
-@pytest.mark.xdist_group("providers_model_discovery")
-
     DEEPSEEK_DEFAULT_BASE,
     NVIDIA_NIM_DEFAULT_BASE,
     OPENROUTER_DEFAULT_BASE,
@@ -33,6 +30,8 @@ from tests.providers.support import (
     make_provider_config,
     profiled_provider,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_model_discovery")
 
 
 def _settings(

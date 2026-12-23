@@ -15,9 +15,6 @@ from luicode.core.json_types import JsonObject, JsonValue
 from luicode.core.reasoning import ReasoningPolicy
 from luicode.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (
-
-@pytest.mark.xdist_group("providers_poolside")
-
     REASONING_OFF,
     REASONING_ON,
     capture_openai_chat_wire_body,
@@ -26,6 +23,8 @@ from tests.providers.support import (
     profiled_provider,
     reasoning_for,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_poolside")
 
 _MODEL = "poolside/laguna-s-2.1"
 

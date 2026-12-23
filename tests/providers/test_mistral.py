@@ -14,15 +14,14 @@ from luicode.core.model_capabilities import ModelInputModality
 from luicode.providers.mistral import MistralProvider
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
-
-@pytest.mark.xdist_group("providers_mistral")
-
     REASONING_OFF,
     SDKStreamDouble,
     immediate_admission,
     make_provider_config,
     reasoning_for,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_mistral")
 
 
 def make_request(**overrides):

@@ -12,9 +12,6 @@ import pytest
 
 from luicode.config.nim import NimSettings
 from luicode.core.anthropic.stream_contracts import (
-
-@pytest.mark.xdist_group("providers_stream")
-
     assert_anthropic_stream_contract,
     parse_sse_text,
 )
@@ -63,6 +60,8 @@ from tests.providers.test_nvidia_nim import (
     _alias_provider,
     _alias_request,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_stream")
 
 
 class AsyncStreamMock(SDKStreamDouble):

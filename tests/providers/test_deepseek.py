@@ -13,9 +13,6 @@ from luicode.application.errors import InvalidRequestError
 from luicode.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
 from luicode.config.provider_catalog import DEEPSEEK_DEFAULT_BASE
 from luicode.core.anthropic.models import (
-
-@pytest.mark.xdist_group("providers_deepseek")
-
     ContentBlockDocument,
     ContentBlockImage,
     Message,
@@ -36,6 +33,8 @@ from tests.providers.support import (
     make_provider_config,
     reasoning_for,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_deepseek")
 
 
 @pytest.fixture

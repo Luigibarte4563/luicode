@@ -8,8 +8,7 @@ import pytest
 
 from luicode.providers.github_copilot import login
 
-@pytest.mark.xdist_group("providers_github_copilot")
-
+pytestmark = pytest.mark.xdist_group("providers_github_copilot")
 
 
 class Pipe(asyncio.StreamReader):

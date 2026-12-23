@@ -15,9 +15,6 @@ from luicode.application.errors import InvalidRequestError
 from luicode.core.anthropic import ReasoningReplayMode
 from luicode.core.anthropic.models import MessagesRequest
 from luicode.core.anthropic.stream_contracts import (
-
-@pytest.mark.xdist_group("providers_openai_responses")
-
     assert_anthropic_stream_contract,
     parse_sse_text,
     text_content,
@@ -39,6 +36,8 @@ from luicode.providers.openai_responses import OpenAIResponsesTransport
 from luicode.providers.stream_recovery import EARLY_HOLDBACK_SECONDS
 from tests.core.openai_responses.test_client_tool_discovery import AGENTS, SEARCH
 from tests.providers.support import REASONING_ON, immediate_admission
+
+pytestmark = pytest.mark.xdist_group("providers_openai_responses")
 
 
 @pytest.mark.asyncio
