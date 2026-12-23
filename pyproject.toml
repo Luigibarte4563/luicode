@@ -145,6 +145,7 @@ filterwarnings = [
     'ignore:^The anyio\.abc\.BlockingPortal alias is deprecated, use anyio\.from_thread\.BlockingPortal instead\.$:DeprecationWarning:^starlette\.testclient$',
 ]
 testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
 markers = [
     "live: opt-in local smoke tests that can touch real services",
     "interactive: smoke tests requiring manual user interaction",

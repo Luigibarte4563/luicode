@@ -130,15 +130,6 @@ async def best_effort(
     return True
 
 
-def startup_failure_message(settings: Settings, exc: Exception) -> str:
-    """Return the existing concise ASGI startup failure message."""
-    if isinstance(exc, ApplicationUnavailableError):
-        return exc.message.strip() or "Server startup failed."
-    if settings.log_api_error_tracebacks:
-        return f"{type(exc).__name__}: {exc}"
-    return f"Server startup failed: exc_type={type(exc).__name__}"
-
-
 async def _await_owned_task[T](
     task: asyncio.Task[T],
     *,
@@ -169,6 +160,15 @@ async def _await_owned_task[T](
     if cancellation is not None:
         raise cancellation
     return result
+
+
+def startup_failure_message(settings: Settings, exc: Exception) -> str:
+    """Return the existing concise ASGI startup failure message."""
+    if isinstance(exc, ApplicationUnavailableError):
+        return exc.message.strip() or "Server startup failed."
+    if settings.log_api_error_tracebacks:
+        return f"{type(exc).__name__}: {exc}"
+    return f"Server startup failed: exc_type={type(exc).__name__}"
 
 
 class ApplicationRuntime:
@@ -340,17 +340,6 @@ class ApplicationRuntime:
                     raise ApplicationUnavailableError(
                         "Application runtime is shutting down."
                     )
-                self.provider_manager.start_model_list_refresh()
-                await self.refresh_claude_vscode()
-                await self.refresh_codex_integration()
-                await self.refresh_claude_desktop()
-                await self.refresh_jetbrains_acp()
-                self._startup_tasks.append(
-                    asyncio.create_task(
-                        run_sync_owned(remove_retired_chat_history),
-                        name="luicode-retired-chat-cleanup",
-                    )
-                )
                 if self._code_service is not None:
                     self._startup_tasks.append(
                         asyncio.create_task(

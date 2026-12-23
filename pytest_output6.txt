@@ -1,0 +1,46 @@
+============================= test session starts =============================
+platform win32 -- Python 3.15.3, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Administrator\AppData\Local\Programs\Python\Python315\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Administrator\Desktop\Project Agentic\luicode
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 7 items
+
+tests/runtime/test_codex_catalog.py::test_known_vision_survives_publication_and_browser_preparation FAILED [ 14%]
+tests/runtime/test_codex_catalog.py::test_publisher_projects_the_application_catalog_without_compatibility_ids PASSED [ 28%]
+tests/runtime/test_codex_catalog.py::test_empty_projection_preserves_existing_catalog PASSED [ 42%]
+tests/runtime/test_codex_catalog.py::test_code_picker_and_native_selection_use_the_same_advertised_efforts FAILED [ 57%]
+tests/runtime/test_codex_catalog.py::test_model_slugs_are_deterministic PASSED [ 71%]
+tests/runtime/test_codex_catalog.py::test_catalog_refresh_preserves_selection_and_behavior_fingerprint FAILED [ 85%]
+tests/runtime/test_codex_catalog.py::test_codex_model_catalog_respects_manual_overrides PASSED [100%]
+
+================================== FAILURES ===================================
+_______ test_known_vision_survives_publication_and_browser_preparation ________
+tests\runtime\test_codex_catalog.py:114: in test_known_vision_survives_publication_and_browser_preparation
+    prepared = json.loads(json.dumps(build_codex_model_catalog(selected.models)))
+                                                               ^^^^^^^^^^^^^^^
+E   AttributeError: '_CodexHarnessSelection' object has no attribute 'models'. Did you mean '.model' instead of '.models'?
+____ test_code_picker_and_native_selection_use_the_same_advertised_efforts ____
+tests\runtime\test_codex_catalog.py:162: in test_code_picker_and_native_selection_use_the_same_advertised_efforts
+    assert model.reasoning_efforts == ("off", "low", "medium", "high", "xhigh", "max")
+E   AssertionError: assert () == ('off', 'low'...xhigh', 'max')
+E     
+E     Right contains 6 more items, first extra item: 'off'
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E     + ()
+E     - (
+E     -     'off',...
+E     
+E     ...Full output truncated, use '-vv' to show
+______ test_catalog_refresh_preserves_selection_and_behavior_fingerprint ______
+tests\runtime\test_codex_catalog.py:220: in test_catalog_refresh_preserves_selection_and_behavior_fingerprint
+    assert second["models"][1]["context_window_tokens"] == 200_000
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'context_window_tokens'
+=========================== short test summary info ===========================
+FAILED tests/runtime/test_codex_catalog.py::test_known_vision_survives_publication_and_browser_preparation
+FAILED tests/runtime/test_codex_catalog.py::test_code_picker_and_native_selection_use_the_same_advertised_efforts
+FAILED tests/runtime/test_codex_catalog.py::test_catalog_refresh_preserves_selection_and_behavior_fingerprint
+========================= 3 failed, 4 passed in 0.93s =========================

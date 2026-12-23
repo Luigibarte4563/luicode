@@ -1,6 +1,7 @@
 """Single-owner provider generations and progressively available model metadata."""
 
 import asyncio
+import time
 from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field, replace
 from functools import partial
@@ -60,8 +61,10 @@ class _ProviderGeneration:
     initial_ids: tuple[str, ...] = ()
     catalog_started: bool = False
     initial_complete: bool = False
+    initial_discovery_complete: bool = False
     refresh_task: asyncio.Task[ProviderModelRefreshResult] | None = None
     file_state: str = "starting"
+    _last_published_content: ModelCatalogSnapshot | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         self.drained.set()
@@ -155,6 +158,8 @@ class ProviderRuntimeManager:
         self._replace_lock = asyncio.Lock()
         self._publication_lock = asyncio.Lock()
         self._close_lock = asyncio.Lock()
+        # Semaphore to bound concurrent discovery tasks (default 3, configurable via settings)
+        self._discovery_semaphore = asyncio.Semaphore(settings.max_concurrent_discovery)
         self._next_generation_id = 2
         self._retired: dict[int, _ProviderGeneration] = {}
         self._unpublished: set[ProviderRuntime] = set()
@@ -174,6 +179,10 @@ class ProviderRuntimeManager:
             ),
         )
         self._trace_published(self._current, previous=None, reason="startup")
+        # Idle timeout tracking
+        self._idle_timeout = settings.provider_idle_timeout
+        self._last_activity = time.monotonic()
+        self._idle_cleanup_task: asyncio.Task[None] | None = None
 
     @property
     def current_generation_id(self) -> int:
@@ -192,10 +201,67 @@ class ProviderRuntimeManager:
 
     async def acquire(self) -> ProviderGenerationLease:
         self._ensure_open()
+        self._record_activity()
         generation = self._current
         generation.active_leases += 1
         generation.drained.clear()
+        # Trigger lazy discovery on first acquire
+        if not generation.initial_discovery_complete:
+            generation.initial_discovery_complete = True
+            self._start_pass(generation)
+        # Start idle cleanup task if not running
+        if self._idle_timeout > 0 and self._idle_cleanup_task is None:
+            self._idle_cleanup_task = asyncio.create_task(self._idle_cleanup_loop())
         return ProviderGenerationLease(self, generation)
+
+    def _record_activity(self) -> None:
+        """Update last activity timestamp."""
+        self._last_activity = time.monotonic()
+
+    async def _idle_cleanup_loop(self) -> None:
+        """Periodically check for idle generations and clean them up."""
+        try:
+            while not self._closing and not self._closed:
+                await asyncio.sleep(min(self._idle_timeout, 60))
+                if self._closing or self._closed:
+                    break
+                idle_time = time.monotonic() - self._last_activity
+                if idle_time >= self._idle_timeout:
+                    # Check if current generation has no active leases
+                    if self._current.active_leases == 0:
+                        logger.info(
+                            "Provider runtime idle for %ss, cleaning up generation %s",
+                            idle_time,
+                            self._current.generation_id,
+                        )
+                        # Close the current generation's runtime
+                        # It will be lazily recreated on next acquire
+                        await self._close_generation(self._current, forced=False)
+                        # Create a new generation with fresh runtime
+                        async with self._replace_lock:
+                            if not self._closing and not self._closed:
+                                new_generation = _ProviderGeneration(
+                                    generation_id=self._next_generation_id,
+                                    settings=self._current.settings,
+                                    runtime=self._runtime_factory(self._current.settings),
+                                    cache=self._current.cache.copy(
+                                        model_cache_provider_ids_for_settings(
+                                            self._current.settings,
+                                            self._connected_provider_ids(),
+                                        )
+                                    ),
+                                )
+                                self._next_generation_id += 1
+                                self._current = new_generation
+                                self._trace_published(
+                                    new_generation, previous=None, reason="idle_recreate"
+                                )
+        except asyncio.CancelledError:
+            pass
+        except Exception as exc:
+            logger.warning("Idle cleanup task failed: exc_type=%s", type(exc).__name__)
+        finally:
+            self._idle_cleanup_task = None
 
     def current_settings(self) -> Settings:
         return self._current.settings
@@ -259,26 +325,28 @@ class ProviderRuntimeManager:
     async def _discover_provider(
         self, generation: _ProviderGeneration, provider_id: str
     ) -> ProviderModelRefreshResult:
-        try:
-            provider = await generation.runtime.resolve_provider(provider_id)
-            infos = await provider.list_model_infos()
-        except asyncio.CancelledError:
-            raise
-        except Exception as exc:
-            logger.warning(
-                "Provider model discovery skipped: provider={} reason={}",
-                provider_id,
-                _provider_query_failure_reason(exc, generation.settings),
-            )
-            result = ProviderModelRefreshResult(failed_provider_ids=(provider_id,))
-        else:
-            self._cache_result(generation, provider_id, infos)
-            logger.info(
-                "Provider model discovery cached: provider={} models={}",
-                provider_id,
-                len(infos),
-            )
-            result = ProviderModelRefreshResult(refreshed_provider_ids=(provider_id,))
+        # Use semaphore to bound concurrent discovery tasks
+        async with self._discovery_semaphore:
+            try:
+                provider = await generation.runtime.resolve_provider(provider_id)
+                infos = await provider.list_model_infos()
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                logger.warning(
+                    "Provider model discovery skipped: provider={} reason={}",
+                    provider_id,
+                    _provider_query_failure_reason(exc, generation.settings),
+                )
+                result = ProviderModelRefreshResult(failed_provider_ids=(provider_id,))
+            else:
+                self._cache_result(generation, provider_id, infos)
+                logger.info(
+                    "Provider model discovery cached: provider={} models={}",
+                    provider_id,
+                    len(infos),
+                )
+                result = ProviderModelRefreshResult(refreshed_provider_ids=(provider_id,))
         generation.initialized.add(provider_id)
         return result
 
@@ -475,6 +543,7 @@ class ProviderRuntimeManager:
                 generation.initial_ids += (provider_id,)
                 self._catalog_task(generation, provider_id)
             generation.initial_complete = False
+            generation.initial_discovery_complete = False
             generation.file_state = "starting"
             self._catalog_revision += 1
             self._start_pass(generation)
@@ -489,10 +558,15 @@ class ProviderRuntimeManager:
             ):
                 return
             publisher = self._model_catalog_publisher
+            # Debounce: only publish if model list has changed since last publication
+            current_content = generation.snapshot()
+            if hasattr(generation, '_last_published_content'):
+                last = generation._last_published_content
+                if last is not None and last.model_infos == current_content.model_infos:
+                    return  # No meaningful change, skip publication
             try:
                 if publisher is not None:
-                    snapshot = generation.snapshot()
-                    await run_sync_owned(partial(publisher.publish, snapshot))
+                    await run_sync_owned(partial(publisher.publish, current_content))
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
@@ -502,6 +576,7 @@ class ProviderRuntimeManager:
                 )
             else:
                 generation.file_state = "ready"
+                generation._last_published_content = current_content
 
     async def replace(
         self, settings: Settings, *, commit: CommitConfig, reason: str = "admin_apply"
@@ -555,6 +630,9 @@ class ProviderRuntimeManager:
 
     def begin_shutdown(self) -> None:
         self._closing = True
+        if self._idle_cleanup_task is not None:
+            self._idle_cleanup_task.cancel()
+            self._idle_cleanup_task = None
         for generation in (self._current, *self._retired.values()):
             if generation.refresh_task is not None:
                 generation.refresh_task.cancel()
@@ -589,6 +667,8 @@ class ProviderRuntimeManager:
             if self._encoder_task is not None:
                 self._encoder_task.cancel()
                 await asyncio.gather(self._encoder_task, return_exceptions=True)
+            if self._idle_cleanup_task is not None:
+                await asyncio.gather(self._idle_cleanup_task, return_exceptions=True)
             await asyncio.gather(*(g.drained.wait() for g in generations))
             generation_results = await asyncio.gather(
                 *(self._close_generation(g, forced=False) for g in generations)

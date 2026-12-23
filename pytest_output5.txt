@@ -1,0 +1,29 @@
+============================= test session starts =============================
+platform win32 -- Python 3.15.3, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Administrator\AppData\Local\Programs\Python\Python315\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Administrator\Desktop\Project Agentic\luicode
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 0 items / 1 error
+
+=================================== ERRORS ====================================
+____________ ERROR collecting tests/runtime/test_codex_catalog.py _____________
+tests\runtime\test_codex_catalog.py:24: in <module>
+    from tests.harnesses.test_codex_model_catalog import _models_payload
+<frozen importlib._bootstrap>:1358: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1254: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:862: in _load_unlocked
+    ???
+..\..\..\AppData\Local\Programs\Python\Python315\Lib\site-packages\_pytest\assertion\rewrite.py:185: in exec_module
+    exec(co, module.__dict__)
+tests\harnesses\test_codex_model_catalog.py:44: in <module>
+    @pytest.mark.tier1
+     ^^^^^^
+E   NameError: name 'pytest' is not defined
+=========================== short test summary info ===========================
+ERROR tests/runtime/test_codex_catalog.py - NameError: name 'pytest' is not d...
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+============================== 1 error in 0.91s ===============================

@@ -1,0 +1,40 @@
+============================= test session starts =============================
+platform win32 -- Python 3.15.3, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Administrator\AppData\Local\Programs\Python\Python315\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Administrator\Desktop\Project Agentic\luicode
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 29 items
+
+tests/api/test_api.py::test_retired_model_ingress_calls_default_provider[-False] PASSED [  3%]
+tests/api/test_api.py::test_retired_model_ingress_calls_default_provider[-True] PASSED [  6%]
+tests/api/test_api.py::test_retired_model_ingress_calls_default_provider[anthropic/-False] PASSED [ 10%]
+tests/api/test_api.py::test_retired_model_ingress_calls_default_provider[anthropic/-True] PASSED [ 13%]
+tests/api/test_api.py::test_retired_model_ingress_calls_default_provider[claude-3-luicode-no-thinking/-False] PASSED [ 17%]
+tests/api/test_api.py::test_retired_model_ingress_calls_default_provider[claude-3-luicode-no-thinking/-True] PASSED [ 20%]
+tests/api/test_api.py::test_root PASSED                                  [ 24%]
+tests/api/test_api.py::test_health PASSED                                [ 27%]
+tests/api/test_api.py::test_models_list PASSED                           [ 31%]
+tests/api/test_api.py::test_probe_endpoints_return_204_with_allow_headers PASSED [ 34%]
+tests/api/test_api.py::test_create_message_stream PASSED                 [ 37%]
+tests/api/test_api.py::test_auto_mode_classifier_without_stream_returns_json PASSED [ 41%]
+tests/api/test_api.py::test_create_message_ingress_error_has_request_id_without_terminal_header PASSED [ 44%]
+tests/api/test_api.py::test_create_message_rejects_unportable_image_as_invalid_request PASSED [ 48%]
+tests/api/test_api.py::test_create_message_schema_validation_has_request_id_without_terminal_header PASSED [ 51%]
+tests/api/test_api.py::test_create_message_pre_start_provider_error_returns_terminal_json PASSED [ 55%]
+tests/api/test_api.py::test_create_message_preserves_system_role_messages PASSED [ 58%]
+tests/api/test_api.py::test_model_mapping PASSED                         [ 62%]
+tests/api/test_api.py::test_provider_execution_errors_preserve_status_and_type[failure0-authentication_error] PASSED [ 65%]
+tests/api/test_api.py::test_provider_execution_errors_preserve_status_and_type[failure1-invalid_request_error] PASSED [ 68%]
+tests/api/test_api.py::test_provider_execution_errors_preserve_status_and_type[failure2-rate_limit_error] PASSED [ 72%]
+tests/api/test_api.py::test_provider_execution_errors_preserve_status_and_type[failure3-overloaded_error] PASSED [ 75%]
+tests/api/test_api.py::test_provider_execution_errors_preserve_status_and_type[failure4-api_error] PASSED [ 79%]
+tests/api/test_api.py::test_empty_provider_stream_returns_terminal_json PASSED [ 82%]
+tests/api/test_api.py::test_generic_stream_exception_returns_terminal_json PASSED [ 86%]
+tests/api/test_api.py::test_generic_stream_exception_with_status_code_returns_terminal_json PASSED [ 89%]
+tests/api/test_api.py::test_generic_stream_exception_empty_message_returns_non_empty_error PASSED [ 93%]
+tests/api/test_api.py::test_count_tokens_endpoint PASSED                 [ 96%]
+tests/api/test_api.py::test_stop_endpoint_no_workflow_no_cli_503 PASSED  [100%]
+
+============================= 29 passed in 5.65s ==============================

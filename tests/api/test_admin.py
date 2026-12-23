@@ -755,7 +755,7 @@ def test_admin_config_masks_secrets_and_exposes_manifest(monkeypatch, tmp_path):
         field for field in body["fields"] if field["key"] == "LUICODE_OPEN_BROWSER"
     )
     assert open_browser_field["type"] == "boolean"
-    assert open_browser_field["value"] == "true"
+    assert open_browser_field["value"] == "false"
     assert open_browser_field["restart_required"] is False
     progress_timeout_field = next(
         field for field in body["fields"] if field["key"] == "PROVIDER_PROGRESS_TIMEOUT"

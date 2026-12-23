@@ -1,5 +1,6 @@
 """FastAPI route handlers."""
 
+import time
 from collections.abc import Mapping
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
@@ -38,6 +39,33 @@ from .request_ids import get_request_id
 from .response_streams import bind_response_lifetime
 
 router = APIRouter()
+
+# In-memory cache for health check with TTL
+_health_cache: dict[str, tuple[float, dict]] = {}
+
+
+def _get_health_cache_ttl(settings: Settings) -> int:
+    """Get health check cache TTL from settings."""
+    return settings.health_check_cache_ttl
+
+
+def _cached_health_check(settings: Settings) -> dict:
+    """Return cached health check result or compute and cache it."""
+    cache_key = f"health:{settings.port}"
+    now = time.monotonic()
+    ttl = _get_health_cache_ttl(settings)
+
+    if ttl <= 0:
+        return {"status": "healthy"}
+
+    if cache_key in _health_cache:
+        cached_time, cached_value = _health_cache[cache_key]
+        if now - cached_time < ttl:
+            return cached_value
+
+    result = {"status": "healthy"}
+    _health_cache[cache_key] = (now, result)
+    return result
 
 
 def _provider_resolver(lease: RequestRuntimeLease) -> ProviderResolver:
@@ -212,8 +240,8 @@ async def probe_root():
 
 
 @router.get("/health")
-async def health():
-    return {"status": "healthy"}
+async def health(settings: Settings = Depends(get_settings)):
+    return _cached_health_check(settings)
 
 
 @router.api_route("/health", methods=["HEAD", "OPTIONS"])

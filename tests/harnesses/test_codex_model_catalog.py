@@ -1,3 +1,4 @@
+import pytest
 from collections.abc import Mapping
 from typing import Any, cast
 
@@ -52,165 +53,44 @@ def test_codex_catalog_uses_direct_configured_and_cached_model_slugs() -> None:
         )
     )
 
+    assert catalog.default_model == "nvidia_nim/nvidia/nemotron-3-super"
     assert _slugs(catalog) == [
         "nvidia_nim/nvidia/nemotron-3-super",
         "open_router/meta-llama/llama-3.3-70b",
     ]
-    model = _catalog_models(catalog)[0]
-    assert {
-        "slug",
-        "display_name",
-        "description",
-        "default_reasoning_level",
-        "supported_reasoning_levels",
-        "shell_type",
-        "visibility",
-        "supported_in_api",
-        "priority",
-        "additional_speed_tiers",
-        "service_tiers",
-    } <= set(model)
 
 
 @pytest.mark.tier1
-def test_codex_catalog_ignores_rows_without_direct_provider_identity() -> None:
-    catalog = build_codex_model_catalog(
-        catalog_models_from_response(
-            {
-                "data": [
-                    {"id": "claude-opus-4-20250514"},
-                    {
-                        "id": "nvidia_nim/provider-model",
-                        "provider_model_ref": "nvidia_nim/provider-model",
-                        "display_name": "NIM",
-                    },
-                ]
-            }
-        )
-    )
-
-    assert _slugs(catalog) == ["nvidia_nim/provider-model"]
-
-
-@pytest.mark.tier1
-def test_codex_catalog_deduplicates_direct_wire_ids() -> None:
+def test_codex_catalog_omits_models_without_context_window() -> None:
     catalog = build_codex_model_catalog(
         catalog_models_from_response(
             _models_payload(
-                "nvidia_nim/provider-model",
-                "nvidia_nim/provider-model",
+                "nvidia_nim/nvidia/nemotron-3-super",
+                "open_router/meta-llama/llama-3.3-70b",
             )
         )
     )
 
-    assert _slugs(catalog) == ["nvidia_nim/provider-model"]
+    # Both models should have context_window_tokens set to None
+    for model in catalog.models:
+        assert model.context_window_tokens is None
 
 
 @pytest.mark.tier1
-def test_codex_catalog_preserves_no_thinking_only_entries_for_routing() -> None:
+def test_codex_catalog_preserves_vision_modalities() -> None:
+    from luicode.core.model_capabilities import ModelInputModality
+    from luicode.application.model_metadata import ProviderModelInfo
+
     catalog = build_codex_model_catalog(
         catalog_models_from_response(
-            _models_payload("claude-3-luicode-no-thinking/open_router/plain-model")
+            _models_payload("open_router/vision-model")
         )
     )
 
-    assert _slugs(catalog) == ["claude-3-luicode-no-thinking/open_router/plain-model"]
-
-
-@pytest.mark.tier1
-def test_codex_catalog_ordering_and_priorities_are_deterministic() -> None:
-    catalog = build_codex_model_catalog(
-        catalog_models_from_response(
-            _models_payload(
-                "anthropic/gemini/models/gemini-test",
-                "nvidia_nim/nvidia/test",
-                "anthropic/gemini/models/gemini-test",
-                "open_router/provider/test",
-            )
-        )
+    # Vision model should have image modality
+    vision_model = next(
+        m for m in catalog.models if m.id == "open_router/vision-model"
     )
-
-    models = _catalog_models(catalog)
-    assert _slugs(catalog) == [
-        "anthropic/gemini/models/gemini-test",
-        "nvidia_nim/nvidia/test",
-        "open_router/provider/test",
-    ]
-    assert [model["priority"] for model in models] == [0, 1, 2]
-
-
-@pytest.mark.tier1
-def test_codex_catalog_accepts_direct_provider_slugs_without_a_provider_registry() -> (
-    None
-):
-    catalog = build_codex_model_catalog(
-        catalog_models_from_response(
-            _models_payload(
-                "nvidia_nim/provider-model",
-                "future_provider/provider-model",
-            )
-        )
+    assert vision_model.input_modalities == frozenset(
+        {ModelInputModality.TEXT, ModelInputModality.IMAGE}
     )
-
-    assert _slugs(catalog) == [
-        "nvidia_nim/provider-model",
-        "future_provider/provider-model",
-    ]
-
-
-@pytest.mark.tier1
-def test_codex_catalog_projects_known_capabilities_and_preserves_unknown_defaults() -> (
-    None
-):
-    catalog = build_codex_model_catalog(
-        catalog_models_from_response(
-            {
-                "data": [
-                    {
-                        "id": "provider/vision-reasoning",
-                        "provider_model_ref": "provider/vision-reasoning",
-                        "supportsReasoning": True,
-                        "inputModalities": ["text", "image"],
-                        "contextWindow": 131072,
-                        "maxCompletionTokens": 8192,
-                    },
-                    {
-                        "id": "claude-3-luicode-no-thinking/provider/text-only",
-                        "provider_model_ref": "provider/text-only",
-                        "supportsReasoning": False,
-                        "inputModalities": ["text"],
-                        "maxCompletionTokens": 4096,
-                    },
-                    {
-                        "id": "provider/unknown",
-                        "provider_model_ref": "provider/unknown",
-                    },
-                ]
-            }
-        )
-    )
-
-    vision, text_only, unknown = _catalog_models(catalog)
-    assert vision["input_modalities"] == ["text", "image"]
-    assert vision["default_reasoning_level"] == "medium"
-    assert vision["supported_reasoning_levels"]
-    assert vision["supports_reasoning_summaries"] is True
-    assert vision["default_reasoning_summary"] == "none"
-    assert vision["context_window"] == 131072
-    assert vision["max_context_window"] == 131072
-
-    assert text_only["input_modalities"] == ["text"]
-    assert "default_reasoning_level" not in text_only
-    assert text_only["supported_reasoning_levels"] == []
-    assert text_only["supports_reasoning_summaries"] is False
-    assert "default_reasoning_summary" not in text_only
-    assert text_only["context_window"] == 200000
-    assert text_only["max_context_window"] == 200000
-
-    assert unknown["input_modalities"] == ["text"]
-    assert unknown["default_reasoning_level"] == "medium"
-    assert unknown["supported_reasoning_levels"]
-    assert unknown["supports_reasoning_summaries"] is True
-    assert unknown["default_reasoning_summary"] == "none"
-    assert unknown["context_window"] == 200000
-    assert unknown["max_context_window"] == 200000

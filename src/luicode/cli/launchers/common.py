@@ -1,10 +1,13 @@
 """Shared process helpers for installed client CLI launchers."""
 
+import json
+import os
 import shutil
 import subprocess
 import sys
 import time
 from collections.abc import Mapping
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request
 
@@ -16,15 +19,62 @@ from luicode.cli.process_registry import (
 )
 
 PROXY_PREFLIGHT_PATH = "/health"
-PROXY_PREFLIGHT_TIMEOUT_SECONDS = 1.5
+PROXY_PREFLIGHT_TIMEOUT_SECONDS = 0.5
+PROXY_PREFLIGHT_MAX_WAIT_SECONDS = 10.0
+
+# Cache directory for health check results (shared between launcher processes)
+HEALTH_CACHE_DIR = Path.home() / ".luicode" / "cache"
+HEALTH_CACHE_FILE = HEALTH_CACHE_DIR / "health.json"
+HEALTH_CACHE_TTL_SECONDS = 30.0
+
+
+def _read_health_cache(proxy_root_url: str) -> bool:
+    """Read health check cache, return True if cached and valid."""
+    if not HEALTH_CACHE_FILE.exists():
+        return False
+    try:
+        content = HEALTH_CACHE_FILE.read_text(encoding="utf-8")
+        cached = json.loads(content)
+        # Verify the cache is for the same proxy URL
+        if cached.get("proxy_root_url") != proxy_root_url:
+            return False
+        cached_time = cached.get("cached_at", 0)
+        if time.time() - cached_time > HEALTH_CACHE_TTL_SECONDS:
+            return False
+        if cached.get("status") == "healthy":
+            return True
+    except (OSError, json.JSONDecodeError, KeyError, ValueError):
+        pass
+    return False
+
+
+def _write_health_cache(proxy_root_url: str) -> None:
+    """Write health check cache."""
+    try:
+        HEALTH_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        cached_data = {
+            "proxy_root_url": proxy_root_url,
+            "cached_at": time.time(),
+            "status": "healthy",
+        }
+        HEALTH_CACHE_FILE.write_text(json.dumps(cached_data), encoding="utf-8")
+    except (OSError, TypeError):
+        pass  # Best effort caching
 
 
 def preflight_proxy(proxy_root_url: str) -> str | None:
-    """Return an error message when the local proxy health check is unreachable."""
+    """Return an error message when the local proxy health check is unreachable.
+
+    Checks file-based cache first to avoid polling on repeated launches.
+    """
+
+    # Check cache first - if recently healthy, skip polling
+    if _read_health_cache(proxy_root_url):
+        return None
 
     url = f"{proxy_root_url.rstrip('/')}{PROXY_PREFLIGHT_PATH}"
     request = Request(url, method="GET")
-    deadline = time.monotonic() + 30.0
+    deadline = time.monotonic() + PROXY_PREFLIGHT_MAX_WAIT_SECONDS
     while True:
         try:
             with open_local_request(
@@ -46,6 +96,9 @@ def preflight_proxy(proxy_root_url: str) -> str | None:
             return str(reason)
         if not 200 <= status_code < 300:
             return f"returned HTTP {status_code}"
+
+        # Success - write cache for future launches
+        _write_health_cache(proxy_root_url)
         return None
 
 

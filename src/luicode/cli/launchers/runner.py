@@ -123,7 +123,7 @@ def launch_harness(spec: HarnessSpec, argv: Sequence[str] | None = None) -> None
         if spec.catalog_view is not None:
             stage = "prepare model catalog"
             catalog = fetch_proxy_model_catalog(
-                proxy_root_url, auth_token, view=spec.catalog_view
+                proxy_root_url, auth_token, view=spec.catalog_view, settings=settings
             )
         context = LaunchContext(
             binary_path, settings, proxy_root_url, auth_token, base_env, catalog

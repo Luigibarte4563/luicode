@@ -1,0 +1,13 @@
+============================= test session starts =============================
+platform win32 -- Python 3.15.3, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Administrator\AppData\Local\Programs\Python\Python315\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Administrator\Desktop\Project Agentic\luicode
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 2 items
+
+tests/runtime/test_model_cache.py::test_model_cache_returns_and_prefixes_complete_model_metadata PASSED [ 50%]
+tests/runtime/test_model_cache.py::test_model_cache_returns_and_prefixes_complete_model_metadata_with_reasoning PASSED [100%]
+
+============================== 2 passed in 0.14s ==============================

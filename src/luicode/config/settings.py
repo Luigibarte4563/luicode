@@ -664,7 +664,7 @@ class Settings(BaseModel):
     host: NonEmptyString = Field(default="127.0.0.1", validation_alias="HOST")
     port: int = Field(default=8082, validation_alias="PORT")
     open_admin_browser: bool = Field(
-        default=True, validation_alias="LUICODE_OPEN_BROWSER"
+        default=False, validation_alias="LUICODE_OPEN_BROWSER"
     )
     proxy_auth_enabled: bool = Field(
         default=False,
@@ -673,6 +673,30 @@ class Settings(BaseModel):
     proxy_auth_token: NonEmptyString = Field(
         default="luicode",
         validation_alias="ANTHROPIC_AUTH_TOKEN",
+    )
+
+    # ==================== Performance ====================
+    # When true (default), defer provider model discovery until first request.
+    lazy_discovery: bool = Field(
+        default=True, validation_alias="LUICODE_LAZY_DISCOVERY"
+    )
+    # Maximum concurrent provider discovery tasks (default 3).
+    max_concurrent_discovery: int = Field(
+        default=3, validation_alias="LUICODE_MAX_CONCURRENT_DISCOVERY", ge=1
+    )
+    # TTL in seconds for model catalog cache file (default 300 = 5 min).
+    catalog_cache_ttl: int = Field(
+        default=300, validation_alias="LUICODE_CATALOG_CACHE_TTL", ge=0
+    )
+    # TTL in seconds for health check results cache (default 60 = 1 min).
+    health_check_cache_ttl: int = Field(
+        default=60, validation_alias="LUICODE_HEALTH_CHECK_CACHE_TTL", ge=0
+    )
+    # Idle timeout in seconds for provider runtime (default 300 = 5 min).
+    # When no requests have been made for this duration, the provider runtime
+    # is cleaned up and lazily recreated on the next request.
+    provider_idle_timeout: int = Field(
+        default=300, validation_alias="LUICODE_PROVIDER_IDLE_TIMEOUT", ge=0
     )
 
     @field_validator("log_level")
@@ -738,5 +762,3 @@ class Settings(BaseModel):
                 "ANTHROPIC_AUTH_TOKEN to a shared secret, or bind HOST=127.0.0.1."
             )
         return self
-
-    

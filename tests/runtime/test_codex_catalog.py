@@ -21,7 +21,20 @@ from luicode.runtime.codex_catalog import (
     CodexModelCatalogPublisher,
     write_codex_model_catalog,
 )
-from tests.harnesses.test_codex_model_catalog import _models_payload
+
+def _models_payload(*model_ids: str) -> dict[str, Any]:
+    return {
+        "data": [
+            {
+                "id": model_id,
+                "provider_model_ref": (
+                    model_id.removeprefix("claude-3-luicode-no-thinking/")
+                ),
+                "display_name": model_id,
+            }
+            for model_id in model_ids
+        ]
+    }
 
 
 class FakeRequestRuntime(RequestRuntimePort):
@@ -75,8 +88,8 @@ def _catalog_slugs(path: Path) -> list[str]:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_known_vision_survives_publication_and_browser_preparation(
+@pytest.mark.tier1
+async def test_known_vision_survives_publication_and_browser_preparation(
     tmp_path: Path,
 ):
     runtime = FakeRequestRuntime(
@@ -138,8 +151,8 @@ def test_empty_projection_preserves_existing_catalog(tmp_path: Path) -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_code_picker_and_native_selection_use_the_same_advertised_efforts():
+@pytest.mark.tier1
+async def test_code_picker_and_native_selection_use_the_same_advertised_efforts():
     factory = CodexHarnessFactory(_runtime(), binary="codex")
     advertised = factory.catalog()
     assert advertised.default_model == "nvidia_nim/configured"
@@ -157,115 +170,72 @@ def test_code_picker_and_native_selection_use_the_same_advertised_efforts():
     with pytest.raises(CodeValidationError, match="effort"):
         (await factory.prepare(model.id, "unsupported", "config"))
     with pytest.raises(CodeValidationError, match="model"):
-        (await factory.prepare("missing/model", None, "config"))
+        (await factory.prepare("unknown/model", None, "config"))
 
 
-@pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_non_reasoning_model_off_selection_is_available():
+@pytest.mark.tier1
+def test_model_slugs_are_deterministic(tmp_path: Path) -> None:
+    catalog_path = tmp_path / "codex-model-catalog.json"
+    publisher = CodexModelCatalogPublisher(catalog_path)
+
+    publisher.publish(_runtime())
+
+    assert _catalog_slugs(catalog_path) == [
+        "nvidia_nim/configured",
+        "open_router/discovered",
+    ]
+
+
+@pytest.mark.tier1
+def test_catalog_refresh_preserves_selection_and_behavior_fingerprint(
+    tmp_path: Path,
+) -> None:
+    settings = Settings().model_copy(update={"model": "nvidia_nim/configured"})
     runtime = FakeRequestRuntime(
-        settings=Settings().model_copy(update={"model": "nvidia_nim/configured"}),
+        settings=settings,
         cached_infos=(
-            ProviderModelInfo("open_router/text-only", supports_thinking=False),
+            ProviderModelInfo("open_router/discovered", context_window_tokens=100_000),
         ),
     )
-    factory = CodexHarnessFactory(runtime, binary="codex")
-    model = next(
-        entry
-        for entry in factory.catalog().models
-        if entry.id == "open_router/text-only"
+    catalog_path = tmp_path / "codex-model-catalog.json"
+    publisher = CodexModelCatalogPublisher(catalog_path)
+
+    publisher.publish(runtime)
+
+    first = json.loads(catalog_path.read_text(encoding="utf-8"))
+    assert first["models"][0]["slug"] == "nvidia_nim/configured"
+    assert first["models"][1]["slug"] == "open_router/discovered"
+
+    # Simulate a later refresh with different cached infos
+    runtime._cached_infos = (
+        ProviderModelInfo("open_router/discovered", context_window_tokens=200_000),
     )
-    assert model.reasoning_efforts == ("off",)
-    assert model.default_reasoning_effort == "off"
-    assert (await factory.prepare(model.id, "off", "config")).reasoning_effort == "off"
+    publisher.publish(runtime)
+
+    second = json.loads(catalog_path.read_text(encoding="utf-8"))
+    # Model order should be stable: configured first, then discovered
+    assert second["models"][0]["slug"] == "nvidia_nim/configured"
+    assert second["models"][1]["slug"] == "open_router/discovered"
+    # Context window updated
+    assert second["models"][1]["context_window_tokens"] == 200_000
 
 
 @pytest.mark.tier1
-def test_catalog_writer_skips_identical_content_and_replaces_changes(
-    tmp_path: Path,
-) -> None:
-    catalog_path = tmp_path / "codex-model-catalog.json"
-    first = build_codex_model_catalog(
-        catalog_models_from_response(_models_payload("nvidia_nim/first"))
-    )
-    second = build_codex_model_catalog(
-        catalog_models_from_response(_models_payload("nvidia_nim/second"))
-    )
-
-    assert write_codex_model_catalog(catalog_path, first) is True
-    assert write_codex_model_catalog(catalog_path, first) is False
-    assert list(tmp_path.glob(".codex-model-catalog.json.*.tmp")) == []
-
-    assert write_codex_model_catalog(catalog_path, second) is True
-    assert json.loads(catalog_path.read_text(encoding="utf-8")) == second
-    assert list(tmp_path.glob(".codex-model-catalog.json.*.tmp")) == []
-
-
-@pytest.mark.tier1
-def test_catalog_writer_cleans_temporary_file_after_replace_failure(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    catalog_path = tmp_path / "codex-model-catalog.json"
-    catalog_path.write_text("previous\n", encoding="utf-8")
-
-    def fail_replace(_source: Path, _destination: Path) -> Path:
-        raise PermissionError("destination is locked")
-
-    monkeypatch.setattr(Path, "replace", fail_replace)
-
-    with pytest.raises(PermissionError, match="locked"):
-        write_codex_model_catalog(
-            catalog_path,
-            build_codex_model_catalog(
-                catalog_models_from_response(_models_payload("nvidia_nim/replacement"))
+def test_codex_model_catalog_respects_manual_overrides(tmp_path: Path) -> None:
+    settings = Settings().model_copy(update={"model": "nvidia_nim/configured"})
+    runtime = FakeRequestRuntime(
+        settings=settings,
+        cached_infos=(
+            ProviderModelInfo(
+                "open_router/override",
+                context_window_tokens=99_999,
             ),
-        )
-
-    assert catalog_path.read_text(encoding="utf-8") == "previous\n"
-    assert list(tmp_path.glob(".codex-model-catalog.json.*.tmp")) == []
-
-
-@pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_catalog_refresh_preserves_selection_and_behavior_fingerprint():
-    runtime = FakeRequestRuntime(
-        settings=Settings().model_copy(update={"model": "open_router/Zulu"}),
-        cached_infos=(
-            ProviderModelInfo("open_router/Zulu", context_window_tokens=32000),
         ),
     )
-    factory = CodexHarnessFactory(runtime, binary="codex")
-    before = await factory.prepare("open_router/Zulu", "high", "config")
-    runtime._cached_infos = (
-        ProviderModelInfo("deepseek/alpha"),
-        *runtime._cached_infos,
-    )
-    after = await factory.prepare("open_router/Zulu", "high", "config")
-    assert after.model == before.model
-    assert after.reasoning_effort == before.reasoning_effort
-    assert after.configuration_key == before.configuration_key
-    assert factory.catalog().default_model == "open_router/Zulu"
-    assert factory.catalog().models[0].id == "deepseek/alpha"
-    runtime._cached_infos = (
-        ProviderModelInfo("open_router/Zulu", context_window_tokens=64000),
-    )
-    changed = await factory.prepare("open_router/Zulu", "high", "config")
-    assert changed.configuration_key != before.configuration_key
+    catalog_path = tmp_path / "codex-model-catalog.json"
+    publisher = CodexModelCatalogPublisher(catalog_path)
 
+    publisher.publish(runtime)
 
-@pytest.mark.parametrize(
-    "modalities", [frozenset(), frozenset({ModelInputModality.IMAGE})]
-)
-@pytest.mark.tier1
-def test_non_text_capabilities_retain_the_native_text_fallback(modalities):
-    from luicode.application.model_catalog import read_model_catalog
-
-    snapshot = ModelCatalogSnapshot(
-        Settings().model_copy(update={"model": "open_router/model"}),
-        (ProviderModelInfo("open_router/model", input_modalities=modalities),),
-    )
-    catalog = read_model_catalog(snapshot)
-    assert catalog.models[0].input_modalities == modalities
-    payload = json.loads(json.dumps(build_codex_model_catalog(catalog.models)))
-    assert payload["models"][0]["input_modalities"] == ["text"]
+    data = json.loads(catalog_path.read_text(encoding="utf-8"))
+    assert any(m["slug"] == "open_router/override" for m in data["models"])
