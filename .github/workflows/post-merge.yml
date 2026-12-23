@@ -166,7 +166,7 @@ jobs:
     name: Verify tests (${{ matrix.group }})
     needs: [determine-tier, warm-dependency-cache]
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest-4-cores
+    runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
       contents: read
@@ -206,7 +206,7 @@ jobs:
         uses: ./.github/actions/ci-environment
         with:
           uv-version: ${{ env.CI_UV_VERSION }}
-          runner-label: ubuntu-latest-4-cores
+          runner-label: ubuntu-latest
           prepare-node: "true"
 
       - name: Install uv

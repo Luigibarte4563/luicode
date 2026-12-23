@@ -61,8 +61,11 @@ def test_post_merge_serializes_and_limits_publish_permissions():
         entry["group"] for entry in verify["strategy"]["matrix"]["include"]
     ]
     assert set(matrix_groups) == {"providers", "core", "rest"}
-    # verify runs on larger runner
-    assert verify["runs-on"] == "ubuntu-latest-4-cores"
+    assert verify["runs-on"] == "ubuntu-latest"
+    verify_env = next(
+        s for s in verify["steps"] if s.get("name") == "Set up CI environment"
+    )
+    assert verify_env["with"]["runner-label"] == "ubuntu-latest"
     # Publication is gated on release intent, not merely on being on main.
     assert publish["if"] == (
         "github.ref == 'refs/heads/main' && needs.verify-release.outputs.publishable == 'true'"
@@ -183,10 +186,16 @@ def test_verify_job_conditional_on_changed_files():
     """Test that verify matrix job only runs when its test group has changes."""
     config = load("post-merge.yml")
     verify = config["jobs"]["verify"]
-    # Matrix job should have conditional based on test-groups
+    # Matrix job skips groups without changed files at the step level (job-level
+    # `if` cannot reference matrix values).
+    skip_step = next(
+        s
+        for s in verify["steps"]
+        if s.get("name") == "Skip if group not in test-groups"
+    )
     assert (
-        "contains(needs.determine-tier.outputs.test-groups, matrix.group)"
-        in verify["if"]
+        "!contains(needs.determine-tier.outputs.test-groups, matrix.group)"
+        in skip_step["if"]
     )
 
 
