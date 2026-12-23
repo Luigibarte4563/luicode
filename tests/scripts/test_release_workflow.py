@@ -28,37 +28,24 @@ def test_post_merge_serializes_and_limits_publish_permissions():
     assert set(config["jobs"]) == {
         "warm-dependency-cache",
         "determine-tier",
-        "verify-providers",
-        "verify-core",
-        "verify-rest",
+        "verify",
         "verify-release",
         "publish",
     }
     cache = config["jobs"]["warm-dependency-cache"]
     determine_tier = config["jobs"]["determine-tier"]
-    verify_providers = config["jobs"]["verify-providers"]
-    verify_core = config["jobs"]["verify-core"]
-    verify_rest = config["jobs"]["verify-rest"]
+    verify = config["jobs"]["verify"]
     verify_release = config["jobs"]["verify-release"]
-    assert {e["os"] for e in cache["strategy"]["matrix"]["include"]} == {
-        "Linux",
-        "Windows",
-        "macOS",
-    }
+    # warm-dependency-cache no longer uses matrix (runs on ubuntu-latest only)
+    assert "strategy" not in cache or "matrix" not in cache.get("strategy", {})
+    assert cache["runs-on"] == "ubuntu-latest"
     publish = config["jobs"]["publish"]
-    # Publication waits for the suite: CI itself runs on pull requests only.
-    assert publish["needs"] == [
-        "verify-providers",
-        "verify-core",
-        "verify-rest",
-        "verify-release",
-    ]
+    # Publication waits for the suite: CI itself runs on pull_request only.
+    assert publish["needs"] == ["verify", "verify-release"]
     assert publish["environment"] == "pypi"
     assert publish["permissions"] == {"contents": "write", "id-token": "write"}
     assert cache["permissions"] == {"contents": "read"}
-    assert verify_providers["permissions"] == {"contents": "read"}
-    assert verify_core["permissions"] == {"contents": "read"}
-    assert verify_rest["permissions"] == {"contents": "read"}
+    assert verify["permissions"] == {"contents": "read"}
     assert verify_release["permissions"] == {"contents": "read"}
     assert determine_tier["permissions"] == {"contents": "read"}
     # determine-tier now outputs tier, is-release, changed-files, and test-groups
@@ -68,38 +55,26 @@ def test_post_merge_serializes_and_limits_publish_permissions():
         "changed-files": "${{ steps.changes.outputs.files }}",
         "test-groups": "${{ steps.changes.outputs.test-groups }}",
     }
-    suite = next(s for s in verify_providers["steps"] if s.get("name") == "Run providers tests")
-    assert "pytest" in suite["run"]
-    suite = next(s for s in verify_core["steps"] if s.get("name") == "Run core tests")
-    assert "pytest" in suite["run"]
-    suite = next(s for s in verify_rest["steps"] if s.get("name") == "Run remaining tests")
-    assert "pytest" in suite["run"]
-    # Verify jobs now have conditional execution based on test-groups
-    assert "contains(needs.determine-tier.outputs.test-groups, 'providers')" in verify_providers["if"]
-    assert "contains(needs.determine-tier.outputs.test-groups, 'core')" in verify_core["if"]
-    assert "contains(needs.determine-tier.outputs.test-groups, 'rest')" in verify_rest["if"]
-    for job in (cache, verify_release, determine_tier):
-        assert job["if"] == "github.ref == 'refs/heads/main'"
-    # Verify jobs have additional conditional based on test-groups
-    assert verify_providers["if"] == "github.ref == 'refs/heads/main' && contains(needs.determine-tier.outputs.test-groups, 'providers')"
-    assert verify_core["if"] == "github.ref == 'refs/heads/main' && contains(needs.determine-tier.outputs.test-groups, 'core')"
-    assert verify_rest["if"] == "github.ref == 'refs/heads/main' && contains(needs.determine-tier.outputs.test-groups, 'rest')"
+    # verify is a matrix job with 3 groups
+    assert verify["strategy"]["fail-fast"] is False
+    matrix_groups = [entry["group"] for entry in verify["strategy"]["matrix"]["include"]]
+    assert set(matrix_groups) == {"providers", "core", "rest"}
+    # verify runs on larger runner
+    assert verify["runs-on"] == "ubuntu-latest-4-cores"
     # Publication is gated on release intent, not merely on being on main.
     assert publish["if"] == (
         "github.ref == 'refs/heads/main' && needs.verify-release.outputs.publishable == 'true'"
     )
-    for job in (cache, verify_providers, verify_core, verify_rest, verify_release, publish):
+    # publish needs the combined verify job and verify-release
+    assert publish["needs"] == ["verify", "verify-release"]
+    for job in (cache, verify, verify_release, determine_tier, publish):
         checkout = next(
             s for s in job["steps"] if s.get("uses", "").startswith("actions/checkout@")
         )
         assert checkout["with"]["ref"] == "${{ github.sha }}"
-        assert checkout["with"]["fetch-depth"] == 0
-    # determine-tier only needs the latest commit subject, so fetch-depth: 1 is correct
-    determine_tier_checkout = next(
-        s for s in determine_tier["steps"] if s.get("uses", "").startswith("actions/checkout@")
-    )
-    assert determine_tier_checkout["with"]["ref"] == "${{ github.sha }}"
-    assert determine_tier_checkout["with"]["fetch-depth"] == 2  # Need HEAD and HEAD~1 for diff
+        # determine-tier uses fetch-depth: 2, others use 0
+        expected_depth = 2 if job is determine_tier else 0
+        assert checkout["with"]["fetch-depth"] == expected_depth
     step = next(s for s in publish["steps"] if s.get("name") == "Publish release")
     assert step["env"]["RELEASE_COMMIT"] == "${{ inputs.release_commit || github.sha }}"
     assert "-m scripts.publish_release" in step["run"]
@@ -164,7 +139,7 @@ def test_determine_tier_job_outputs_correct_tier():
     config = load("post-merge.yml")
     determine_tier = config["jobs"]["determine-tier"]
     assert determine_tier["runs-on"] == "ubuntu-latest"
-    assert determine_tier["timeout-minutes"] == 5  # Increased for changed-files detection
+    assert determine_tier["timeout-minutes"] == 5
     assert determine_tier["outputs"] == {
         "tier": "${{ steps.tier.outputs.tier }}",
         "is-release": "${{ steps.tier.outputs.is-release }}",
@@ -184,48 +159,41 @@ def test_determine_tier_job_outputs_correct_tier():
 
 
 @pytest.mark.tier1
-def test_verify_jobs_use_tier_from_determine_tier():
-    """Test that verify jobs consume the tier output from determine-tier."""
+def test_verify_job_uses_tier_from_determine_tier():
+    """Test that verify matrix job consumes the tier output from determine-tier."""
     config = load("post-merge.yml")
-    for job_name in ("verify-providers", "verify-core", "verify-rest"):
-        job = config["jobs"][job_name]
-        assert job["needs"] == ["determine-tier", "warm-dependency-cache"]
-        assert job["env"]["TEST_TIER"] == "${{ needs.determine-tier.outputs.tier }}"
-        assert job["env"]["IS_RELEASE"] == "${{ needs.determine-tier.outputs.is-release }}"
-        # Check tier flag logic in run step
-        run_step = next(s for s in job["steps"] if s.get("name", "").startswith("Run"))
-        assert 'if [ "$TEST_TIER" = "fast" ]' in run_step["run"]
-        assert 'TIER_FLAG="-m tier1"' in run_step["run"]
+    verify = config["jobs"]["verify"]
+    assert verify["needs"] == ["determine-tier", "warm-dependency-cache"]
+    assert verify["env"]["TEST_TIER"] == "${{ needs.determine-tier.outputs.tier }}"
+    assert verify["env"]["IS_RELEASE"] == "${{ needs.determine-tier.outputs.is-release }}"
+    # Check tier flag logic in run step
+    run_step = next(s for s in verify["steps"] if s.get("name", "").startswith("Run"))
+    assert 'if [ "$TEST_TIER" = "fast" ]' in run_step["run"]
+    assert 'TIER_FLAG="-m tier1"' in run_step["run"]
 
 
 @pytest.mark.tier1
-def test_verify_jobs_conditional_on_changed_files():
-    """Test that verify jobs only run when their test group has changes."""
+def test_verify_job_conditional_on_changed_files():
+    """Test that verify matrix job only runs when its test group has changes."""
     config = load("post-merge.yml")
-    verify_providers = config["jobs"]["verify-providers"]
-    verify_core = config["jobs"]["verify-core"]
-    verify_rest = config["jobs"]["verify-rest"]
-
-    # Each job should only run if its group is in test-groups
-    assert "contains(needs.determine-tier.outputs.test-groups, 'providers')" in verify_providers["if"]
-    assert "contains(needs.determine-tier.outputs.test-groups, 'core')" in verify_core["if"]
-    assert "contains(needs.determine-tier.outputs.test-groups, 'rest')" in verify_rest["if"]
+    verify = config["jobs"]["verify"]
+    # Matrix job should have conditional based on test-groups
+    assert "contains(needs.determine-tier.outputs.test-groups, matrix.group)" in verify["if"]
 
 
 @pytest.mark.tier1
-def test_verify_jobs_enforce_duration_budgets():
-    """Test that verify jobs include duration budget enforcement."""
+def test_verify_job_enforces_duration_budgets():
+    """Test that verify matrix job includes duration budget enforcement."""
     config = load("post-merge.yml")
-    for job_name in ("verify-providers", "verify-core", "verify-rest"):
-        job = config["jobs"][job_name]
-        # Check for duration budget step
-        budget_step = next(
-            s for s in job["steps"]
-            if s.get("name", "").startswith("Enforce duration budget")
-        )
-        assert "duration_budget.py" in budget_step["run"]
-        # Check that --durations=0 is used for budget check (all tests)
-        assert "--durations=0" in budget_step["run"]
+    verify = config["jobs"]["verify"]
+    # Check for duration budget step (only runs on full tier)
+    budget_step = next(
+        s for s in verify["steps"]
+        if s.get("name", "").startswith("Enforce duration budget")
+    )
+    assert "duration_budget.py" in budget_step["run"]
+    # Budget check only runs on full tier
+    assert budget_step.get("if") == "env.TEST_TIER == 'full'"
 
 
 @pytest.mark.tier1

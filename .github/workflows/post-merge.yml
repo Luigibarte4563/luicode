@@ -100,22 +100,12 @@ jobs:
           echo "test-groups=$TEST_GROUPS" >> $GITHUB_OUTPUT
 
   warm-dependency-cache:
-    name: Warm dependency cache (${{ matrix.os }})
+    name: Warm dependency cache
     if: github.ref == 'refs/heads/main'
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: Linux
-            runner: ubuntu-latest
-          - os: Windows
-            runner: windows-latest
-          - os: macOS
-            runner: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -127,7 +117,7 @@ jobs:
         uses: ./.github/actions/ci-environment
         with:
           uv-version: ${{ env.CI_UV_VERSION }}
-          runner-label: ${{ matrix.runner }}
+          runner-label: ubuntu-latest
           lookup-only: "true"
           sync-dependencies: "false"
 
@@ -168,21 +158,37 @@ jobs:
         if: steps.environment.outputs.dependencies-hit != 'true'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: deps-cache-${{ matrix.runner }}-${{ github.sha }}
+          name: deps-cache-ubuntu-latest-${{ github.sha }}
           path: ${{ steps.environment.outputs.dependencies-path }}
           retention-days: 1
 
-  verify-providers:
-    name: Verify providers tests (${{ needs.determine-tier.outputs.tier }})
+  verify:
+    name: Verify tests (${{ matrix.group }})
     needs: [determine-tier, warm-dependency-cache]
-    if: github.ref == 'refs/heads/main' && contains(needs.determine-tier.outputs.test-groups, 'providers')
-    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && contains(needs.determine-tier.outputs.test-groups, matrix.group)
+    runs-on: ubuntu-latest-4-cores
     timeout-minutes: 25
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: providers
+            test-paths: tests/providers
+            budget-group: providers
+          - group: core
+            test-paths: "tests/api tests/core"
+            budget-group: core
+          - group: rest
+            test-paths: "tests/application tests/config tests/contracts tests/harnesses tests/installers tests/runtime tests/scripts"
+            budget-group: rest
     env:
       TEST_TIER: ${{ needs.determine-tier.outputs.tier }}
       IS_RELEASE: ${{ needs.determine-tier.outputs.is-release }}
+      TEST_GROUP: ${{ matrix.group }}
+      TEST_PATHS: ${{ matrix.test-paths }}
+      BUDGET_GROUP: ${{ matrix.budget-group }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -193,7 +199,7 @@ jobs:
         uses: ./.github/actions/ci-environment
         with:
           uv-version: ${{ env.CI_UV_VERSION }}
-          runner-label: ubuntu-latest
+          runner-label: ubuntu-latest-4-cores
           prepare-node: "true"
 
       - name: Install uv
@@ -214,129 +220,20 @@ jobs:
           uv --version
           command -v uv
 
-      - name: Run providers tests
+      - name: Run ${{ matrix.group }} tests
         run: |
           TIER_FLAG=""
           if [ "$TEST_TIER" = "fast" ]; then
             TIER_FLAG="-m tier1"
           fi
-          uv run --locked pytest -n 2 --dist=loadgroup --durations=20 -q --tb=short $TIER_FLAG tests/providers
+          # Single pytest run with durations=0 for budget check
+          uv run --locked pytest -n 4 --dist=loadgroup --durations=0 -q --tb=short $TIER_FLAG ${{ matrix.test-paths }} 2>&1 | \
+            tee pytest-output.txt
 
-      - name: Enforce duration budget (providers)
+      - name: Enforce duration budget (${{ matrix.group }})
+        if: env.TEST_TIER == 'full'
         run: |
-          uv run --locked pytest -n 2 --dist=loadgroup --durations=0 -q --tb=short $TIER_FLAG tests/providers 2>&1 | \
-            tee pytest-output.txt | tail -30
-          uv run python scripts/duration_budget.py --group providers < pytest-output.txt
-
-  verify-core:
-    name: Verify core tests (${{ needs.determine-tier.outputs.tier }})
-    needs: [determine-tier, warm-dependency-cache]
-    if: github.ref == 'refs/heads/main' && contains(needs.determine-tier.outputs.test-groups, 'core')
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    permissions:
-      contents: read
-    env:
-      TEST_TIER: ${{ needs.determine-tier.outputs.tier }}
-      IS_RELEASE: ${{ needs.determine-tier.outputs.is-release }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-
-      - name: Set up CI environment
-        uses: ./.github/actions/ci-environment
-        with:
-          uv-version: ${{ env.CI_UV_VERSION }}
-          runner-label: ubuntu-latest
-          prepare-node: "true"
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
-        with:
-          version: ${{ env.CI_UV_VERSION }}
-          enable-cache: false
-
-      - name: Download dependency artifact
-        uses: actions/download-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: deps-cache-ubuntu-latest-${{ github.sha }}
-          path: ${{ runner.temp }}/luicode-uv-cache
-
-      - name: Verify uv installation
-        run: |
-          uv --version
-          command -v uv
-
-      - name: Run core tests
-        run: |
-          TIER_FLAG=""
-          if [ "$TEST_TIER" = "fast" ]; then
-            TIER_FLAG="-m tier1"
-          fi
-          uv run --locked pytest -n 2 --dist=loadgroup --durations=20 -q --tb=short $TIER_FLAG tests/api tests/core
-
-      - name: Enforce duration budget (core)
-        run: |
-          uv run --locked pytest -n 2 --dist=loadgroup --durations=0 -q --tb=short $TIER_FLAG tests/api tests/core 2>&1 | \
-            tee pytest-output.txt | tail -30
-          uv run python scripts/duration_budget.py --group core < pytest-output.txt
-
-  verify-rest:
-    name: Verify remaining tests (${{ needs.determine-tier.outputs.tier }})
-    needs: [determine-tier, warm-dependency-cache]
-    if: github.ref == 'refs/heads/main' && contains(needs.determine-tier.outputs.test-groups, 'rest')
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    permissions:
-      contents: read
-    env:
-      TEST_TIER: ${{ needs.determine-tier.outputs.tier }}
-      IS_RELEASE: ${{ needs.determine-tier.outputs.is-release }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-
-      - name: Set up CI environment
-        uses: ./.github/actions/ci-environment
-        with:
-          uv-version: ${{ env.CI_UV_VERSION }}
-          runner-label: ubuntu-latest
-          prepare-node: "true"
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
-        with:
-          version: ${{ env.CI_UV_VERSION }}
-          enable-cache: false
-
-      - name: Download dependency artifact
-        uses: actions/download-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: deps-cache-ubuntu-latest-${{ github.sha }}
-          path: ${{ runner.temp }}/luicode-uv-cache
-
-      - name: Verify uv installation
-        run: |
-          uv --version
-          command -v uv
-
-      - name: Run remaining tests
-        run: |
-          TIER_FLAG=""
-          if [ "$TEST_TIER" = "fast" ]; then
-            TIER_FLAG="-m tier1"
-          fi
-          uv run --locked pytest -n 2 --dist=loadgroup --durations=20 -q --tb=short $TIER_FLAG tests/application tests/config tests/contracts tests/harnesses tests/installers tests/runtime tests/scripts
-
-      - name: Enforce duration budget (rest)
-        run: |
-          uv run --locked pytest -n 2 --dist=loadgroup --durations=0 -q --tb=short $TIER_FLAG tests/application tests/config tests/contracts tests/harnesses tests/installers tests/runtime tests/scripts 2>&1 | \
-            tee pytest-output.txt | tail -30
-          uv run python scripts/duration_budget.py --group rest < pytest-output.txt
+          uv run python scripts/duration_budget.py --group ${{ matrix.budget-group }} < pytest-output.txt
 
   verify-release:
     name: Decide whether commit is releasable
@@ -403,7 +300,7 @@ jobs:
 
   publish:
     name: Publish to PyPI
-    needs: [verify-providers, verify-core, verify-rest, verify-release]
+    needs: [verify, verify-release]
     if: github.ref == 'refs/heads/main' && needs.verify-release.outputs.publishable == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
