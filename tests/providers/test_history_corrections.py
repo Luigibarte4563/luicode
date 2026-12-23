@@ -9,7 +9,6 @@ from openai import BadRequestError
 from luicode.providers.endpoint_types import HttpEndpoint
 from luicode.providers.history_corrections import history_retry_body, replay_origin
 
-
 pytestmark = pytest.mark.xdist_group("providers_history")
 
 

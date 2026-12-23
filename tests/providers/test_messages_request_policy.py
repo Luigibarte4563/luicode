@@ -9,12 +9,10 @@ from luicode.core.reasoning import (
     ReasoningEffort,
     ReasoningPolicy,
 )
-
 from luicode.providers.anthropic_messages.request_policy import (
     MessagesModelCapabilities,
     resolve_messages_options,
 )
-
 
 pytestmark = pytest.mark.xdist_group("providers_messages_request")
 

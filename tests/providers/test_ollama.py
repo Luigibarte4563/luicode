@@ -8,7 +8,6 @@ from luicode.config.provider_catalog import (
     OLLAMA_CLOUD_DEFAULT_BASE,
     OLLAMA_DEFAULT_BASE,
 )
-
 from luicode.core.anthropic.stream_contracts import (
     parse_sse_text,
     thinking_content,
@@ -23,7 +22,6 @@ from tests.providers.support import (
     profiled_provider,
     reasoning_for,
 )
-
 
 pytestmark = pytest.mark.xdist_group("providers_ollama")
 

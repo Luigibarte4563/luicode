@@ -19,7 +19,6 @@ from luicode.core.anthropic.models import (
     MessagesRequest,
     Tool,
 )
-
 from luicode.core.anthropic.stream_contracts import parse_sse_text
 from luicode.core.failures import ExecutionFailure, FailureKind
 from luicode.core.openai_chat import is_synthetic_chat_tool_turn_boundary
@@ -34,7 +33,6 @@ from tests.providers.support import (
     make_provider_config,
     reasoning_for,
 )
-
 
 pytestmark = pytest.mark.xdist_group("providers_deepseek")
 

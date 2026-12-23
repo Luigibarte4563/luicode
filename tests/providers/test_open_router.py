@@ -17,7 +17,6 @@ from luicode.core.anthropic.stream_contracts import (
     text_content,
     thinking_content,
 )
-
 from luicode.core.failures import FailureKind
 from luicode.core.history_replay import decode_replay
 from luicode.core.model_capabilities import ModelInputModality
@@ -32,7 +31,6 @@ from tests.providers.support import (
     make_provider_config,
     reasoning_for,
 )
-
 
 pytestmark = pytest.mark.xdist_group("providers_open_router")
 

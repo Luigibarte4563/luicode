@@ -17,7 +17,6 @@ from tests.providers.support import (
     reasoning_for,
 )
 
-
 pytestmark = pytest.mark.xdist_group("providers_llamacpp")
 
 LLAMACPP_MODEL = "llamacpp-community/qwen2.5-7b-instruct"

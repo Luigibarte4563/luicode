@@ -24,7 +24,6 @@ from tests.application.test_execution import (
     _routed_request,
     _target,
 )
-
 from tests.providers.support import immediate_admission, make_provider_config
 from tests.providers.test_anthropic_messages_transport import Endpoint, _events
 from tests.providers.test_anthropic_messages_transport import (
@@ -34,7 +33,6 @@ from tests.providers.test_openai_responses_transport import _client, _completed_
 from tests.providers.test_openai_responses_transport import (
     _transport as responses_transport,
 )
-
 
 pytestmark = pytest.mark.xdist_group("providers_history")
 

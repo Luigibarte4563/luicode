@@ -16,7 +16,6 @@ from luicode.providers.github_copilot.types import (
     CopilotUnavailable,
 )
 
-
 pytestmark = pytest.mark.xdist_group("providers_github_copilot")
 
 

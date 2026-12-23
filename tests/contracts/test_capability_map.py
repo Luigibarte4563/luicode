@@ -1,10 +1,11 @@
+import pytest
+
 from smoke.capabilities import (
     CAPABILITY_CONTRACTS,
     capability_names,
     contracted_feature_ids,
 )
 from smoke.features import FEATURE_INVENTORY, feature_ids
-import pytest
 
 EXPECTED_CAPABILITIES = {
     "api_compatibility",

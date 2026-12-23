@@ -6,12 +6,10 @@ Parses pytest --durations output and fails if any test exceeds its budget.
 Budgets are defined per-test-group in a configuration file.
 """
 
-import sys
-import re
 import json
+import re
+import sys
 from pathlib import Path
-from typing import Dict, List, Tuple
-
 
 # Default budgets in seconds per test group
 # Adjust based on your performance targets
@@ -31,13 +29,12 @@ DEFAULT_BUDGETS = {
 }
 
 
-def parse_durations(output: str) -> List[Tuple[str, float, str]]:
+def parse_durations(output: str) -> list[tuple[str, float, str]]:
     """
     Parse pytest --durations output.
     Returns list of (test_name, duration_seconds, group)
     """
     results = []
-    current_group = "unknown"
 
     # Pattern: "0.12s call     tests/providers/test_foo.py::test_bar"
     pattern = re.compile(r"^\s*([\d.]+)s\s+(setup|call|teardown)\s+(.+)$")
@@ -66,13 +63,13 @@ def parse_durations(output: str) -> List[Tuple[str, float, str]]:
     return results
 
 
-def check_budgets(results: List[Tuple[str, float, str]], budgets: Dict) -> List[str]:
+def check_budgets(results: list[tuple[str, float, str]], budgets: dict) -> list[str]:
     """
     Check results against budgets.
     Returns list of violation messages.
     """
     violations = []
-    group_totals: Dict[str, float] = {}
+    group_totals: dict[str, float] = {}
 
     for test_name, duration, group in results:
         budget = budgets.get(group, {})

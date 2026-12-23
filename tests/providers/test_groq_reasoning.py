@@ -14,7 +14,6 @@ from luicode.core.anthropic.stream_contracts import (
     parse_sse_text,
     text_content,
 )
-
 from luicode.core.reasoning import (
     ReasoningCapability,
     ReasoningEffort,
@@ -35,7 +34,6 @@ from tests.providers.support import (
     immediate_admission,
     make_provider_config,
 )
-
 
 pytestmark = pytest.mark.xdist_group("providers_groq")
 

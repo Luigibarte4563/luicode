@@ -25,7 +25,6 @@ from tests.providers.support import (
     profiled_provider,
 )
 
-
 pytestmark = pytest.mark.xdist_group("providers_lightning")
 
 _MODEL = "lightning-ai/Qwen3.8-27B"

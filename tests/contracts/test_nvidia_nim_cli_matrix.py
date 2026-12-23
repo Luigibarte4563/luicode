@@ -1,8 +1,9 @@
 import json
-import pytest
 import subprocess
 from pathlib import Path
 from typing import cast
+
+import pytest
 
 from luicode.config.settings import Settings
 from smoke.lib.claude_cli_matrix import (

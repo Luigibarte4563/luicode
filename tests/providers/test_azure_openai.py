@@ -14,7 +14,6 @@ from tests.providers.support import (
     profiled_provider,
 )
 
-
 pytestmark = pytest.mark.xdist_group("providers_azure_openai")
 
 AZURE_OPENAI_BASE_URL = "https://example-resource.openai.azure.com/openai/v1/"

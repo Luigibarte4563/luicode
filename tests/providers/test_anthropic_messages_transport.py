@@ -23,7 +23,6 @@ from luicode.providers.http import maybe_await_aclose
 from luicode.providers.stream_recovery import EARLY_HOLDBACK_SECONDS
 from tests.providers.support import immediate_admission
 
-
 pytestmark = pytest.mark.xdist_group("providers_anthropic")
 
 

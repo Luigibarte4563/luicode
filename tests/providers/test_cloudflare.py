@@ -17,14 +17,12 @@ from luicode.providers.cloudflare import (
     CloudflareProvider,
     cloudflare_ai_base_url,
 )
-
 from tests.providers.support import (
     SDKStreamDouble,
     immediate_admission,
     make_provider_config,
     reasoning_for,
 )
-
 
 pytestmark = pytest.mark.xdist_group("providers_cloudflare")
 

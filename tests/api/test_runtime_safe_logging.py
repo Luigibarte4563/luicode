@@ -1,7 +1,6 @@
 """Safe default logging tests for the application runtime owner."""
 
 import logging
-from unittest.mock import AsyncMock, patch
 
 import pytest
 

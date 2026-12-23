@@ -19,7 +19,6 @@ from tests.providers.test_opencode import (
     _responses_event_stream,
 )
 
-
 pytestmark = pytest.mark.xdist_group("providers_provider_client")
 
 

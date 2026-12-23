@@ -22,7 +22,6 @@ from tests.providers.support import (
     reasoning_for,
 )
 
-
 pytestmark = pytest.mark.xdist_group("providers_cheaperinference")
 
 _MODEL = "gpt-5.4-mini"

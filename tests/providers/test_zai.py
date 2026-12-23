@@ -10,7 +10,6 @@ from luicode.config.provider_catalog import (
     ZAI_API_DEFAULT_BASE,
     ZAI_CODING_DEFAULT_BASE,
 )
-
 from luicode.core.anthropic.models import Message, MessagesRequest
 from luicode.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (
@@ -19,7 +18,6 @@ from tests.providers.support import (
     profiled_provider,
     reasoning_for,
 )
-
 
 pytestmark = pytest.mark.xdist_group("providers_zai")
 

@@ -5,7 +5,6 @@ from luicode.providers.model_listing import (
     extract_tool_capable_model_infos,
 )
 
-
 pytestmark = pytest.mark.xdist_group("providers_reasoning_compat")
 
 

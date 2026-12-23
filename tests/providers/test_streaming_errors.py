@@ -15,7 +15,6 @@ from luicode.core.anthropic.stream_contracts import (
     assert_anthropic_stream_contract,
     parse_sse_text,
 )
-
 from luicode.core.anthropic.streaming import (
     make_response_recovery_body,
     make_text_recovery_body,
@@ -61,7 +60,6 @@ from tests.providers.test_nvidia_nim import (
     _alias_provider,
     _alias_request,
 )
-
 
 pytestmark = pytest.mark.xdist_group("providers_stream")
 

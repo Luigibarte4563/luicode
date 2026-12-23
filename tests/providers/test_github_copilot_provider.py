@@ -19,7 +19,6 @@ from luicode.core.anthropic.stream_contracts import (
     parse_sse_text,
     text_content,
 )
-
 from luicode.core.failures import ExecutionFailure
 from luicode.core.history_replay import (
     ReplayOrigin,
@@ -65,7 +64,6 @@ from tests.providers.test_openai_responses_transport import (
 from tests.providers.test_openai_responses_transport import (
     _sse as responses_sse,
 )
-
 
 pytestmark = pytest.mark.xdist_group("providers_github_copilot")
 

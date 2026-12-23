@@ -14,7 +14,6 @@ from luicode.config.provider_catalog import (
     OPENROUTER_DEFAULT_BASE,
     WAFER_DEFAULT_BASE,
 )
-
 from luicode.config.settings import Settings
 from luicode.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
 from luicode.providers.base import BaseProvider
@@ -31,7 +30,6 @@ from tests.providers.support import (
     make_provider_config,
     profiled_provider,
 )
-
 
 pytestmark = pytest.mark.xdist_group("providers_model_discovery")
 

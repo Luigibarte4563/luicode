@@ -3,7 +3,6 @@
 import json
 import os
 import subprocess
-import uuid
 import wave
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager

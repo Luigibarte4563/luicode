@@ -8,7 +8,6 @@ import pytest
 
 from luicode.providers.github_copilot import login
 
-
 pytestmark = pytest.mark.xdist_group("providers_github_copilot")
 
 

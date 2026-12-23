@@ -9,7 +9,6 @@ from luicode.providers.nvidia_nim.native_tool_stream import (
     normalize_nim_native_tool_stream,
 )
 
-
 pytestmark = pytest.mark.xdist_group("providers_nvidia_nim")
 
 NS = "]<]minimax[>["

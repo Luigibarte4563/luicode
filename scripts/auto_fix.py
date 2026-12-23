@@ -9,11 +9,8 @@ or opens a PR.
 
 import argparse
 import json
-import os
 import subprocess
 import sys
-import tempfile
-import time
 from pathlib import Path
 from typing import Any
 
@@ -45,11 +42,7 @@ def get_failed_jobs(run_id: int, attempt: int, repo: str) -> list[dict[str, Any]
     )
     if result.returncode != 0:
         return []
-    jobs = []
-    for line in result.stdout.strip().split("\n"):
-        if line:
-            jobs.append(json.loads(line))
-    return jobs
+    return [json.loads(line) for line in result.stdout.strip().split("\n") if line]
 
 
 def fetch_job_logs(log_url: str) -> str:

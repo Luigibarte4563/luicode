@@ -14,7 +14,6 @@ from luicode.providers.openai_chat.stream_output import (
     ResponsesChatStreamOutput,
 )
 
-
 pytestmark = pytest.mark.xdist_group("providers_openai_chat")
 
 

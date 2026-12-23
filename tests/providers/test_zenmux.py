@@ -18,7 +18,6 @@ from luicode.core.anthropic.stream_contracts import (
     text_content,
     thinking_content,
 )
-
 from luicode.core.history_replay import decode_replay
 from luicode.core.model_capabilities import ModelInputModality
 from luicode.core.reasoning import (
@@ -35,7 +34,6 @@ from tests.providers.support import (
     profiled_provider,
     reasoning_for,
 )
-
 
 pytestmark = pytest.mark.xdist_group("providers_zenmux")
 

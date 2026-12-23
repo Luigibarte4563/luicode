@@ -13,7 +13,6 @@ from luicode.core.diagnostics import (
     ERROR_DETAIL_DISPLAY_CAP_BYTES,
     attach_upstream_error_body,
 )
-
 from luicode.core.failures import ExecutionFailure, FailureKind
 from luicode.providers.failure_policy import (
     ProviderRecoveryExhausted,
@@ -23,7 +22,6 @@ from luicode.providers.failure_policy import (
     retryable_upstream_status,
 )
 from luicode.providers.stream_recovery import TruncatedProviderStreamError
-
 
 pytestmark = pytest.mark.xdist_group("providers_failure")
 

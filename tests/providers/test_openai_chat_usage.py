@@ -14,7 +14,6 @@ from luicode.core.anthropic.models import MessagesRequest
 from luicode.core.anthropic.sse_aggregation import (
     aggregate_anthropic_sse_to_message,
 )
-
 from luicode.core.anthropic.stream_contracts import parse_sse_text
 from luicode.core.openai_responses import OpenAIResponsesRequest
 from luicode.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
@@ -39,7 +38,6 @@ from tests.providers.support import (
     immediate_admission,
     make_provider_config,
 )
-
 
 pytestmark = pytest.mark.xdist_group("providers_openai_chat")
 

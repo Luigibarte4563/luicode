@@ -19,7 +19,6 @@ from tests.providers.support import (
     profiled_provider,
 )
 
-
 pytestmark = pytest.mark.xdist_group("providers_huggingface")
 
 

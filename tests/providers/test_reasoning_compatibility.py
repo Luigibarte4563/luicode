@@ -10,9 +10,7 @@ from luicode.providers.reasoning_compatibility import (
     ReasoningCorrection,
     prepare_messages_reasoning,
 )
-
 from tests.providers.request_factory import make_messages_request
-
 
 pytestmark = pytest.mark.xdist_group("providers_reasoning_compat")
 

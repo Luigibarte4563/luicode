@@ -1,10 +1,9 @@
 """Declarative static import contracts; dynamic imports are deliberately unscanned."""
 
 import ast
-import subprocess
-import sys
 from dataclasses import dataclass
 from pathlib import Path
+
 import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]

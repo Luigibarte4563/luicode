@@ -6,7 +6,6 @@ from luicode.core.anthropic import (
     ThinkTagParser,
 )
 
-
 pytestmark = pytest.mark.xdist_group("providers_parsers")
 
 

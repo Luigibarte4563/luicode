@@ -16,7 +16,6 @@ from luicode.providers.http import (
     ProviderAttemptScope,
     close_provider_stream,
 )
-
 from luicode.providers.nvidia_nim import NvidiaNimProvider
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
@@ -24,7 +23,6 @@ from tests.providers.support import (
     immediate_admission,
     make_provider_config,
 )
-
 
 pytestmark = pytest.mark.xdist_group("providers_failure")
 

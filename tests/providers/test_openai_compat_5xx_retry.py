@@ -17,7 +17,6 @@ from tests.providers.support import (
     make_provider_config,
 )
 
-
 pytestmark = pytest.mark.xdist_group("providers_general")
 
 

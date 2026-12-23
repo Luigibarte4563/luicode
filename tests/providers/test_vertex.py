@@ -13,7 +13,6 @@ from luicode.application.errors import (
     ApplicationUnavailableError,
     InvalidRequestError,
 )
-
 from luicode.application.model_metadata import ProviderModelInfo
 from luicode.config.provider_catalog import VERTEX_AI_API_ROOT
 from luicode.core.failures import ExecutionFailure, FailureKind
@@ -33,7 +32,6 @@ from tests.providers.support import (
     make_provider_config,
     reasoning_for,
 )
-
 
 pytestmark = pytest.mark.xdist_group("providers_vertex")
 

@@ -10,7 +10,6 @@ from luicode.application.errors import (
     ApplicationUnavailableError,
     UnknownProviderError,
 )
-
 from luicode.config.nim import NimSettings
 from luicode.config.provider_catalog import (
     AGNES_DEFAULT_BASE,
@@ -67,7 +66,6 @@ from luicode.providers.runtime import (
     create_provider,
 )
 from luicode.providers.vertex import VertexProvider
-
 
 pytestmark = pytest.mark.xdist_group("providers_provider_runtime")
 

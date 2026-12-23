@@ -23,11 +23,9 @@ from luicode.providers.openai_chat import (
     OpenAIChatProvider,
     OpenAIChatRequestPolicy,
 )
-
 from luicode.providers.openai_responses import OpenAIResponsesTransport
 from luicode.providers.stream_recovery import EARLY_HOLDBACK_SECONDS
 from tests.providers.support import immediate_admission, make_provider_config
-
 
 pytestmark = pytest.mark.xdist_group("providers_endpoint_context")
 
