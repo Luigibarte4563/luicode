@@ -564,6 +564,21 @@ class Settings(BaseModel):
         allow_inf_nan=False,
         validation_alias="PROVIDER_PROGRESS_TIMEOUT",
     )
+
+    # ==================== Daily Cost Budget (warn only) ====================
+    cost_budget_daily: float = Field(
+        default=0.0,
+        ge=0.0,
+        allow_inf_nan=False,
+        validation_alias="COST_BUDGET_DAILY",
+    )
+    cost_budget_alert_threshold: float = Field(
+        default=0.8,
+        gt=0.0,
+        le=1.0,
+        allow_inf_nan=False,
+        validation_alias="COST_BUDGET_ALERT_THRESHOLD",
+    )
     reasoning_policy: ReasoningPreference = Field(
         default=ReasoningPreference.CLIENT,
         validation_alias="REASONING_POLICY",

@@ -1,6 +1,7 @@
 from pathlib import Path
-import pytest
 from types import SimpleNamespace
+
+import pytest
 
 from smoke.conftest import (
     DISABLED_PROVIDER_MODEL,

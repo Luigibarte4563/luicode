@@ -15,14 +15,14 @@ from luicode.application.errors import InvalidRequestError
 from luicode.core.anthropic import ReasoningReplayMode
 from luicode.core.anthropic.models import MessagesRequest
 from luicode.core.anthropic.stream_contracts import (
-
-@pytest.mark.xdist_group("providers_openai_responses")
-
     assert_anthropic_stream_contract,
     parse_sse_text,
     text_content,
     thinking_content,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_openai_responses")
+
 from luicode.core.failures import ExecutionFailure, FailureKind
 from luicode.core.json_types import JsonObject
 from luicode.core.openai_responses import (

@@ -2,37 +2,32 @@
 
 import asyncio
 import json
-import sys
 import tempfile
 import uuid
+from collections.abc import Awaitable, Callable
 from pathlib import Path
-from typing import Callable, Awaitable, Protocol
 
 from luicode.application.code_sessions.models import (
     CodeMode,
     CodeUnavailableError,
     HarnessEvent,
-    ItemUpdate,
     NativeThread,
     NativeTurn,
-    RunStatus,
 )
 from luicode.application.code_sessions.ports import (
     CodeCatalog,
     HarnessConnection,
-    HarnessFactory,
     HarnessSelection,
 )
-from luicode.application.ports import ModelCatalogPort
 from luicode.application.model_catalog import read_model_catalog
+from luicode.application.ports import ModelCatalogPort
 from luicode.config.server_urls import proxy_v1_url
+from luicode.config.settings import Settings
 from luicode.core.gateway_model_ids import no_thinking_gateway_model_id
 from luicode.core.json_types import JsonObject
-from luicode.config.settings import Settings
 from luicode.harnesses.codex import _STRIPPED_CODEX_ENV_KEYS, codex_config_args
 from luicode.harnesses.codex_model_catalog import build_codex_model_catalog
 from luicode.harnesses.environment import client_environment
-
 
 type EventSink = Callable[[HarnessEvent], Awaitable[None]]
 
@@ -74,7 +69,7 @@ class CodexAppServer:
         self._process = None
 
     @staticmethod
-    async def _write(native: "CodexAppServer", message: dict) -> None:
+    async def _write(native: CodexAppServer, message: dict) -> None:
         if (
             native.process is None
             or native.process.stdin is None
@@ -262,7 +257,7 @@ class CodexAppServer:
                 if self.process.stdin is not None:
                     self.process.stdin.close()
                 await asyncio.wait_for(self.process.wait(), 5)
-            except (ProcessLookupError, asyncio.TimeoutError):
+            except TimeoutError, ProcessLookupError:
                 self.process.kill()
             await self.process.wait()
         if self._catalog_dir is not None:
@@ -351,8 +346,7 @@ class _CodexHarnessSelection:
         self.catalog = build_codex_model_catalog(models)
 
     @property
-    def mode(self) -> "CodeMode":
-        from luicode.application.code_sessions.models import CodeMode
+    def mode(self) -> CodeMode:
         # Validate that _mode is a valid CodeMode
         if self._mode in ("config", "ask", "auto_review", "full_access"):
             return self._mode  # type: ignore[return-value]
@@ -426,7 +420,6 @@ class CodexHarnessFactory:
         from luicode.application.code_sessions.models import CodeModel
         from luicode.application.model_catalog import read_model_catalog
         from luicode.config.model_refs import split_provider_model_ref
-        from luicode.config.settings import Settings
 
         settings = self._provider_manager.current_settings()
         catalog = read_model_catalog(self._provider_manager, settings)

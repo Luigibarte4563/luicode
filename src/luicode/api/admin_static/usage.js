@@ -220,6 +220,7 @@
     const results = await Promise.allSettled([
       loadSummary(token),
       loadRequests(currentRequestsPage, token),
+      loadBudget(token),
       loadProvidersHealth(),
     ]);
     if (token !== generation) return;
@@ -253,6 +254,42 @@
     syncFilterOptions();
     lastUpdatedMs = Date.now();
     renderLiveState();
+  }
+
+  async function loadBudget(token = generation) {
+    const data = await fetchJSON(`${API_BASE}/usage/budget`);
+    if (token !== generation) return;
+    renderBudget(data);
+  }
+
+  function renderBudget(data) {
+    const banner = document.getElementById("usageBudget");
+    const config = data.config || {};
+    const status = data.status || {};
+    if (!banner) return;
+    if (!status.enabled) {
+      banner.hidden = true;
+      return;
+    }
+    banner.hidden = false;
+    const percent = (status.percent_used || 0) * 100;
+    const warnAt = (config.alert_threshold ?? 0.8) * 100;
+    const fill = document.getElementById("budgetFill");
+    if (fill) {
+      fill.style.width = `${Math.min(percent, 100)}%`;
+      fill.dataset.level = status.is_exceeded ? "over" : percent >= warnAt ? "warn" : "ok";
+    }
+    const text = document.getElementById("budgetText");
+    if (text) {
+      text.textContent = `${formatCost(status.spent_usd)} / ${formatCost(status.limit_usd)} (${percent.toFixed(0)}%)`;
+    }
+    const alert = document.getElementById("budgetAlert");
+    if (alert) {
+      alert.hidden = percent < warnAt;
+      alert.textContent = status.is_exceeded
+        ? "⚠ Daily budget exceeded"
+        : "⚠ Daily budget threshold reached";
+    }
   }
 
   function renderSummary(data) {

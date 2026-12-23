@@ -9,10 +9,8 @@ from openai import BadRequestError
 from luicode.providers.endpoint_types import HttpEndpoint
 from luicode.providers.history_corrections import history_retry_body, replay_origin
 
+
 @pytest.mark.xdist_group("providers_history")
-
-
-
 def _error(message, *, code="invalid_request_error", param=None, status=400):
     return BadRequestError(
         message,

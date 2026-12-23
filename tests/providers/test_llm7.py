@@ -16,9 +16,6 @@ from luicode.core.reasoning import ReasoningCapability, ReasoningPolicy
 from luicode.providers.model_listing import ModelListResponseError
 from luicode.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (
-
-@pytest.mark.xdist_group("providers_llm7")
-
     REASONING_DEFAULT,
     REASONING_OFF,
     REASONING_ON,
@@ -28,6 +25,9 @@ from tests.providers.support import (
     reasoning_for,
 )
 
+pytestmark = pytest.mark.xdist_group("providers_llm7")  # Module-level marker
+
+pytestmark = pytest.mark.xdist_group("providers_llm7")  # Module-level marker
 _MODEL = "openai/gpt-oss-120b"
 _SELECTOR_IDS = frozenset({"default", "fast", "pro"})
 

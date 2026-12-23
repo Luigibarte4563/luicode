@@ -3,8 +3,9 @@
 integration tests.
 """
 
-import pytest
 from collections.abc import Iterable
+
+import pytest
 
 from luicode.core.anthropic import (
     AnthropicStreamLedger,

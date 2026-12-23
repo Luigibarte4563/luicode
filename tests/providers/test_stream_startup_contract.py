@@ -1,14 +1,12 @@
 """The shared OpenAI-chat provider owns request conversion during stream construction."""
 
+import pytest
 from unittest.mock import MagicMock
 
 from luicode.core.anthropic import ReasoningReplayMode
 from luicode.core.anthropic.models import Message, MessagesRequest
 from luicode.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
 from luicode.providers.openai_chat import (
-
-@pytest.mark.xdist_group("providers_stream")
-
     NO_REASONING,
     OpenAIChatBehavior,
     OpenAIChatProfile,
@@ -16,6 +14,8 @@ from luicode.providers.openai_chat import (
     OpenAIChatRequestPolicy,
 )
 from tests.providers.support import immediate_admission, make_provider_config
+
+pytestmark = pytest.mark.xdist_group("providers_stream")
 
 
 class RecordingChatBehavior(OpenAIChatBehavior):

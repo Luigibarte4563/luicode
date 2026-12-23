@@ -61,8 +61,9 @@ async def initialized_database(database):
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_each_committed_batch_announces_exactly_once(initialized_database):
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_each_committed_batch_announces_exactly_once(initialized_database):
     counter = CommitCounter()
     initialized_database.on_committed = counter
 
@@ -77,8 +78,9 @@ def test_each_committed_batch_announces_exactly_once(initialized_database):
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_notification_lands_after_the_rows_are_visible(initialized_database):
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_notification_lands_after_the_rows_are_visible(initialized_database):
     """A reader reacting to the event must never refetch stale state."""
     visible_at_notify: list[int] = []
     counter = CommitCounter()
@@ -98,8 +100,9 @@ def test_notification_lands_after_the_rows_are_visible(initialized_database):
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_empty_batch_announces_nothing(initialized_database):
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_empty_batch_announces_nothing(initialized_database):
     counter = CommitCounter()
     initialized_database.on_committed = counter
 
@@ -110,8 +113,9 @@ def test_empty_batch_announces_nothing(initialized_database):
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_raising_observer_does_not_stop_the_writer(initialized_database):
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_raising_observer_does_not_stop_the_writer(initialized_database):
     def explode() -> None:
         raise RuntimeError("observer failed")
 
@@ -131,8 +135,9 @@ def test_raising_observer_does_not_stop_the_writer(initialized_database):
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_no_observer_registered_is_not_an_error(database):
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_no_observer_registered_is_not_an_error(database):
     await database.initialize()
     now = int(time.time() * 1000)
     await database.write_batch([_request_row("a", now)], [])
@@ -147,8 +152,9 @@ def test_no_observer_registered_is_not_an_error(database):
 
 @pytest.mark.asyncio
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_request_payload_keeps_the_fallback_chain_as_a_list(
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_request_payload_keeps_the_fallback_chain_as_a_list(
     initialized_database,
 ):
     """Storage text must not leak into the Admin API as a JSON string."""
@@ -169,8 +175,9 @@ def test_request_payload_keeps_the_fallback_chain_as_a_list(
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_concurrent_readers_never_see_an_unmigrated_store(monkeypatch, tmp_path):
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_concurrent_readers_never_see_an_unmigrated_store(monkeypatch, tmp_path):
     """Two Admin reads arriving together must not race the migration."""
     import luicode.runtime.usage_sqlite as usage_sqlite
 
@@ -206,8 +213,9 @@ def test_concurrent_readers_never_see_an_unmigrated_store(monkeypatch, tmp_path)
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_timeseries_and_totals_share_the_requested_window(initialized_database):
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_timeseries_and_totals_share_the_requested_window(initialized_database):
     now = int(time.time() * 1000)
     recent = _request_row("recent", now - 60_000)
     old = _request_row("old", now - 10 * 24 * 3600_000)

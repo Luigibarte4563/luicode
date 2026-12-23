@@ -9,9 +9,6 @@ from luicode.application.errors import InvalidRequestError
 from luicode.config.provider_catalog import COHERE_DEFAULT_BASE
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
-
-@pytest.mark.xdist_group("providers_cohere")
-
     SDKStreamDouble,
     immediate_admission,
     make_provider_config,
@@ -20,6 +17,7 @@ from tests.providers.support import (
 )
 
 
+@pytest.mark.xdist_group("providers_cohere")
 def make_request(**overrides):
     return make_messages_request("command-a-plus-05-2026", **overrides)
 

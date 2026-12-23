@@ -1,5 +1,7 @@
 from dataclasses import replace
 
+import pytest
+
 from luicode.application.model_metadata import ProviderModelInfo
 from luicode.core.model_capabilities import ModelInputModality
 

@@ -5,6 +5,7 @@ import sqlite3
 import time
 from collections.abc import Callable
 from contextlib import closing, suppress
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +18,7 @@ from luicode.application.usage.record import (
 from luicode.config.paths import usage_database_path, usage_lock_path
 from luicode.core.interprocess_lock import InterprocessFileLock
 
-_SCHEMA_VERSION = 1
+_SCHEMA_VERSION = 2
 
 _CREATE_SQL = """
 PRAGMA journal_mode = WAL;
@@ -75,6 +76,12 @@ CREATE TABLE IF NOT EXISTS optimization_savings (
 CREATE INDEX IF NOT EXISTS idx_opt_savings_request ON optimization_savings(request_id);
 CREATE INDEX IF NOT EXISTS idx_opt_savings_at ON optimization_savings(at_ms);
 CREATE INDEX IF NOT EXISTS idx_opt_savings_optimization ON optimization_savings(optimization);
+
+CREATE TABLE IF NOT EXISTS budget_alerts (
+    period_start INTEGER PRIMARY KEY,
+    threshold REAL NOT NULL,
+    sent_at INTEGER NOT NULL
+);
 """
 
 _RETENTION_SQL = """
@@ -454,6 +461,54 @@ class UsageDatabase:
             cursor = conn.execute("SELECT MIN(started_ms) FROM request_usage")
             row = cursor.fetchone()
             return row[0] if row and row[0] is not None else None
+
+    @staticmethod
+    def utc_day_start_ms(now_s: float | None = None) -> int:
+        """Return the inclusive start of the current UTC day in epoch ms."""
+        now = datetime.fromtimestamp(time.time() if now_s is None else now_s, tz=UTC)
+        start = datetime(now.year, now.month, now.day, tzinfo=UTC)
+        return int(start.timestamp() * 1000)
+
+    def daily_budget_status(
+        self, daily_limit: float, alert_threshold: float
+    ) -> dict[str, Any]:
+        """Compute today's spend against the daily budget and alert state."""
+        period_start = self.utc_day_start_ms()
+        with closing(sqlite3.connect(self._db_path)) as conn:
+            row = conn.execute(
+                "SELECT COALESCE(SUM(cost_usd), 0.0) FROM request_usage "
+                "WHERE started_ms >= ?",
+                (period_start,),
+            ).fetchone()
+            alert_row = conn.execute(
+                "SELECT threshold FROM budget_alerts WHERE period_start = ?",
+                (period_start,),
+            ).fetchone()
+        spent = float(row[0] or 0.0) if row else 0.0
+        alerted = float(alert_row[0]) if alert_row else 0.0
+        enabled = daily_limit > 0
+        percent = spent / daily_limit if enabled else 0.0
+        return {
+            "enabled": enabled,
+            "period_start_ms": period_start,
+            "spent_usd": spent,
+            "limit_usd": daily_limit,
+            "alert_threshold": alert_threshold,
+            "percent_used": percent,
+            "is_exceeded": enabled and spent > daily_limit,
+            "should_alert": (
+                enabled and percent >= alert_threshold and alerted < alert_threshold
+            ),
+        }
+
+    def mark_budget_alert(self, period_start: int, threshold: float) -> None:
+        with closing(sqlite3.connect(self._db_path, timeout=5.0)) as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO budget_alerts "
+                "(period_start, threshold, sent_at) VALUES (?, ?, ?)",
+                (period_start, threshold, int(time.time())),
+            )
+            conn.commit()
 
 
 def _timeseries_bucket_ms(since_ms: int | None) -> int:

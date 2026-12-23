@@ -4,7 +4,7 @@ import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Any, Literal, get_args, cast
+from typing import Any, Literal, cast, get_args
 
 from luicode.core.json_types import JsonObject
 
@@ -335,12 +335,18 @@ class SessionState:
             # Thread registration is always accepted so child threads can be
             # discovered before they are known to the session.
             return True
-        return event.thread_id in {
-            None,
-            self._session.native_thread_id,
-        } | self._child_threads
+        return (
+            event.thread_id
+            in {
+                None,
+                self._session.native_thread_id,
+            }
+            | self._child_threads
+        )
 
-    def register_child_thread(self, thread_id: str, parent_thread_id: str | None = None) -> None:
+    def register_child_thread(
+        self, thread_id: str, parent_thread_id: str | None = None
+    ) -> None:
         if not thread_id:
             return
         if (
@@ -437,7 +443,9 @@ class SessionState:
             for turn in native.turns
         )
 
-    def _native_item(self, update: ItemUpdate, kind: str | None = None) -> CodeItem | None:
+    def _native_item(
+        self, update: ItemUpdate, kind: str | None = None
+    ) -> CodeItem | None:
         return next(
             (
                 item
@@ -457,7 +465,7 @@ class SessionState:
         historical: bool = False,
         kind: str | None = None,
         title: str | None = None,
-        existing: CodeItem | None | object = _NOT_PROVIDED,
+        existing: CodeItem | object | None = _NOT_PROVIDED,
     ) -> tuple[CodeItem, bool]:
         if update.kind != "subagent_auto_review":
             self._known_turns.add(update.turn_id)
@@ -481,12 +489,20 @@ class SessionState:
         if existing_item is None:
             self._sequence += 1
         preserve = bool(historical and existing_item and existing_item.complete)
-        raw = _merge_source(existing_item.raw if existing_item else {}, update.raw, preserve)
+        raw = _merge_source(
+            existing_item.raw if existing_item else {}, update.raw, preserve
+        )
         text, detail = update.text, update.detail
         if historical and existing_item:
-            text = (existing_item.text or text) if preserve else (text or existing_item.text)
+            text = (
+                (existing_item.text or text)
+                if preserve
+                else (text or existing_item.text)
+            )
             detail = (
-                (existing_item.detail or detail) if preserve else (detail or existing_item.detail)
+                (existing_item.detail or detail)
+                if preserve
+                else (detail or existing_item.detail)
             )
         item_kind = kind if kind is not None else update.kind
         item_title = title if title is not None else update.title
@@ -522,7 +538,9 @@ class SessionState:
         # Only match reviews reported on the same native thread; reviews from
         # different sub-agent threads are distinct items even when they share a
         # turn/item identity.
-        if existing is not None and existing.raw.get("threadId") != update.raw.get("threadId"):
+        if existing is not None and existing.raw.get("threadId") != update.raw.get(
+            "threadId"
+        ):
             existing = None
         if existing is not None and existing.complete and not update.complete:
             return None, False

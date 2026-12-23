@@ -9,14 +9,14 @@ import pytest
 from luicode.application.errors import InvalidRequestError
 from luicode.providers.github_copilot.broker import CopilotBroker
 from luicode.providers.github_copilot.types import (
-
-@pytest.mark.xdist_group("providers_github_copilot")
-
     CopilotAuthenticationRequired,
     CopilotEgress,
     CopilotIdentity,
     CopilotUnavailable,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_github_copilot")
+
 from luicode.providers.history_corrections import replay_origin
 from tests.providers.copilot_support import FakeRuntime, model
 

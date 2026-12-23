@@ -251,6 +251,26 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
         advanced=True,
     ),
     ConfigFieldSpec(
+        "COST_BUDGET_DAILY",
+        "Daily Budget (USD)",
+        "runtime",
+        "number",
+        settings_attr="cost_budget_daily",
+        description=(
+            "Warn when today's estimated spend (UTC) reaches this amount. "
+            "0 disables the daily budget."
+        ),
+    ),
+    ConfigFieldSpec(
+        "COST_BUDGET_ALERT_THRESHOLD",
+        "Daily Budget Alert Threshold",
+        "runtime",
+        "number",
+        settings_attr="cost_budget_alert_threshold",
+        advanced=True,
+        description="Fraction of the daily budget at which to warn (0-1).",
+    ),
+    ConfigFieldSpec(
         "HTTP_READ_TIMEOUT",
         "HTTP Read Timeout",
         "runtime",

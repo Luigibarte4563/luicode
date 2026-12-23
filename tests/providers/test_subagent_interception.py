@@ -1,14 +1,16 @@
+"""Tests for subagent tool call interception in OpenAI Chat streams."""
+
 import json
+import pytest
 
 from luicode.providers.openai_chat.stream_output import (
-
-@pytest.mark.xdist_group("providers_subagent")
-
     AnthropicChatStreamOutput,
 )
 from luicode.providers.openai_chat.tool_calls import (
     iter_heuristic_tool_use_events,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_subagent")
 
 
 def test_task_tool_interception() -> None:

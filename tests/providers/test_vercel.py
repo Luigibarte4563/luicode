@@ -11,9 +11,6 @@ from luicode.config.provider_catalog import VERCEL_AI_GATEWAY_DEFAULT_BASE
 from luicode.core.model_capabilities import ModelInputModality
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
-
-@pytest.mark.xdist_group("providers_vercel")
-
     SDKStreamDouble,
     immediate_admission,
     make_provider_config,
@@ -21,6 +18,7 @@ from tests.providers.support import (
 )
 
 
+@pytest.mark.xdist_group("providers_vercel")
 def make_request(**overrides):
     return make_messages_request("openai/gpt-5.5", **overrides)
 

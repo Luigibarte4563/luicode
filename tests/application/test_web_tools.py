@@ -77,8 +77,9 @@ def test_disabled_tool_fails_during_preparation():
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_concurrent_requests_keep_their_own_egress_policy():
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_concurrent_requests_keep_their_own_egress_policy():
     entered, release = asyncio.Event(), asyncio.Event()
 
     class Client(StubWebToolsClient):

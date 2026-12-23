@@ -14,6 +14,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+import pytest
+
 from luicode.api.ports import AdminRuntimePort
 from luicode.application.ports import (
     ModelCatalogPort,

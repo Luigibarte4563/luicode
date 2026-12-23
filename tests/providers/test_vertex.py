@@ -10,12 +10,12 @@ from google.auth.exceptions import DefaultCredentialsError, TransportError
 from google.auth.transport.requests import Request
 
 from luicode.application.errors import (
-
-@pytest.mark.xdist_group("providers_vertex")
-
     ApplicationUnavailableError,
     InvalidRequestError,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_vertex")
+
 from luicode.application.model_metadata import ProviderModelInfo
 from luicode.config.provider_catalog import VERTEX_AI_API_ROOT
 from luicode.core.failures import ExecutionFailure, FailureKind

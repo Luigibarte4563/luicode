@@ -31,12 +31,26 @@ class Prepared:
 
     def applied_response(self) -> dict:
         if not self.valid:
-            return {"applied": False, "valid": False, "errors": list(self.errors), "pending_fields": []}
-        return {"applied": True, "valid": True, "errors": [], "pending_fields": list(self.pending_fields)}
+            return {
+                "applied": False,
+                "valid": False,
+                "errors": list(self.errors),
+                "pending_fields": [],
+            }
+        return {
+            "applied": True,
+            "valid": True,
+            "errors": [],
+            "pending_fields": list(self.pending_fields),
+        }
 
 
-def _prepared(settings: Settings, path: str, pending_fields: tuple[str, ...] = ()) -> Prepared:
-    return Prepared(settings=settings, path=path, pending_fields=pending_fields, valid=True)
+def _prepared(
+    settings: Settings, path: str, pending_fields: tuple[str, ...] = ()
+) -> Prepared:
+    return Prepared(
+        settings=settings, path=path, pending_fields=pending_fields, valid=True
+    )
 
 
 @dataclass
@@ -48,14 +62,16 @@ class TrackingFactory:
 
     def __call__(self, settings: Settings):
         from luicode.providers.runtime.runtime import ProviderRuntime
+
         runtime = ProviderRuntime(settings)
         self.runtimes.append(runtime)
         return runtime
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_awaitable_restart_callback_is_not_executed_under_apply_lock(tmp_path):
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_awaitable_restart_callback_is_not_executed_under_apply_lock(tmp_path):
     manager = ProviderRuntimeManager(_settings("nvidia_nim/old"))
     configuration = AsyncMock(spec=ConfigurationService)
     prepared = _prepared(
@@ -103,8 +119,9 @@ def test_awaitable_restart_callback_is_not_executed_under_apply_lock(tmp_path):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("pending", [(), ("PORT",)])
 @pytest.mark.parametrize("fail", [False, True])
-async @pytest.mark.tier1
-def test_cancelled_commit_settles_before_shutdown(tmp_path, pending, fail):
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_cancelled_commit_settles_before_shutdown(tmp_path, pending, fail):
     factory = TrackingFactory()
     manager = ProviderRuntimeManager(
         _settings("nvidia_nim/old"), runtime_factory=factory
@@ -157,8 +174,9 @@ def test_cancelled_commit_settles_before_shutdown(tmp_path, pending, fail):
 @pytest.mark.parametrize("restart_required", [False, True])
 @pytest.mark.parametrize("cancel_during_apply", [False, True])
 @pytest.mark.parametrize("previous_cancellation", [False, True])
-async @pytest.mark.tier1
-def test_cancellation_at_finalization_handoff_prevents_persistence(
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_cancellation_at_finalization_handoff_prevents_persistence(
     monkeypatch, restart_required, cancel_during_apply, previous_cancellation
 ):
     monkeypatch.delenv("MODEL", raising=False)
@@ -220,8 +238,9 @@ def test_cancellation_at_finalization_handoff_prevents_persistence(
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_cancellation_waiting_for_replacement_does_not_persist(tmp_path):
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_cancellation_waiting_for_replacement_does_not_persist(tmp_path):
     manager = ProviderRuntimeManager(_settings("nvidia_nim/old"))
     configuration = AsyncMock(spec=ConfigurationService)
     configuration.prepare.return_value = _prepared(
@@ -246,8 +265,9 @@ def test_cancellation_waiting_for_replacement_does_not_persist(tmp_path):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("shutdown", [False, True])
-async @pytest.mark.tier1
-def test_worker_commit_retains_ownership_against_queued_apply(
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_worker_commit_retains_ownership_against_queued_apply(
     monkeypatch, shutdown
 ):
     monkeypatch.delenv("LOG_LEVEL", raising=False)

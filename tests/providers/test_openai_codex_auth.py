@@ -11,11 +11,11 @@ import httpx
 import pytest
 
 from luicode.application.connected_accounts import (
-
-@pytest.mark.xdist_group("providers_openai_codex")
-
     ConnectedAccountLoginMode,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_openai_codex")
+
 from luicode.providers.openai_codex import auth as openai_auth
 from luicode.providers.openai_codex import login as openai_login
 from luicode.providers.openai_codex.auth import (

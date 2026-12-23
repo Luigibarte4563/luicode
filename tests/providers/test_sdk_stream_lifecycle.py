@@ -13,12 +13,12 @@ from luicode.core.async_iterators import AsyncCloseable
 from luicode.core.openai_responses import OpenAIResponsesRequest
 from luicode.core.reasoning import DEFAULT_REASONING_POLICY
 from luicode.providers.admission import (
-
-@pytest.mark.xdist_group("providers_sdk_stream")
-
     ProviderAdmissionController,
     ProviderOperationKind,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_sdk_stream")
+
 from luicode.providers.mistral import MistralProvider
 from luicode.providers.mistral.reasoning import normalize_mistral_stream
 from luicode.providers.nvidia_nim import NvidiaNimProvider

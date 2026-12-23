@@ -16,7 +16,6 @@ from luicode.config.paths import (
     server_log_path,
 )
 from luicode.config.settings import Settings
-from luicode.core.async_tasks import run_sync_owned
 from luicode.providers.base import BaseProvider, ProviderConfig
 from luicode.providers.github_copilot.auth import CopilotAuthManager
 from luicode.providers.openai_codex.auth import OpenAIAuthManager

@@ -215,6 +215,15 @@
               </div>
             </div>
 
+            <div id="usageBudget" class="budget-banner" hidden role="status" aria-live="polite">
+              <div class="budget-banner-head">
+                <span class="budget-banner-label">Daily Budget</span>
+                <span id="budgetText" class="budget-banner-text">—</span>
+              </div>
+              <div class="budget-track"><div id="budgetFill" class="budget-fill"></div></div>
+              <div id="budgetAlert" class="budget-alert" hidden>⚠ Daily budget threshold reached</div>
+            </div>
+
             <div class="section-tabs" role="tablist">
               <button class="section-tab active" role="tab" data-panel="overview" onclick="showPanel('overview')">Overview</button>
               <button class="section-tab" role="tab" data-panel="requests" onclick="showPanel('requests')">Request Log</button>

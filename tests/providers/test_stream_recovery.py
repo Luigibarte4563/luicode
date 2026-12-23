@@ -1,15 +1,15 @@
 """Provider stream commit-boundary and recovery policy."""
 
+import pytest
 from luicode.providers.stream_recovery import (
-
-@pytest.mark.xdist_group("providers_stream")
-
     DEFAULT_HOLDBACK_SECONDS,
     EARLY_HOLDBACK_SECONDS,
     RecoveryController,
     RecoveryFailureAction,
     RecoveryHoldbackBuffer,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_stream")
 
 
 def _holding_controller() -> RecoveryController:

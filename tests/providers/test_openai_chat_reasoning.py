@@ -1,8 +1,8 @@
+"""Tests for OpenAI Chat reasoning encoders."""
+
+import pytest
 from luicode.core.reasoning import ReasoningEffort, ReasoningPolicy
 from luicode.providers.openai_chat.reasoning import (
-
-@pytest.mark.xdist_group("providers_openai_chat")
-
     ChatTemplateReasoning,
     LlamaCppReasoning,
     NamedEffortReasoning,
@@ -10,6 +10,9 @@ from luicode.providers.openai_chat.reasoning import (
     SplitReasoningOutput,
     ThinkingObjectReasoning,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_openai_chat")
+
 
 _EFFORTS = (
     (ReasoningEffort.LOW, "low"),

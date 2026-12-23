@@ -1,12 +1,10 @@
 import asyncio
-from typing import cast
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
 from luicode.application.errors import ApplicationUnavailableError
 from luicode.application.model_metadata import ProviderModelInfo
-from luicode.application.ports import ModelCatalogPort
 from luicode.config.settings import Settings
 from luicode.providers.base import BaseProvider
 from luicode.providers.nvidia_nim import NvidiaNimProvider
@@ -30,7 +28,9 @@ class FakeRuntime(ProviderRuntime):
             self._model_cache[provider_id] = self.provider
         return self._model_cache[provider_id]
 
-    def cache_model_infos(self, provider_id: str, infos: frozenset[ProviderModelInfo]) -> None:
+    def cache_model_infos(
+        self, provider_id: str, infos: frozenset[ProviderModelInfo]
+    ) -> None:
         self._model_cache.setdefault(provider_id, MagicMock(spec=BaseProvider))
         self._model_cache[provider_id].list_model_infos = AsyncMock(return_value=infos)
 

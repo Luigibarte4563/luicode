@@ -11,11 +11,11 @@ from luicode.core.anthropic import set_if_not_none
 from luicode.core.anthropic.models import MessagesRequest, Tool
 from luicode.core.reasoning import ReasoningEffort, ReasoningPolicy
 from luicode.providers.nvidia_nim.request_options import (
-
-@pytest.mark.xdist_group("providers_nvidia_nim")
-
     _set_extra,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_nvidia_nim")
+
 from luicode.providers.nvidia_nim.request_options import (
     build_nim_request_body as build_request_body,
 )

@@ -15,13 +15,13 @@ from luicode.application.errors import InvalidRequestError
 from luicode.application.model_metadata import ProviderModelInfo
 from luicode.core.anthropic.models import MessagesRequest
 from luicode.core.anthropic.stream_contracts import (
-
-@pytest.mark.xdist_group("providers_github_copilot")
-
     assert_anthropic_stream_contract,
     parse_sse_text,
     text_content,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_github_copilot")
+
 from luicode.core.failures import ExecutionFailure
 from luicode.core.history_replay import (
     ReplayOrigin,

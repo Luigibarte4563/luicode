@@ -5,13 +5,13 @@ import pytest
 from luicode.core.anthropic.models import ThinkingConfig
 from luicode.core.anthropic.native import NativeMessagesError
 from luicode.core.reasoning import (
-
-@pytest.mark.xdist_group("providers_messages_request")
-
     ReasoningControl,
     ReasoningEffort,
     ReasoningPolicy,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_messages_request")
+
 from luicode.providers.anthropic_messages.request_policy import (
     MessagesModelCapabilities,
     resolve_messages_options,

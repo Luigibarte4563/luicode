@@ -3,14 +3,14 @@ import json
 import pytest
 
 from luicode.core.anthropic import (
-
-@pytest.mark.xdist_group("providers_converter")
-
     AnthropicToOpenAIConverter,
     OpenAIConversionError,
     ReasoningReplayMode,
     build_base_request_body,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_converter")
+
 from luicode.core.anthropic.models import MessagesRequest
 from luicode.core.openai_chat import (
     is_synthetic_chat_tool_turn_boundary,

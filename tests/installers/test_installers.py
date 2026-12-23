@@ -746,8 +746,7 @@ class TestAgentDetectionStateMachine:
         )
 
     @pytest.mark.tier1
-@pytest.mark.tier1
-def test_missing_command_is_not_installed(
+    def test_missing_command_is_not_installed(
         self, posix_harness: PosixHarness
     ) -> None:
         (posix_harness.bin_dir / "aider").unlink(missing_ok=True)
@@ -762,7 +761,7 @@ def test_missing_command_is_not_installed(
         assert "aider:--version" not in posix_harness.calls()
 
     @pytest.mark.tier1
-def test_working_command_reports_its_version(
+    def test_working_command_reports_its_version(
         self, posix_harness: PosixHarness
     ) -> None:
         posix_harness.add_client("aider")
@@ -780,7 +779,7 @@ def test_working_command_reports_its_version(
         assert "aider:--version" in posix_harness.calls()
 
     @pytest.mark.tier1
-def test_failing_version_command_is_broken(
+    def test_failing_version_command_is_broken(
         self, posix_harness: PosixHarness
     ) -> None:
         posix_harness.add_broken_client("aider")
@@ -797,7 +796,7 @@ def test_failing_version_command_is_broken(
         assert "reason:exit code 1" in result.stdout
 
     @pytest.mark.tier1
-def test_missing_node_module_launcher_is_broken(
+    def test_missing_node_module_launcher_is_broken(
         self, posix_harness: PosixHarness
     ) -> None:
         # The reported real-world failure: the .cmd/npm shim outlives its package.
@@ -818,7 +817,8 @@ def test_missing_node_module_launcher_is_broken(
         assert "Cannot find module" in result.stdout
 
     @pytest.mark.tier1
-def test_hanging_command_times_out(self, posix_harness: PosixHarness) -> None:
+    def test_hanging_command_times_out(self, posix_harness: PosixHarness) -> None:
+
         posix_harness.add_hanging_client("aider")
 
         result = self._run_detection(
@@ -830,7 +830,8 @@ def test_hanging_command_times_out(self, posix_harness: PosixHarness) -> None:
         assert "state:VersionCheckFailed" in result.stdout
 
     @pytest.mark.tier1
-def test_wrong_program_is_unrecognized(self, posix_harness: PosixHarness) -> None:
+    def test_wrong_program_is_unrecognized(self, posix_harness: PosixHarness) -> None:
+
         # A different `pi` answers --version but is not a Pi Coding Agent.
         posix_harness.add_unrelated_pi()
 
@@ -843,7 +844,7 @@ def test_wrong_program_is_unrecognized(self, posix_harness: PosixHarness) -> Non
         assert "state:Unrecognized" in result.stdout
 
     @pytest.mark.tier1
-def test_dry_run_never_executes_the_agent(
+    def test_dry_run_never_executes_the_agent(
         self, posix_harness: PosixHarness
     ) -> None:
         posix_harness.add_client("aider")
@@ -858,7 +859,7 @@ def test_dry_run_never_executes_the_agent(
         assert posix_harness.calls() == []
 
     @pytest.mark.tier1
-def test_dangling_symlink_is_never_reported_as_working(
+    def test_dangling_symlink_is_never_reported_as_working(
         self, posix_harness: PosixHarness
     ) -> None:
         # A stale symlink whose target was removed. Whether the shell resolves it
@@ -882,7 +883,7 @@ def test_dangling_symlink_is_never_reported_as_working(
         assert "state:Working" not in result.stdout
 
     @pytest.mark.tier1
-def test_symlinked_failing_launcher_is_broken(
+    def test_symlinked_failing_launcher_is_broken(
         self, posix_harness: PosixHarness
     ) -> None:
         # A resolvable symlink whose target is a stale launcher: this is the
@@ -907,7 +908,7 @@ def test_symlinked_failing_launcher_is_broken(
         assert "state:Broken" in result.stdout
 
     @pytest.mark.tier1
-def test_probe_does_not_wait_for_its_timeout_when_the_command_is_fast(
+    def test_probe_does_not_wait_for_its_timeout_when_the_command_is_fast(
         self, posix_harness: PosixHarness
     ) -> None:
         # A leaked watchdog holds the caller's stdout pipe open, so the command
@@ -931,8 +932,7 @@ def test_probe_does_not_wait_for_its_timeout_when_the_command_is_fast(
         assert int(elapsed.group(1)) < 10, result.stdout
 
     @pytest.mark.tier1
-@pytest.mark.tier1
-def test_agents_can_hold_different_states_at_once(
+    def test_agents_can_hold_different_states_at_once(
         self, posix_harness: PosixHarness
     ) -> None:
         posix_harness.add_client("claude")
@@ -957,8 +957,7 @@ printf 'aider:%s\\n' "$agent_state"
         assert "aider:NotInstalled" in result.stdout
 
     @pytest.mark.tier1
-@pytest.mark.tier1
-def test_detection_does_not_leak_path_changes(
+    def test_detection_does_not_leak_path_changes(
         self, posix_harness: PosixHarness
     ) -> None:
         path_before = posix_harness.env["PATH"]
@@ -3253,7 +3252,8 @@ class TestPowerShellModuleIsolation:
         )
 
     @pytest.mark.tier1
-def test_missing_commands_do_not_load_host_modules(self, powershell_harness):
+    def test_missing_commands_do_not_load_host_modules(self, powershell_harness):
+
         result = powershell_harness.run_functions(
             """$null = Get-ApplicationCommand 'LuicodeUnrelatedProbe'
 $child = Get-PowerShellExecutable
@@ -3269,8 +3269,7 @@ class TestPowerShellAgentDetection:
     """The Windows path must validate .cmd launchers, not trust their presence."""
 
     @pytest.mark.tier1
-@pytest.mark.tier1
-def test_missing_command_is_not_installed(
+    def test_missing_command_is_not_installed(
         self, powershell_harness: PowerShellHarness
     ) -> None:
         (powershell_harness.bin_dir / "aider.cmd").unlink(missing_ok=True)
@@ -3285,7 +3284,7 @@ def test_missing_command_is_not_installed(
         assert "state:NotInstalled" in result.stdout
 
     @pytest.mark.tier1
-def test_working_cmd_launcher_reports_its_version(
+    def test_working_cmd_launcher_reports_its_version(
         self, powershell_harness: PowerShellHarness
     ) -> None:
         powershell_harness.add_client("aider")
@@ -3302,7 +3301,7 @@ def test_working_cmd_launcher_reports_its_version(
         assert "aider:--version" in powershell_harness.calls()
 
     @pytest.mark.tier1
-def test_failing_cmd_launcher_is_broken(
+    def test_failing_cmd_launcher_is_broken(
         self, powershell_harness: PowerShellHarness
     ) -> None:
         powershell_harness.add_broken_client("aider")
@@ -3318,7 +3317,7 @@ def test_failing_cmd_launcher_is_broken(
         assert "exit code 1" in result.stdout
 
     @pytest.mark.tier1
-def test_missing_node_module_cmd_launcher_is_broken(
+    def test_missing_node_module_cmd_launcher_is_broken(
         self, powershell_harness: PowerShellHarness
     ) -> None:
         powershell_harness.add_broken_client(
@@ -3337,7 +3336,7 @@ def test_missing_node_module_cmd_launcher_is_broken(
         assert "Cannot find module" in result.stdout
 
     @pytest.mark.tier1
-def test_hanging_cmd_launcher_times_out(
+    def test_hanging_cmd_launcher_times_out(
         self, powershell_harness: PowerShellHarness
     ) -> None:
         powershell_harness.add_hanging_client("aider")
@@ -3353,7 +3352,7 @@ def test_hanging_cmd_launcher_times_out(
         assert "state:VersionCheckFailed" in result.stdout
 
     @pytest.mark.tier1
-def test_wrong_cmd_program_is_unrecognized(
+    def test_wrong_cmd_program_is_unrecognized(
         self, powershell_harness: PowerShellHarness
     ) -> None:
         powershell_harness.add_unrelated_pi()
@@ -3368,7 +3367,7 @@ def test_wrong_cmd_program_is_unrecognized(
         assert "state:Unrecognized" in result.stdout
 
     @pytest.mark.tier1
-def test_dry_run_never_executes_the_launcher(
+    def test_dry_run_never_executes_the_launcher(
         self, powershell_harness: PowerShellHarness
     ) -> None:
         powershell_harness.add_client("aider")
@@ -3385,8 +3384,7 @@ def test_dry_run_never_executes_the_launcher(
         assert powershell_harness.calls() == []
 
     @pytest.mark.tier1
-@pytest.mark.tier1
-def test_agents_can_hold_different_states_at_once(
+    def test_agents_can_hold_different_states_at_once(
         self, powershell_harness: PowerShellHarness
     ) -> None:
         powershell_harness.add_client("claude")
@@ -3410,8 +3408,7 @@ Write-Output "aider:$($aider.State)"
         assert "aider:NotInstalled" in result.stdout
 
     @pytest.mark.tier1
-@pytest.mark.tier1
-def test_detection_does_not_leak_path_changes(
+    def test_detection_does_not_leak_path_changes(
         self, powershell_harness: PowerShellHarness
     ) -> None:
         powershell_harness.add_npm_prefix(powershell_harness.root / "prefix")

@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 import pytest
@@ -11,7 +12,6 @@ from luicode.application.ports import (
     RequestRuntimeLease,
     RequestRuntimePort,
 )
-from luicode.cli.launchers.catalog_http import catalog_models_from_response
 from luicode.config.settings import Settings
 from luicode.core.json_types import JsonObject
 from luicode.core.model_capabilities import ModelInputModality
@@ -19,8 +19,8 @@ from luicode.harnesses.codex_model_catalog import build_codex_model_catalog
 from luicode.runtime.codex_app_server import CodexHarnessFactory
 from luicode.runtime.codex_catalog import (
     CodexModelCatalogPublisher,
-    write_codex_model_catalog,
 )
+
 
 def _models_payload(*model_ids: str) -> dict[str, Any]:
     return {

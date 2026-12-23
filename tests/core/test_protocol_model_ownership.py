@@ -1,5 +1,6 @@
 """Protocol models live with the protocol logic that consumes them."""
 
+import pytest
 import subprocess
 import sys
 

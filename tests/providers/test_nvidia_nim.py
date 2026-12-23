@@ -11,13 +11,13 @@ from luicode.config.nim import NimSettings
 from luicode.config.provider_catalog import NVIDIA_NIM_DEFAULT_BASE
 from luicode.core.failures import ExecutionFailure
 from luicode.core.history_replay import (
-
-@pytest.mark.xdist_group("providers_nvidia_nim")
-
     ReplayOrigin,
     ReplayRecord,
     encode_replay,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_nvidia_nim")
+
 from luicode.core.openai_responses.models import OpenAIResponsesRequest
 from luicode.core.reasoning import ReasoningEffort, ReasoningPolicy
 from luicode.providers.admission import UPSTREAM_TRANSIENT_TOTAL_ATTEMPTS

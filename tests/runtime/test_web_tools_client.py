@@ -23,8 +23,9 @@ def _httpx_clients(monkeypatch, handler):
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_search_request_parsing_limit_and_client_closure(monkeypatch):
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_search_request_parsing_limit_and_client_closure(monkeypatch):
     def handle(request):
         assert str(request.url).startswith("https://lite.duckduckgo.com/lite/")
         assert request.url.params["q"] == "query & details"
@@ -47,8 +48,9 @@ def test_search_request_parsing_limit_and_client_closure(monkeypatch):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("cancel_during_body", [False, True])
-async @pytest.mark.tier1
-def test_search_cancellation_closes_client_and_open_response(
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_search_cancellation_closes_client_and_open_response(
     monkeypatch, cancel_during_body
 ):
     entered = asyncio.Event()
@@ -88,8 +90,9 @@ def test_search_cancellation_closes_client_and_open_response(
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_fetch_cancellation_closes_response_session_and_connector(monkeypatch):
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_fetch_cancellation_closes_response_session_and_connector(monkeypatch):
     from contextlib import asynccontextmanager
     from types import SimpleNamespace
 

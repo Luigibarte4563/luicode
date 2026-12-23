@@ -230,7 +230,9 @@ class ModelRouter:
             while idx != -1:
                 before_ok = idx == 0 or not normalized[idx - 1].isalnum()
                 after_idx = idx + len(name)
-                after_ok = after_idx == len(normalized) or not normalized[after_idx].isalnum()
+                after_ok = (
+                    after_idx == len(normalized) or not normalized[after_idx].isalnum()
+                )
                 if before_ok and after_ok:
                     return route
                 idx = normalized.find(name, idx + 1)

@@ -7,12 +7,12 @@ import pytest
 from luicode.application.errors import InvalidRequestError
 from luicode.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
 from luicode.config.provider_catalog import (
-
-@pytest.mark.xdist_group("providers_zai")
-
     ZAI_API_DEFAULT_BASE,
     ZAI_CODING_DEFAULT_BASE,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_zai")
+
 from luicode.core.anthropic.models import Message, MessagesRequest
 from luicode.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (

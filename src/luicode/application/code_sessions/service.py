@@ -740,9 +740,13 @@ class CodeService:
                     return
                 if event.kind == "thread_started":
                     if event.thread_id is not None:
-                        parent_id = event.raw.get("parentThreadId") if event.raw else None
+                        parent_id = (
+                            event.raw.get("parentThreadId") if event.raw else None
+                        )
                         if isinstance(parent_id, str):
-                            owner.state.register_child_thread(event.thread_id, parent_id)
+                            owner.state.register_child_thread(
+                                event.thread_id, parent_id
+                            )
                         else:
                             owner.state.register_child_thread(event.thread_id, None)
                     return
@@ -772,7 +776,9 @@ class CodeService:
                                     if isinstance(sub_agent, dict):
                                         thread_spawn = sub_agent.get("thread_spawn")
                                         if isinstance(thread_spawn, dict):
-                                            parent = thread_spawn.get("parent_thread_id")
+                                            parent = thread_spawn.get(
+                                                "parent_thread_id"
+                                            )
                                             if isinstance(parent, str):
                                                 owner.state.register_child_thread(
                                                     event.thread_id, parent
@@ -789,9 +795,13 @@ class CodeService:
                     return
                 if event.kind == "thread_started":
                     if event.thread_id is not None:
-                        parent_id = event.raw.get("parentThreadId") if event.raw else None
+                        parent_id = (
+                            event.raw.get("parentThreadId") if event.raw else None
+                        )
                         if isinstance(parent_id, str):
-                            owner.state.register_child_thread(event.thread_id, parent_id)
+                            owner.state.register_child_thread(
+                                event.thread_id, parent_id
+                            )
                         else:
                             owner.state.register_child_thread(event.thread_id, None)
                     return
@@ -818,7 +828,8 @@ class CodeService:
                     and event.item is not None
                     and run is not None
                     and event.item.kind in {"auto_review", "subagent_auto_review"}
-                    and event.thread_id not in {None, owner.state.session.native_thread_id}
+                    and event.thread_id
+                    not in {None, owner.state.session.native_thread_id}
                 ):
                     # A review reported on a child thread belongs to the parent
                     # session and is staged as a subagent_auto_review.
@@ -918,6 +929,7 @@ class CodeService:
         except Exception as exc:
             if owner.state.run:
                 await self._fail(owner, owner.state.run.id, _error_message(exc))
+
     async def _flush_locked(self, owner: _SessionRuntime) -> None:
         items = owner.state.pending_items
         if not items:
@@ -979,7 +991,7 @@ class CodeService:
                 items=progress.items,
                 prompts=progress.prompts,
             )
-        except (CodeConflictError, CodeNotFoundError):
+        except CodeConflictError, CodeNotFoundError:
             raise
         except Exception:
             owner.storage_failed = True

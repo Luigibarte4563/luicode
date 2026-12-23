@@ -398,7 +398,9 @@ async def _check_local_provider(
     last_exc: Exception | None = None
     for attempt in range(_LOCAL_PROVIDER_CHECK_RETRIES + 1):
         try:
-            async with httpx.AsyncClient(timeout=_LOCAL_PROVIDER_CHECK_TIMEOUT) as client:
+            async with httpx.AsyncClient(
+                timeout=_LOCAL_PROVIDER_CHECK_TIMEOUT
+            ) as client:
                 response = await client.get(url)
             ok = 200 <= response.status_code < 300
             return {
@@ -445,6 +447,13 @@ async def usage_summary(
     since_hours: int = 24,
 ):
     return _no_store(await services.admin.usage_summary(since_hours))
+
+
+@router.get("/admin/api/usage/budget")
+async def usage_budget(
+    services: ApiServices = Depends(get_services),
+):
+    return _no_store(await services.admin.usage_budget())
 
 
 @router.get("/admin/api/usage/requests")

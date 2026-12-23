@@ -64,7 +64,9 @@ class _ProviderGeneration:
     initial_discovery_complete: bool = False
     refresh_task: asyncio.Task[ProviderModelRefreshResult] | None = None
     file_state: str = "starting"
-    _last_published_content: ModelCatalogSnapshot | None = field(default=None, repr=False)
+    _last_published_content: ModelCatalogSnapshot | None = field(
+        default=None, repr=False
+    )
 
     def __post_init__(self) -> None:
         self.drained.set()
@@ -243,7 +245,9 @@ class ProviderRuntimeManager:
                                 new_generation = _ProviderGeneration(
                                     generation_id=self._next_generation_id,
                                     settings=self._current.settings,
-                                    runtime=self._runtime_factory(self._current.settings),
+                                    runtime=self._runtime_factory(
+                                        self._current.settings
+                                    ),
                                     cache=self._current.cache.copy(
                                         model_cache_provider_ids_for_settings(
                                             self._current.settings,
@@ -254,7 +258,9 @@ class ProviderRuntimeManager:
                                 self._next_generation_id += 1
                                 self._current = new_generation
                                 self._trace_published(
-                                    new_generation, previous=None, reason="idle_recreate"
+                                    new_generation,
+                                    previous=None,
+                                    reason="idle_recreate",
                                 )
         except asyncio.CancelledError:
             pass
@@ -346,7 +352,9 @@ class ProviderRuntimeManager:
                     provider_id,
                     len(infos),
                 )
-                result = ProviderModelRefreshResult(refreshed_provider_ids=(provider_id,))
+                result = ProviderModelRefreshResult(
+                    refreshed_provider_ids=(provider_id,)
+                )
         generation.initialized.add(provider_id)
         return result
 
@@ -560,7 +568,7 @@ class ProviderRuntimeManager:
             publisher = self._model_catalog_publisher
             # Debounce: only publish if model list has changed since last publication
             current_content = generation.snapshot()
-            if hasattr(generation, '_last_published_content'):
+            if hasattr(generation, "_last_published_content"):
                 last = generation._last_published_content
                 if last is not None and last.model_infos == current_content.model_infos:
                     return  # No meaningful change, skip publication

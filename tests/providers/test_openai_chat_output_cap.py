@@ -13,12 +13,12 @@ from luicode.config.provider_catalog import GROQ_DEFAULT_BASE
 from luicode.providers.admission import ProviderOperationKind
 from luicode.providers.groq import GroqProvider
 from luicode.providers.openai_chat.output_cap import (
-
-@pytest.mark.xdist_group("providers_openai_chat")
-
     clamp_output_tokens,
     parse_output_token_cap,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_openai_chat")
+
 from luicode.providers.request_recovery import RequestRecovery
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (

@@ -94,6 +94,8 @@ class AdminRuntimePort(Protocol):
 
     async def usage_summary(self, since_hours: int) -> JsonObject: ...
 
+    async def usage_budget(self) -> JsonObject: ...
+
     async def usage_requests(
         self,
         *,

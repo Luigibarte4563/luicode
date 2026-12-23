@@ -2,7 +2,6 @@
 
 import hashlib
 import json
-import os
 import time
 from collections.abc import Mapping
 from pathlib import Path
@@ -43,7 +42,7 @@ def _read_cached_catalog(cache_path: Path, ttl: int) -> ModelCatalog | None:
         if time.time() - cached_time > ttl:
             return None
         return model_catalog_from_response(cached["catalog"])
-    except (OSError, json.JSONDecodeError, KeyError, ValueError):
+    except OSError, json.JSONDecodeError, KeyError, ValueError:
         return None
 
 
@@ -53,7 +52,7 @@ def _write_cached_catalog(cache_path: Path, catalog: ModelCatalog) -> None:
         cache_path.parent.mkdir(parents=True, exist_ok=True)
         # Convert catalog back to response format
         import json as json_module
-        from luicode.application.model_catalog import ModelCatalog as ModelCatalogType
+
         # We'll serialize the catalog data
         cached_data = {
             "cached_at": time.time(),
@@ -64,17 +63,19 @@ def _write_cached_catalog(cache_path: Path, catalog: ModelCatalog) -> None:
                         "provider_model_ref": model.provider_model_ref,
                         "display_name": model.display_name,
                         "supportsReasoning": model.supports_reasoning,
-                        "inputModalities": [m.value for m in model.input_modalities] if model.input_modalities else [],
+                        "inputModalities": [m.value for m in model.input_modalities]
+                        if model.input_modalities
+                        else [],
                         "contextWindow": model.context_window_tokens,
                         "maxCompletionTokens": model.max_output_tokens,
                     }
                     for model in catalog.models
                 ],
                 "default_model_id": catalog.default_model_id,
-            }
+            },
         }
         cache_path.write_text(json_module.dumps(cached_data), encoding="utf-8")
-    except (OSError, TypeError):
+    except OSError, TypeError:
         pass  # Best effort caching
 
 

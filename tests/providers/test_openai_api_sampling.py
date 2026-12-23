@@ -11,12 +11,12 @@ import pytest
 
 from luicode.core.anthropic.models import MessagesRequest
 from luicode.core.anthropic.stream_contracts import (
-
-@pytest.mark.xdist_group("providers_openai_api")
-
     parse_sse_text,
     text_content,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_openai_api")
+
 from luicode.core.failures import ExecutionFailure
 from luicode.core.openai_responses import OpenAIResponsesRequest
 from luicode.core.reasoning import ReasoningPolicy

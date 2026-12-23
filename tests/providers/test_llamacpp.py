@@ -9,9 +9,6 @@ from luicode.core.anthropic.stream_contracts import parse_sse_text
 from luicode.providers.openai_chat import OpenAIChatProvider
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
-
-@pytest.mark.xdist_group("providers_llamacpp")
-
     REASONING_OFF,
     SDKStreamDouble,
     immediate_admission,
@@ -20,6 +17,9 @@ from tests.providers.support import (
     reasoning_for,
 )
 
+pytestmark = pytest.mark.xdist_group("providers_llamacpp")  # Module-level marker
+
+pytestmark = pytest.mark.xdist_group("providers_llamacpp")  # Module-level marker
 LLAMACPP_MODEL = "llamacpp-community/qwen2.5-7b-instruct"
 
 

@@ -1104,6 +1104,7 @@ function inputForField(field) {
 
   const input = document.createElement("input");
   input.type = field.type === "number" ? "number" : "text";
+  if (input.type === "number") input.step = "any";
   if (field.type === "secret") {
     input.setAttribute("autocapitalize", "none");
     input.spellcheck = false;

@@ -38,9 +38,7 @@ class HarnessConnection(Protocol):
 
     async def read_thread(self, thread_id: str) -> NativeThread: ...
 
-    async def rpc(
-        self, method: str, params: JsonObject
-    ) -> JsonObject: ...
+    async def rpc(self, method: str, params: JsonObject) -> JsonObject: ...
 
     async def start_turn(
         self,

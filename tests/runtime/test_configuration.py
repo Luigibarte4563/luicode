@@ -90,8 +90,9 @@ def test_commit_with_a_matching_before_image_succeeds():
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_configuration_service_reports_a_conflict_as_an_application_error():
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_configuration_service_reports_a_conflict_as_an_application_error():
     """The API needs a deterministic status code, not a raw runtime error."""
 
     store = ManagedConfigStore()
@@ -110,8 +111,9 @@ def test_configuration_service_reports_a_conflict_as_an_application_error():
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_read_waits_for_storage_lock_without_blocking_event_loop():
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_read_waits_for_storage_lock_without_blocking_event_loop():
     store = ManagedConfigStore()
     store.initialize()
     service = ConfigurationService(store)
@@ -218,8 +220,9 @@ def test_atomic_commit_waits_for_an_open_snapshot_reader(monkeypatch):
 @pytest.mark.parametrize(
     "operation", ["initialize", "admin_config", "admin_values", "prepare", "commit"]
 )
-async @pytest.mark.tier1
-def test_storage_work_does_not_block_event_loop(operation):
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_storage_work_does_not_block_event_loop(operation):
     store = ManagedConfigStore()
     store.initialize()
     service = ConfigurationService(store)

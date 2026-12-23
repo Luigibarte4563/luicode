@@ -16,14 +16,14 @@ from luicode.application.errors import InvalidRequestError
 from luicode.application.execution import ProviderExecutor
 from luicode.application.model_metadata import ProviderModelInfo
 from luicode.application.routing import (
-
-@pytest.mark.xdist_group("providers_opencode")
-
     ProviderModelTarget,
     ResolvedModelRoute,
     RoutedMessagesRequest,
     RoutedResponsesRequest,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_opencode")
+
 from luicode.config.reasoning import ReasoningPreference
 from luicode.core.anthropic.models import MessagesRequest
 from luicode.core.anthropic.stream_contracts import (

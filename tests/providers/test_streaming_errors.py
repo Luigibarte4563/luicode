@@ -12,12 +12,12 @@ import pytest
 
 from luicode.config.nim import NimSettings
 from luicode.core.anthropic.stream_contracts import (
-
-@pytest.mark.xdist_group("providers_stream")
-
     assert_anthropic_stream_contract,
     parse_sse_text,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_stream")
+
 from luicode.core.anthropic.streaming import (
     make_response_recovery_body,
     make_text_recovery_body,

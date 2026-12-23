@@ -7,12 +7,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from luicode.application.errors import (
-
-@pytest.mark.xdist_group("providers_provider_runtime")
-
     ApplicationUnavailableError,
     UnknownProviderError,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_provider_runtime")
+
 from luicode.config.nim import NimSettings
 from luicode.config.provider_catalog import (
     AGNES_DEFAULT_BASE,

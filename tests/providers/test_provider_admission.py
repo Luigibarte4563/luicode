@@ -15,9 +15,6 @@ import pytest
 
 from luicode.core.failures import ExecutionFailure, FailureKind
 from luicode.providers.admission import (
-
-@pytest.mark.xdist_group("providers_provider_admission")
-
     UPSTREAM_TRANSIENT_TOTAL_ATTEMPTS,
     ProviderAdmissionController,
     ProviderAttempt,
@@ -27,6 +24,9 @@ from luicode.providers.admission import (
     ProviderOperationKind,
     _retry_after_seconds,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_provider_admission")
+
 from luicode.providers.failure_policy import ProviderRecoveryExhausted
 from luicode.providers.stream_recovery import TruncatedProviderStreamError
 

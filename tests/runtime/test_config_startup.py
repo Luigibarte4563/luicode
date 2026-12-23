@@ -24,8 +24,9 @@ def _settings(model: str) -> Settings:
 @pytest.mark.asyncio
 @pytest.mark.parametrize("cancel", [False, True])
 @pytest.mark.parametrize("fail", [False, True])
-async @pytest.mark.tier1
-def test_shutdown_drains_initialization_worker(cancel, fail):
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_shutdown_drains_initialization_worker(cancel, fail):
     loop = asyncio.get_running_loop()
     previous_handler = loop.get_exception_handler()
     unhandled_errors = []
@@ -33,9 +34,7 @@ def test_shutdown_drains_initialization_worker(cancel, fail):
     entered, release, finished = threading.Event(), threading.Event(), threading.Event()
     store = ManagedConfigStore()
     manager = ProviderRuntimeManager(_settings("nvidia_nim/old"))
-    runtime = ApplicationRuntime(
-        manager, configuration=ConfigurationService(store)
-    )
+    runtime = ApplicationRuntime(manager, configuration=ConfigurationService(store))
     consolidate = loader.consolidate_managed_config
 
     def blocked_consolidation(env):
@@ -102,8 +101,9 @@ def test_shutdown_drains_initialization_worker(cancel, fail):
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_closed_runtime_cannot_start_another_configuration_writer():
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_closed_runtime_cannot_start_another_configuration_writer():
     store = ManagedConfigStore()
     runtime = ApplicationRuntime(
         ProviderRuntimeManager(_settings("nvidia_nim/old")),

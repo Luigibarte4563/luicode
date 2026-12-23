@@ -1,12 +1,9 @@
 """Single owner for application startup, shutdown, and runtime operations."""
 
 import asyncio
-import importlib
 import inspect
 import logging
-import os
 import time
-import traceback
 import uuid
 from collections.abc import Awaitable, Callable, Mapping
 from contextlib import suppress
@@ -74,7 +71,6 @@ from .integrations import (
     IntegrationUpdate,
 )
 from .provider_manager import ProviderRuntimeManager
-from .retired_chat import remove_retired_chat_history
 
 RestartCallback = Callable[[], None]
 
@@ -255,6 +251,59 @@ class ApplicationRuntime:
         """Write one drained sink batch into the usage database."""
         database = await self.usage_database()
         await database.write_batch(requests, optimizations)
+        await self._check_daily_budget(database)
+
+    async def _check_daily_budget(self, database: UsageDatabase) -> None:
+        """Warn once per UTC day when estimated spend crosses the budget threshold."""
+        settings = self.settings
+        if settings.cost_budget_daily <= 0:
+            return
+        try:
+            status = await run_sync_owned(
+                partial(
+                    database.daily_budget_status,
+                    settings.cost_budget_daily,
+                    settings.cost_budget_alert_threshold,
+                )
+            )
+            if not status["should_alert"]:
+                return
+            await run_sync_owned(
+                partial(
+                    database.mark_budget_alert,
+                    status["period_start_ms"],
+                    status["alert_threshold"],
+                )
+            )
+            logger.warning(
+                "Daily budget alert: ${:.2f} of ${:.2f} ({:.0f}% at {:.0f}% threshold)",
+                status["spent_usd"],
+                status["limit_usd"],
+                status["percent_used"] * 100,
+                status["alert_threshold"] * 100,
+            )
+        except Exception:
+            # Budget warnings are instrumentation; never fail usage persistence.
+            pass
+
+    async def usage_budget(self) -> JsonObject:
+        """Return the daily budget config and current UTC-day status."""
+        settings = self.settings
+        database = await self.usage_database()
+        status = await run_sync_owned(
+            partial(
+                database.daily_budget_status,
+                settings.cost_budget_daily,
+                settings.cost_budget_alert_threshold,
+            )
+        )
+        return {
+            "config": {
+                "daily_limit": settings.cost_budget_daily,
+                "alert_threshold": settings.cost_budget_alert_threshold,
+            },
+            "status": status,
+        }
 
     async def usage_database(self) -> UsageDatabase:
         from luicode.runtime.usage_sqlite import get_usage_database

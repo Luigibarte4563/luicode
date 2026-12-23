@@ -57,7 +57,9 @@ def test_post_merge_serializes_and_limits_publish_permissions():
     }
     # verify is a matrix job with 3 groups
     assert verify["strategy"]["fail-fast"] is False
-    matrix_groups = [entry["group"] for entry in verify["strategy"]["matrix"]["include"]]
+    matrix_groups = [
+        entry["group"] for entry in verify["strategy"]["matrix"]["include"]
+    ]
     assert set(matrix_groups) == {"providers", "core", "rest"}
     # verify runs on larger runner
     assert verify["runs-on"] == "ubuntu-latest-4-cores"
@@ -85,7 +87,9 @@ def test_publish_is_gated_on_the_same_predicate_that_publishes():
     """A non-releasable push must not open a pypi deployment to approve."""
     config = load("post-merge.yml")
     verify_release = config["jobs"]["verify-release"]
-    assert verify_release["outputs"] == {"publishable": "${{ steps.release.outputs.publishable }}"}
+    assert verify_release["outputs"] == {
+        "publishable": "${{ steps.release.outputs.publishable }}"
+    }
 
     step = next(s for s in verify_release["steps"] if s.get("id") == "release")
     # Retries target an older commit, so the gate must read the same input.
@@ -93,7 +97,7 @@ def test_publish_is_gated_on_the_same_predicate_that_publishes():
     assert "from check_version_policy import changed_paths, release_kind" in step["run"]
     # release_kind is publish_release's own predicate; a second copy would drift.
     source = (ROOT / "scripts" / "publish_release.py").read_text(encoding="utf-8")
-    assert "release_kind(title, changed_paths(f\"{target}^\", target))" in source
+    assert 'release_kind(title, changed_paths(f"{target}^", target))' in source
 
     # No duplicate of the prefix or release-path rules in the workflow.
     body = step["run"]
@@ -149,8 +153,8 @@ def test_determine_tier_job_outputs_correct_tier():
     # Check the tier detection logic
     tier_step = next(s for s in determine_tier["steps"] if s.get("id") == "tier")
     assert "grep -qE '^(patch|minor|major):'" in tier_step["run"]
-    assert "echo \"tier=full\"" in tier_step["run"]
-    assert "echo \"tier=fast\"" in tier_step["run"]
+    assert 'echo "tier=full"' in tier_step["run"]
+    assert 'echo "tier=fast"' in tier_step["run"]
     # Check changed-files detection
     changes_step = next(s for s in determine_tier["steps"] if s.get("id") == "changes")
     assert "git diff --name-only HEAD~1 HEAD" in changes_step["run"]
@@ -165,7 +169,9 @@ def test_verify_job_uses_tier_from_determine_tier():
     verify = config["jobs"]["verify"]
     assert verify["needs"] == ["determine-tier", "warm-dependency-cache"]
     assert verify["env"]["TEST_TIER"] == "${{ needs.determine-tier.outputs.tier }}"
-    assert verify["env"]["IS_RELEASE"] == "${{ needs.determine-tier.outputs.is-release }}"
+    assert (
+        verify["env"]["IS_RELEASE"] == "${{ needs.determine-tier.outputs.is-release }}"
+    )
     # Check tier flag logic in run step
     run_step = next(s for s in verify["steps"] if s.get("name", "").startswith("Run"))
     assert 'if [ "$TEST_TIER" = "fast" ]' in run_step["run"]
@@ -178,7 +184,10 @@ def test_verify_job_conditional_on_changed_files():
     config = load("post-merge.yml")
     verify = config["jobs"]["verify"]
     # Matrix job should have conditional based on test-groups
-    assert "contains(needs.determine-tier.outputs.test-groups, matrix.group)" in verify["if"]
+    assert (
+        "contains(needs.determine-tier.outputs.test-groups, matrix.group)"
+        in verify["if"]
+    )
 
 
 @pytest.mark.tier1
@@ -188,7 +197,8 @@ def test_verify_job_enforces_duration_budgets():
     verify = config["jobs"]["verify"]
     # Check for duration budget step (only runs on full tier)
     budget_step = next(
-        s for s in verify["steps"]
+        s
+        for s in verify["steps"]
         if s.get("name", "").startswith("Enforce duration budget")
     )
     assert "duration_budget.py" in budget_step["run"]

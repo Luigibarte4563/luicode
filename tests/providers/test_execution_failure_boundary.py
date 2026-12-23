@@ -13,12 +13,12 @@ from luicode.core.async_iterators import AsyncCloseable
 from luicode.core.failures import ExecutionFailure, FailureKind
 from luicode.providers.admission import ProviderOperationKind
 from luicode.providers.http import (
-
-@pytest.mark.xdist_group("providers_failure")
-
     ProviderAttemptScope,
     close_provider_stream,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_failure")
+
 from luicode.providers.nvidia_nim import NvidiaNimProvider
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (

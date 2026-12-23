@@ -1,7 +1,6 @@
 """Shared process helpers for installed client CLI launchers."""
 
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -43,7 +42,7 @@ def _read_health_cache(proxy_root_url: str) -> bool:
             return False
         if cached.get("status") == "healthy":
             return True
-    except (OSError, json.JSONDecodeError, KeyError, ValueError):
+    except OSError, json.JSONDecodeError, KeyError, ValueError:
         pass
     return False
 
@@ -58,7 +57,7 @@ def _write_health_cache(proxy_root_url: str) -> None:
             "status": "healthy",
         }
         HEALTH_CACHE_FILE.write_text(json.dumps(cached_data), encoding="utf-8")
-    except (OSError, TypeError):
+    except OSError, TypeError:
         pass  # Best effort caching
 
 

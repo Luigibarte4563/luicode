@@ -19,7 +19,9 @@ def test_telegram_bot_api_permissions(smoke_config: SmokeConfig) -> None:
     assert get_me.status_code == 200, get_me.text
     assert get_me.json()["ok"] is True
 
-    chat_id = os.getenv("LUICODE_SMOKE_TELEGRAM_CHAT_ID") or os.getenv("ALLOWED_TELEGRAM_USER_ID", "")
+    chat_id = os.getenv("LUICODE_SMOKE_TELEGRAM_CHAT_ID") or os.getenv(
+        "ALLOWED_TELEGRAM_USER_ID", ""
+    )
     if not chat_id:
         pytest.skip(
             "LUICODE_SMOKE_TELEGRAM_CHAT_ID or ALLOWED_TELEGRAM_USER_ID required"

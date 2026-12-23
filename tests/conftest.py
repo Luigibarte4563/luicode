@@ -1,11 +1,8 @@
-import asyncio
 import contextlib
 import os
 import shutil
 import subprocess
 import sys
-from typing import Any
-from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
@@ -33,7 +30,9 @@ os.environ["ANTHROPIC_AUTH_TOKEN"] = ""
 # The CI environment installs uv via astral-sh/setup-uv, but the PATH may not
 # propagate to subprocesses spawned by pytest. Find uv and prepend its directory.
 _uv_path = shutil.which("uv") or (
-    subprocess.run([sys.executable, "-m", "uv", "--version"], capture_output=True, text=True).stdout
+    subprocess.run(
+        [sys.executable, "-m", "uv", "--version"], capture_output=True, text=True
+    ).stdout
     and shutil.which("uv")
 )
 if _uv_path:

@@ -1,6 +1,7 @@
-import pytest
 from collections.abc import Mapping
 from typing import Any, cast
+
+import pytest
 
 from luicode.cli.launchers.catalog_http import catalog_models_from_response
 from luicode.harnesses.codex_model_catalog import (
@@ -79,18 +80,13 @@ def test_codex_catalog_omits_models_without_context_window() -> None:
 @pytest.mark.tier1
 def test_codex_catalog_preserves_vision_modalities() -> None:
     from luicode.core.model_capabilities import ModelInputModality
-    from luicode.application.model_metadata import ProviderModelInfo
 
     catalog = build_codex_model_catalog(
-        catalog_models_from_response(
-            _models_payload("open_router/vision-model")
-        )
+        catalog_models_from_response(_models_payload("open_router/vision-model"))
     )
 
     # Vision model should have image modality
-    vision_model = next(
-        m for m in catalog.models if m.id == "open_router/vision-model"
-    )
+    vision_model = next(m for m in catalog.models if m.id == "open_router/vision-model")
     assert vision_model.input_modalities == frozenset(
         {ModelInputModality.TEXT, ModelInputModality.IMAGE}
     )

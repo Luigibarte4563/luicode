@@ -9,13 +9,13 @@ import pytest
 from luicode.config.nim import NimSettings
 from luicode.core.failures import ExecutionFailure, FailureKind
 from luicode.providers.admission import (
-
-@pytest.mark.xdist_group("providers_nvidia_nim")
-
     UPSTREAM_TRANSIENT_TOTAL_ATTEMPTS,
     ProviderAdmissionController,
     ProviderOperationKind,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_nvidia_nim")
+
 from luicode.providers.base import ProviderConfig
 from luicode.providers.failure_policy import (
     overloaded_provider_failure,

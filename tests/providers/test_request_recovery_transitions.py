@@ -18,12 +18,12 @@ from luicode.core.anthropic.stream_contracts import parse_sse_text
 from luicode.core.failures import ExecutionFailure
 from luicode.core.reasoning import ReasoningPolicy
 from luicode.providers.admission import (
-
-@pytest.mark.xdist_group("providers_request_recovery")
-
     ProviderAdmissionController,
     ProviderOperationKind,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_request_recovery")
+
 from luicode.providers.endpoint_types import HttpEndpoint
 from luicode.providers.openai_chat import (
     NamedEffortReasoning,

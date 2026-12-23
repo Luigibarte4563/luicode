@@ -451,7 +451,9 @@ def test_default_route_card_follows_the_default_model(page: Page, admin_base_url
     expect(unconfigured).to_have_class(re.compile(r"\bis-unconfigured\b"))
 
 
-def test_provider_search_filters_cards_and_group_counts(page: Page, admin_base_url: str):
+def test_provider_search_filters_cards_and_group_counts(
+    page: Page, admin_base_url: str
+):
     """Fifty-odd providers need a filter that also empties the groups."""
     _open_admin(page, admin_base_url, {"width": 1280, "height": 720})
     search = page.locator("#providerSearch")
@@ -472,7 +474,8 @@ def test_provider_search_filters_cards_and_group_counts(page: Page, admin_base_u
 
 
 def test_diagnostics_settings_are_reachable_behind_the_advanced_disclosure(
-    page: Page, admin_base_url: str,
+    page: Page,
+    admin_base_url: str,
 ):
     """Nine logging flags exist in the manifest and must have a home."""
     _open_admin(page, admin_base_url, {"width": 1280, "height": 720})
@@ -488,7 +491,8 @@ def test_diagnostics_settings_are_reachable_behind_the_advanced_disclosure(
 
 
 def test_runtime_settings_sit_beside_the_provider_groups_on_wide_screens(
-    page: Page, admin_base_url: str,
+    page: Page,
+    admin_base_url: str,
 ):
     """Providers are inventory, Runtime is machine config: side by side."""
     _open_admin(page, admin_base_url, {"width": 1440, "height": 900})

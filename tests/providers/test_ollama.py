@@ -5,12 +5,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from luicode.config.provider_catalog import (
-
-@pytest.mark.xdist_group("providers_ollama")
-
     OLLAMA_CLOUD_DEFAULT_BASE,
     OLLAMA_DEFAULT_BASE,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_ollama")
+
 from luicode.core.anthropic.stream_contracts import (
     parse_sse_text,
     thinking_content,

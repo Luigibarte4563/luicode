@@ -1,5 +1,7 @@
 """Safe connected-account capabilities preserve provider identity semantics."""
 
+import pytest
+
 from luicode.application.connected_accounts import (
     ConnectedAccountLoginMode,
     ConnectedAccountState,

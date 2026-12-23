@@ -13,15 +13,15 @@ from luicode.application.errors import InvalidRequestError
 from luicode.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
 from luicode.config.provider_catalog import DEEPSEEK_DEFAULT_BASE
 from luicode.core.anthropic.models import (
-
-@pytest.mark.xdist_group("providers_deepseek")
-
     ContentBlockDocument,
     ContentBlockImage,
     Message,
     MessagesRequest,
     Tool,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_deepseek")
+
 from luicode.core.anthropic.stream_contracts import parse_sse_text
 from luicode.core.failures import ExecutionFailure, FailureKind
 from luicode.core.openai_chat import is_synthetic_chat_tool_turn_boundary

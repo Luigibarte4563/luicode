@@ -19,14 +19,14 @@ from luicode.providers.groq.tpm import correct_tpm_completion_budget
 from luicode.providers.request_recovery import RequestRecovery
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
-
-@pytest.mark.xdist_group("providers_groq")
-
     SDKStreamDouble,
     immediate_admission,
     make_provider_config,
 )
 
+pytestmark = pytest.mark.xdist_group("providers_groq")  # Module-level marker
+
+pytestmark = pytest.mark.xdist_group("providers_groq")  # Module-level marker
 _MODEL = "openai/gpt-oss-120b"
 _LIMIT = 8_000
 _REQUESTED = 26_206
