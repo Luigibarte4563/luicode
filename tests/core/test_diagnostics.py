@@ -1,5 +1,6 @@
 """Protocol-neutral diagnostic redaction and detail contracts."""
 
+import pytest
 from httpx import ConnectError, HTTPStatusError, Request, Response
 
 from luicode.core.diagnostics import (

@@ -63,7 +63,8 @@ def model_list_provider_ids_for_settings(
         if descriptor.local
         and descriptor.base_url_attr
         and descriptor.default_base_url
-        and getattr(settings, descriptor.base_url_attr, None) != descriptor.default_base_url
+        and getattr(settings, descriptor.base_url_attr, None)
+        != descriptor.default_base_url
     }
     return tuple(
         provider_id

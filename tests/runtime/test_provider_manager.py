@@ -78,8 +78,8 @@ def _settings(model: str) -> Settings:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_startup_generation_lease_and_shutdown_close_exactly_once() -> None:
+@pytest.mark.tier1
+async def test_startup_generation_lease_and_shutdown_close_exactly_once() -> None:
     factory = RuntimeFactory()
     settings = _settings("nvidia_nim/one")
     manager = ProviderRuntimeManager(settings, runtime_factory=factory)
@@ -102,8 +102,8 @@ def test_startup_generation_lease_and_shutdown_close_exactly_once() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_connected_provider_refresh_and_eviction_are_targeted() -> None:
+@pytest.mark.tier1
+async def test_connected_provider_refresh_and_eviction_are_targeted() -> None:
     factory = RuntimeFactory()
     connected: set[str] = set()
     manager = ProviderRuntimeManager(
@@ -132,8 +132,8 @@ def test_connected_provider_refresh_and_eviction_are_targeted() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_catalog_publication_tracks_warm_refresh_and_direct_cache() -> None:
+@pytest.mark.tier1
+async def test_catalog_publication_tracks_warm_refresh_and_direct_cache() -> None:
     factory = RuntimeFactory()
     publisher = RecordingModelCatalogPublisher()
     manager = ProviderRuntimeManager(
@@ -168,8 +168,8 @@ def test_catalog_publication_tracks_warm_refresh_and_direct_cache() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_failed_startup_discovery_still_ensures_a_fresh_catalog() -> None:
+@pytest.mark.tier1
+async def test_failed_startup_discovery_still_ensures_a_fresh_catalog() -> None:
     factory = RuntimeFactory()
     publisher = RecordingModelCatalogPublisher()
     manager = ProviderRuntimeManager(
@@ -190,8 +190,8 @@ def test_failed_startup_discovery_still_ensures_a_fresh_catalog() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_catalog_publication_tracks_connected_account_changes() -> None:
+@pytest.mark.tier1
+async def test_catalog_publication_tracks_connected_account_changes() -> None:
     factory = RuntimeFactory()
     publisher = RecordingModelCatalogPublisher()
     connected: set[str] = set()
@@ -224,8 +224,8 @@ def test_catalog_publication_tracks_connected_account_changes() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_catalog_publication_tracks_replacement_and_its_refresh() -> None:
+@pytest.mark.tier1
+async def test_catalog_publication_tracks_replacement_and_its_refresh() -> None:
     factory = RuntimeFactory()
     publisher = RecordingModelCatalogPublisher()
     manager = ProviderRuntimeManager(
@@ -250,8 +250,8 @@ def test_catalog_publication_tracks_replacement_and_its_refresh() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_catalog_publication_failure_is_warning_only_and_secret_safe() -> None:
+@pytest.mark.tier1
+async def test_catalog_publication_failure_is_warning_only_and_secret_safe() -> None:
     factory = RuntimeFactory()
     secret = "private-catalog-write-detail"
     publisher = MagicMock()
@@ -282,8 +282,8 @@ def test_catalog_publication_failure_is_warning_only_and_secret_safe() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_replacement_keeps_leased_generation_open_until_final_release() -> None:
+@pytest.mark.tier1
+async def test_replacement_keeps_leased_generation_open_until_final_release() -> None:
     factory = RuntimeFactory()
     first_settings = _settings("nvidia_nim/one")
     second_settings = _settings("nvidia_nim/two")
@@ -310,8 +310,8 @@ def test_replacement_keeps_leased_generation_open_until_final_release() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_hot_replacement_owns_admission_per_provider_generation() -> None:
+@pytest.mark.tier1
+async def test_hot_replacement_owns_admission_per_provider_generation() -> None:
     first_settings = _settings("nvidia_nim/one")
     second_settings = _settings("nvidia_nim/two")
     clients: list[MagicMock] = []
@@ -356,8 +356,8 @@ def test_hot_replacement_owns_admission_per_provider_generation() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_replacement_closes_unleased_generation_immediately() -> None:
+@pytest.mark.tier1
+async def test_replacement_closes_unleased_generation_immediately() -> None:
     factory = RuntimeFactory()
     manager = ProviderRuntimeManager(
         _settings("nvidia_nim/one"),
@@ -374,8 +374,8 @@ def test_replacement_closes_unleased_generation_immediately() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_cancelled_replacement_does_not_cancel_owned_generation_cleanup() -> None:
+@pytest.mark.tier1
+async def test_cancelled_replacement_does_not_cancel_owned_generation_cleanup() -> None:
     factory = RuntimeFactory()
     manager = ProviderRuntimeManager(
         _settings("nvidia_nim/one"),
@@ -423,8 +423,8 @@ def test_cancelled_replacement_does_not_cancel_owned_generation_cleanup() -> Non
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_cancelled_final_lease_release_keeps_owned_cleanup_running() -> None:
+@pytest.mark.tier1
+async def test_cancelled_final_lease_release_keeps_owned_cleanup_running() -> None:
     factory = RuntimeFactory()
     manager = ProviderRuntimeManager(
         _settings("nvidia_nim/one"),
@@ -464,8 +464,8 @@ def test_cancelled_final_lease_release_keeps_owned_cleanup_running() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_hot_cleanup_failure_keeps_published_replacement() -> None:
+@pytest.mark.tier1
+async def test_hot_cleanup_failure_keeps_published_replacement() -> None:
     factory = RuntimeFactory()
     manager = ProviderRuntimeManager(
         _settings("nvidia_nim/one"),
@@ -491,8 +491,8 @@ def test_hot_cleanup_failure_keeps_published_replacement() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_candidate_construction_failure_preserves_current_generation() -> None:
+@pytest.mark.tier1
+async def test_candidate_construction_failure_preserves_current_generation() -> None:
     factory = RuntimeFactory()
     manager = ProviderRuntimeManager(
         _settings("nvidia_nim/one"),
@@ -513,8 +513,8 @@ def test_candidate_construction_failure_preserves_current_generation() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_failed_candidate_cleanup_is_retried_at_shutdown() -> None:
+@pytest.mark.tier1
+async def test_failed_candidate_cleanup_is_retried_at_shutdown() -> None:
     factory = RuntimeFactory()
     manager = ProviderRuntimeManager(
         _settings("nvidia_nim/one"),
@@ -559,8 +559,8 @@ def test_failed_candidate_cleanup_is_retried_at_shutdown() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_later_replacement_retries_failed_unpublished_candidate() -> None:
+@pytest.mark.tier1
+async def test_later_replacement_retries_failed_unpublished_candidate() -> None:
     factory = RuntimeFactory()
     manager = ProviderRuntimeManager(
         _settings("nvidia_nim/one"),
@@ -590,8 +590,8 @@ def test_later_replacement_retries_failed_unpublished_candidate() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_cancelled_candidate_cleanup_remains_owned_until_shutdown() -> None:
+@pytest.mark.tier1
+async def test_cancelled_candidate_cleanup_remains_owned_until_shutdown() -> None:
     factory = RuntimeFactory()
     manager = ProviderRuntimeManager(
         _settings("nvidia_nim/one"),
@@ -629,8 +629,8 @@ def test_cancelled_candidate_cleanup_remains_owned_until_shutdown() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_concurrent_replacements_are_serialized_in_call_order() -> None:
+@pytest.mark.tier1
+async def test_concurrent_replacements_are_serialized_in_call_order() -> None:
     factory = RuntimeFactory()
     manager = ProviderRuntimeManager(
         _settings("nvidia_nim/one"),
@@ -663,8 +663,8 @@ def test_concurrent_replacements_are_serialized_in_call_order() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_shutdown_waits_for_active_lease_then_rejects_new_work() -> None:
+@pytest.mark.tier1
+async def test_shutdown_waits_for_active_lease_then_rejects_new_work() -> None:
     factory = RuntimeFactory()
     manager = ProviderRuntimeManager(
         _settings("nvidia_nim/one"),
@@ -684,8 +684,8 @@ def test_shutdown_waits_for_active_lease_then_rejects_new_work() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_cancelled_shutdown_retains_generation_for_retry() -> None:
+@pytest.mark.tier1
+async def test_cancelled_shutdown_retains_generation_for_retry() -> None:
     factory = RuntimeFactory()
     manager = ProviderRuntimeManager(
         _settings("nvidia_nim/one"),
@@ -713,8 +713,8 @@ def test_cancelled_shutdown_retains_generation_for_retry() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_cancelled_shutdown_reuses_the_same_owned_cleanup_task() -> None:
+@pytest.mark.tier1
+async def test_cancelled_shutdown_reuses_the_same_owned_cleanup_task() -> None:
     factory = RuntimeFactory()
     manager = ProviderRuntimeManager(
         _settings("nvidia_nim/one"),
@@ -753,8 +753,8 @@ def test_cancelled_shutdown_reuses_the_same_owned_cleanup_task() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_failed_shutdown_cleanup_is_retryable() -> None:
+@pytest.mark.tier1
+async def test_failed_shutdown_cleanup_is_retryable() -> None:
     factory = RuntimeFactory()
     manager = ProviderRuntimeManager(
         _settings("nvidia_nim/one"),
@@ -785,8 +785,8 @@ def test_failed_shutdown_cleanup_is_retryable() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_application_catalog_survives_generation_replacement() -> None:
+@pytest.mark.tier1
+async def test_application_catalog_survives_generation_replacement() -> None:
     factory = RuntimeFactory()
     manager = ProviderRuntimeManager(
         _settings("nvidia_nim/one"),
@@ -811,8 +811,8 @@ def test_application_catalog_survives_generation_replacement() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_generation_lease_keeps_its_model_metadata_after_replacement() -> None:
+@pytest.mark.tier1
+async def test_generation_lease_keeps_its_model_metadata_after_replacement() -> None:
     factory = RuntimeFactory()
     first_settings = _settings("open_router/one").model_copy(
         update={"open_router_api_key": "open-router-key"}
@@ -853,8 +853,8 @@ def test_generation_lease_keeps_its_model_metadata_after_replacement() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_replacement_prunes_and_rejects_removed_remote_provider_cache() -> None:
+@pytest.mark.tier1
+async def test_replacement_prunes_and_rejects_removed_remote_provider_cache() -> None:
     factory = RuntimeFactory()
     first_settings = _settings("open_router/one").model_copy(
         update={"open_router_api_key": "open-router-key"}
@@ -873,8 +873,8 @@ def test_replacement_prunes_and_rejects_removed_remote_provider_cache() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_generation_lifecycle_traces_contain_minimal_correlation_fields() -> None:
+@pytest.mark.tier1
+async def test_generation_lifecycle_traces_contain_minimal_correlation_fields() -> None:
     factory = RuntimeFactory()
 
     with patch("luicode.runtime.provider_manager.trace_event") as trace:

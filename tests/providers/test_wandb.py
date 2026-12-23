@@ -16,9 +16,6 @@ from luicode.core.anthropic.models import MessagesRequest
 from luicode.core.reasoning import ReasoningPolicy
 from luicode.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (
-
-@pytest.mark.xdist_group("providers_wandb")
-
     REASONING_OFF,
     REASONING_ON,
     capture_openai_chat_wire_body,
@@ -27,6 +24,9 @@ from tests.providers.support import (
     profiled_provider,
     reasoning_for,
 )
+
+
+pytestmark = pytest.mark.xdist_group("providers_wandb")
 
 
 @pytest.fixture

@@ -11,13 +11,11 @@ from luicode.application.model_metadata import ProviderModelInfo
 from luicode.config.provider_catalog import KILO_DEFAULT_BASE
 from luicode.core.anthropic.models import Message, MessagesRequest
 from luicode.core.anthropic.stream_contracts import (
-
-@pytest.mark.xdist_group("providers_kilo")
-
     parse_sse_text,
     text_content,
     thinking_content,
 )
+
 from luicode.core.history_replay import decode_replay
 from luicode.core.model_capabilities import ModelInputModality
 from luicode.core.reasoning import ReasoningPolicy
@@ -30,6 +28,9 @@ from tests.providers.support import (
     make_provider_config,
     reasoning_for,
 )
+
+
+pytestmark = pytest.mark.xdist_group("providers_kilo")
 
 
 @pytest.fixture

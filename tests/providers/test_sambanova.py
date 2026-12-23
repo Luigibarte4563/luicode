@@ -9,14 +9,14 @@ from luicode.config.provider_catalog import SAMBANOVA_DEFAULT_BASE
 from luicode.core.reasoning import ReasoningEffort, ReasoningPolicy
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
-
-@pytest.mark.xdist_group("providers_sambanova")
-
     SDKStreamDouble,
     immediate_admission,
     make_provider_config,
     profiled_provider,
 )
+
+
+pytestmark = pytest.mark.xdist_group("providers_sambanova")
 
 
 def make_request(**overrides):

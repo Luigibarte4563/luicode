@@ -14,9 +14,6 @@ from luicode.core.reasoning import ReasoningPolicy
 from luicode.providers.model_listing import ModelListResponseError
 from luicode.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (
-
-@pytest.mark.xdist_group("providers_general")
-
     REASONING_DEFAULT,
     REASONING_OFF,
     REASONING_ON,
@@ -25,6 +22,9 @@ from tests.providers.support import (
     profiled_provider,
     reasoning_for,
 )
+
+
+pytestmark = pytest.mark.xdist_group("providers_general")
 
 _MODEL = "deepseek/deepseek-v4-flash"
 

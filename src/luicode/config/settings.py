@@ -738,5 +738,3 @@ class Settings(BaseModel):
                 "ANTHROPIC_AUTH_TOKEN to a shared secret, or bind HOST=127.0.0.1."
             )
         return self
-
-    

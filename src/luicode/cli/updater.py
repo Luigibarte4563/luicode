@@ -22,12 +22,16 @@ def _run_script(script_name: str) -> int:
 
     if not script_path.is_file():
         # Fallback: try the package's data directory via sysconfig.get_path("platlib")
-        platlib_dir = Path(sysconfig.get_path("platlib")) / "luicode" / "data" / "scripts"
+        platlib_dir = (
+            Path(sysconfig.get_path("platlib")) / "luicode" / "data" / "scripts"
+        )
         script_path = platlib_dir / script_name
 
     if not script_path.is_file():
         # Fallback: try the package's data directory via sysconfig.get_path("purelib")
-        purelib_dir = Path(sysconfig.get_path("purelib")) / "luicode" / "data" / "scripts"
+        purelib_dir = (
+            Path(sysconfig.get_path("purelib")) / "luicode" / "data" / "scripts"
+        )
         script_path = purelib_dir / script_name
 
     if not script_path.is_file():

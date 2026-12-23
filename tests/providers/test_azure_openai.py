@@ -9,13 +9,13 @@ from luicode.core.reasoning import ReasoningEffort, ReasoningPolicy
 from luicode.providers.openai_chat import OpenAIChatProvider
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
-
-@pytest.mark.xdist_group("providers_azure_openai")
-
     immediate_admission,
     make_provider_config,
     profiled_provider,
 )
+
+
+pytestmark = pytest.mark.xdist_group("providers_azure_openai")
 
 AZURE_OPENAI_BASE_URL = "https://example-resource.openai.azure.com/openai/v1/"
 AZURE_OPENAI_DEPLOYMENT = "gpt-5.1"

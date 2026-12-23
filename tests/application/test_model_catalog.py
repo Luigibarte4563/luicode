@@ -1,5 +1,7 @@
 from dataclasses import replace
 
+import pytest
+
 from luicode.application.model_catalog import (
     CatalogModel,
     catalog_wire_slug_for_ref,

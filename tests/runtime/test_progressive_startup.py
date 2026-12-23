@@ -35,8 +35,8 @@ def _settings():
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_http_and_admin_serve_while_selected_catalog_is_held():
+@pytest.mark.tier1
+async def test_http_and_admin_serve_while_selected_catalog_is_held():
     entered, release = asyncio.Event(), asyncio.Event()
     provider = MagicMock(spec=BaseProvider)
 
@@ -79,8 +79,8 @@ def test_http_and_admin_serve_while_selected_catalog_is_held():
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_independent_provider_and_cancelled_waiter_share_initialization():
+@pytest.mark.tier1
+async def test_independent_provider_and_cancelled_waiter_share_initialization():
     entered, release = asyncio.Event(), asyncio.Event()
     slow, fast = MagicMock(spec=BaseProvider), MagicMock(spec=BaseProvider)
 
@@ -128,8 +128,8 @@ def test_independent_provider_and_cancelled_waiter_share_initialization():
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_wait_timeout_does_not_cancel_initializer_and_settled_work_still_works():
+@pytest.mark.tier1
+async def test_wait_timeout_does_not_cancel_initializer_and_settled_work_still_works():
     release = asyncio.Event()
     task = asyncio.create_task(release.wait())
     wait = InitializationWait(0.01)
@@ -147,8 +147,8 @@ def test_wait_timeout_does_not_cancel_initializer_and_settled_work_still_works()
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("refresh", [False, True])
-async @pytest.mark.tier1
-def test_failed_discovery_construction_recovers_in_same_generation(refresh):
+@pytest.mark.tier1
+async def test_failed_discovery_construction_recovers_in_same_generation(refresh):
     provider = MagicMock(spec=BaseProvider)
     provider.list_model_infos = AsyncMock(
         return_value=frozenset({ProviderModelInfo("one")})
@@ -187,8 +187,8 @@ def test_failed_discovery_construction_recovers_in_same_generation(refresh):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("cancel", [False, True])
-async @pytest.mark.tier1
-def test_recovery_wait_uses_remaining_budget_without_orphaning_waiter(
+@pytest.mark.tier1
+async def test_recovery_wait_uses_remaining_budget_without_orphaning_waiter(
     monkeypatch, cancel
 ):
     entered, release = asyncio.Event(), asyncio.Event()
@@ -248,8 +248,8 @@ def test_recovery_wait_uses_remaining_budget_without_orphaning_waiter(
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_cancellation_drains_the_actual_worker():
+@pytest.mark.tier1
+async def test_cancellation_drains_the_actual_worker():
     entered, release = threading.Event(), threading.Event()
 
     def worker():
@@ -269,8 +269,8 @@ def test_cancellation_drains_the_actual_worker():
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_late_retired_discovery_cannot_replace_current_metadata():
+@pytest.mark.tier1
+async def test_late_retired_discovery_cannot_replace_current_metadata():
     entered, release = asyncio.Event(), asyncio.Event()
     providers = []
 
@@ -316,8 +316,8 @@ def test_late_retired_discovery_cannot_replace_current_metadata():
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_complete_catalog_publication_preserves_prior_file_until_all_attempts(
+@pytest.mark.tier1
+async def test_complete_catalog_publication_preserves_prior_file_until_all_attempts(
     tmp_path,
 ):
     entered, release = asyncio.Event(), asyncio.Event()
@@ -360,8 +360,8 @@ def test_complete_catalog_publication_preserves_prior_file_until_all_attempts(
 @pytest.mark.asyncio
 @pytest.mark.parametrize("retained_request", [False, True])
 @pytest.mark.parametrize("catalog_file", [False, True])
-async @pytest.mark.tier1
-def test_catalog_wait_follows_replacement(
+@pytest.mark.tier1
+async def test_catalog_wait_follows_replacement(
     tmp_path, retained_request, catalog_file
 ):
     entered, release = asyncio.Event(), asyncio.Event()
@@ -435,8 +435,8 @@ def test_catalog_wait_follows_replacement(
 @pytest.mark.asyncio
 @pytest.mark.parametrize("catalog_file", [False, True])
 @pytest.mark.parametrize("cancel", [False, True])
-async @pytest.mark.tier1
-def test_catalog_waiter_exit_preserves_shared_discovery(
+@pytest.mark.tier1
+async def test_catalog_waiter_exit_preserves_shared_discovery(
     monkeypatch, catalog_file, cancel
 ):
     existing_tasks = asyncio.all_tasks()

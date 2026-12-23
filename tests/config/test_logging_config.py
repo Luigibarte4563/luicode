@@ -1,4 +1,5 @@
 """Tests for config/logging_config.py."""
+
 import pytest
 
 import json

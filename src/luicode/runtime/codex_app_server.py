@@ -249,7 +249,7 @@ class CodexAppServer:
                 if self.process.stdin is not None:
                     self.process.stdin.close()
                 await asyncio.wait_for(self.process.wait(), 5)
-            except (ProcessLookupError, asyncio.TimeoutError):
+            except ProcessLookupError, asyncio.TimeoutError:
                 self.process.kill()
             await self.process.wait()
         if self._catalog_dir is not None:

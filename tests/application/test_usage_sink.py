@@ -12,8 +12,8 @@ from luicode.application.usage.sink import NOOP_SINK, create_memory_sink
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_memory_sink_basic():
+@pytest.mark.tier1
+async def test_memory_sink_basic():
     """Test basic sink operations."""
     sink = create_memory_sink()
 
@@ -46,8 +46,8 @@ def test_memory_sink_basic():
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_memory_sink_ring_buffer():
+@pytest.mark.tier1
+async def test_memory_sink_ring_buffer():
     """Test that sink respects max size (ring buffer)."""
     sink = create_memory_sink(max_requests=3, max_optimizations=3)
 
@@ -73,8 +73,8 @@ def test_memory_sink_ring_buffer():
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_memory_sink_flush():
+@pytest.mark.tier1
+async def test_memory_sink_flush():
     """Test flush callback."""
     flushed = []
 
@@ -105,8 +105,8 @@ def test_memory_sink_flush():
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_noop_sink():
+@pytest.mark.tier1
+async def test_noop_sink():
     """Test noop sink does nothing."""
     record = RequestUsage(
         request_id="req_1",

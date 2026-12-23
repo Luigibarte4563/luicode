@@ -1,5 +1,7 @@
 """Tests for usage record dataclasses."""
 
+import pytest
+
 from luicode.application.usage.record import (
     FailureKind,
     OptimizationSaving,

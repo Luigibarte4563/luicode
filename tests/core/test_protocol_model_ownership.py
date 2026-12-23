@@ -3,6 +3,8 @@
 import subprocess
 import sys
 
+import pytest
+
 from luicode.core.anthropic import (
     MessagesRequest as PublicMessagesRequest,
 )

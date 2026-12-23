@@ -329,12 +329,18 @@ class SessionState:
             # Thread registration is always accepted so child threads can be
             # discovered before they are known to the session.
             return True
-        return event.thread_id in {
-            None,
-            self._session.native_thread_id,
-        } | self._child_threads
+        return (
+            event.thread_id
+            in {
+                None,
+                self._session.native_thread_id,
+            }
+            | self._child_threads
+        )
 
-    def register_child_thread(self, thread_id: str, parent_thread_id: str | None = None) -> None:
+    def register_child_thread(
+        self, thread_id: str, parent_thread_id: str | None = None
+    ) -> None:
         if not thread_id:
             return
         if (
@@ -431,7 +437,9 @@ class SessionState:
             for turn in native.turns
         )
 
-    def _native_item(self, update: ItemUpdate, kind: str | None = None) -> CodeItem | None:
+    def _native_item(
+        self, update: ItemUpdate, kind: str | None = None
+    ) -> CodeItem | None:
         return next(
             (
                 item
@@ -512,7 +520,9 @@ class SessionState:
         # Only match reviews reported on the same native thread; reviews from
         # different sub-agent threads are distinct items even when they share a
         # turn/item identity.
-        if existing is not None and existing.raw.get("threadId") != update.raw.get("threadId"):
+        if existing is not None and existing.raw.get("threadId") != update.raw.get(
+            "threadId"
+        ):
             existing = None
         if existing is not None and existing.complete and not update.complete:
             return None, False

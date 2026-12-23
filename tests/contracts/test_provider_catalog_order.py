@@ -1,4 +1,5 @@
 """Freeze ``PROVIDER_CATALOG`` insertion order used as canonical provider ranking."""
+
 import pytest
 
 from luicode.config.provider_catalog import (

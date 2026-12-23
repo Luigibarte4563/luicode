@@ -20,13 +20,11 @@ from luicode.core.openai_responses import OpenAIResponsesRequest
 from luicode.core.reasoning import ReasoningPolicy
 from luicode.providers.open_router import OpenRouterProvider
 from tests.application.test_execution import (
-
-@pytest.mark.xdist_group("providers_history")
-
     ControlledProvider,
     _routed_request,
     _target,
 )
+
 from tests.providers.support import immediate_admission, make_provider_config
 from tests.providers.test_anthropic_messages_transport import Endpoint, _events
 from tests.providers.test_anthropic_messages_transport import (
@@ -36,6 +34,9 @@ from tests.providers.test_openai_responses_transport import _client, _completed_
 from tests.providers.test_openai_responses_transport import (
     _transport as responses_transport,
 )
+
+
+pytestmark = pytest.mark.xdist_group("providers_history")
 
 
 def _native(protocol):

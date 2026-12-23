@@ -75,8 +75,8 @@ def _catalog_slugs(path: Path) -> list[str]:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_known_vision_survives_publication_and_browser_preparation(
+@pytest.mark.tier1
+async def test_known_vision_survives_publication_and_browser_preparation(
     tmp_path: Path,
 ):
     runtime = FakeRequestRuntime(
@@ -138,8 +138,8 @@ def test_empty_projection_preserves_existing_catalog(tmp_path: Path) -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_code_picker_and_native_selection_use_the_same_advertised_efforts():
+@pytest.mark.tier1
+async def test_code_picker_and_native_selection_use_the_same_advertised_efforts():
     factory = CodexHarnessFactory(_runtime(), binary="codex")
     advertised = factory.catalog()
     assert advertised.default_model == "nvidia_nim/configured"
@@ -161,8 +161,8 @@ def test_code_picker_and_native_selection_use_the_same_advertised_efforts():
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_non_reasoning_model_off_selection_is_available():
+@pytest.mark.tier1
+async def test_non_reasoning_model_off_selection_is_available():
     runtime = FakeRequestRuntime(
         settings=Settings().model_copy(update={"model": "nvidia_nim/configured"}),
         cached_infos=(
@@ -227,8 +227,8 @@ def test_catalog_writer_cleans_temporary_file_after_replace_failure(
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_catalog_refresh_preserves_selection_and_behavior_fingerprint():
+@pytest.mark.tier1
+async def test_catalog_refresh_preserves_selection_and_behavior_fingerprint():
     runtime = FakeRequestRuntime(
         settings=Settings().model_copy(update={"model": "open_router/Zulu"}),
         cached_infos=(

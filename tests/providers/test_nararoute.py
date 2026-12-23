@@ -9,13 +9,13 @@ from luicode.application.model_metadata import ProviderModelInfo
 from luicode.config.provider_catalog import NARAROUTE_DEFAULT_BASE
 from luicode.core.reasoning import ReasoningCapability
 from tests.providers.support import (
-
-@pytest.mark.xdist_group("providers_nararoute")
-
     immediate_admission,
     make_provider_config,
     profiled_provider,
 )
+
+
+pytestmark = pytest.mark.xdist_group("providers_nararoute")
 
 
 @pytest.mark.asyncio

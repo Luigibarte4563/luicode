@@ -15,9 +15,6 @@ from luicode.core.reasoning import ReasoningEffort, ReasoningPolicy
 from luicode.providers.model_listing import ModelListResponseError
 from luicode.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (
-
-@pytest.mark.xdist_group("providers_nebius")
-
     REASONING_OFF,
     REASONING_ON,
     immediate_admission,
@@ -25,6 +22,9 @@ from tests.providers.support import (
     profiled_provider,
     reasoning_for,
 )
+
+
+pytestmark = pytest.mark.xdist_group("providers_nebius")
 
 _MODEL = "Qwen/Qwen3-30B-A3B"
 

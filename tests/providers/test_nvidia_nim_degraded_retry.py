@@ -9,13 +9,11 @@ import pytest
 from luicode.config.nim import NimSettings
 from luicode.core.failures import ExecutionFailure, FailureKind
 from luicode.providers.admission import (
-
-@pytest.mark.xdist_group("providers_nvidia_nim")
-
     UPSTREAM_TRANSIENT_TOTAL_ATTEMPTS,
     ProviderAdmissionController,
     ProviderOperationKind,
 )
+
 from luicode.providers.base import ProviderConfig
 from luicode.providers.failure_policy import (
     overloaded_provider_failure,
@@ -25,6 +23,9 @@ from luicode.providers.nvidia_nim import NvidiaNimProvider
 from luicode.providers.open_router import OpenRouterProvider
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import SDKStreamDouble, make_provider_config
+
+
+pytestmark = pytest.mark.xdist_group("providers_nvidia_nim")
 
 _FUNCTION_ID = "87ea0ddc-cff1-4bca-bf8b-3bd98a35ddd0"
 _DEGRADED_DETAIL = f"Function id '{_FUNCTION_ID}': DEGRADED function cannot be invoked"

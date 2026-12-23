@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from luicode.application.usage.pricing import ModelPrice, PriceTable
 from luicode.config.paths import config_dir_path
 
@@ -68,7 +70,6 @@ def test_price_calculation():
 
 
 @pytest.mark.tier1
-@pytest.mark.tier1
 def test_price_calculation_free():
     """Test cost calculation for free provider."""
     table = PriceTable()
@@ -81,7 +82,6 @@ def test_price_calculation_free():
     assert source == "bundled"
 
 
-@pytest.mark.tier1
 @pytest.mark.tier1
 def test_price_calculation_unknown():
     """Test cost calculation for unknown model."""

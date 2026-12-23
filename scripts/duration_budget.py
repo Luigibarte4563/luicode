@@ -17,7 +17,7 @@ from typing import Dict, List, Tuple
 # Adjust based on your performance targets
 DEFAULT_BUDGETS = {
     "providers": {
-        "per_test_max": 30.0,      # No single test > 30s
+        "per_test_max": 30.0,  # No single test > 30s
         "group_total_max": 120.0,  # Total providers tests < 120s (2 min)
     },
     "core": {
@@ -54,7 +54,9 @@ def parse_durations(output: str) -> List[Tuple[str, float, str]]:
                 # Determine group from test path
                 if test_path.startswith("tests/providers"):
                     group = "providers"
-                elif test_path.startswith("tests/api") or test_path.startswith("tests/core"):
+                elif test_path.startswith("tests/api") or test_path.startswith(
+                    "tests/core"
+                ):
                     group = "core"
                 else:
                     group = "rest"
@@ -105,7 +107,9 @@ def main():
 
     parser = argparse.ArgumentParser(description="Enforce test duration budgets")
     parser.add_argument("--budgets", type=Path, help="JSON file with budget config")
-    parser.add_argument("--group", choices=["providers", "core", "rest", "all"], default="all")
+    parser.add_argument(
+        "--group", choices=["providers", "core", "rest", "all"], default="all"
+    )
     parser.add_argument("--output-json", type=Path, help="Write results to JSON file")
     args = parser.parse_args()
 
@@ -132,20 +136,25 @@ def main():
     # Output results
     if args.output_json:
         with open(args.output_json, "w") as f:
-            json.dump({
-                "results": [
-                    {"test": t, "duration": d, "group": g}
-                    for t, d, g in results
-                ],
-                "violations": violations,
-                "passed": len(violations) == 0
-            }, f, indent=2)
+            json.dump(
+                {
+                    "results": [
+                        {"test": t, "duration": d, "group": g} for t, d, g in results
+                    ],
+                    "violations": violations,
+                    "passed": len(violations) == 0,
+                },
+                f,
+                indent=2,
+            )
 
     # Print summary
     if results:
         max_duration = max(r[1] for r in results)
         total = sum(r[1] for r in results)
-        print(f"Analyzed {len(results)} tests, max duration: {max_duration:.2f}s, total: {total:.2f}s")
+        print(
+            f"Analyzed {len(results)} tests, max duration: {max_duration:.2f}s, total: {total:.2f}s"
+        )
 
     if violations:
         print("\nERROR: BUDGET VIOLATIONS:")

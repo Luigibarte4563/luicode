@@ -17,18 +17,19 @@ from luicode.core.openai_responses import OpenAIResponsesRequest
 from luicode.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
 from luicode.providers.endpoint_types import HttpEndpoint
 from luicode.providers.openai_chat import (
-
-@pytest.mark.xdist_group("providers_endpoint_context")
-
     NO_REASONING,
     NamedEffortReasoning,
     OpenAIChatProfile,
     OpenAIChatProvider,
     OpenAIChatRequestPolicy,
 )
+
 from luicode.providers.openai_responses import OpenAIResponsesTransport
 from luicode.providers.stream_recovery import EARLY_HOLDBACK_SECONDS
 from tests.providers.support import immediate_admission, make_provider_config
+
+
+pytestmark = pytest.mark.xdist_group("providers_endpoint_context")
 
 
 class Context:

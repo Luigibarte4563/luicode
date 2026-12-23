@@ -14,13 +14,11 @@ from luicode.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
 from luicode.config.provider_catalog import DEEPINFRA_DEFAULT_BASE
 from luicode.core.anthropic.models import MessagesRequest
 from luicode.core.reasoning import (
-
-@pytest.mark.xdist_group("providers_deepinfra")
-
     ReasoningCapability,
     ReasoningEffort,
     ReasoningPolicy,
 )
+
 from luicode.providers.model_listing import ModelListResponseError
 from luicode.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (
@@ -31,6 +29,9 @@ from tests.providers.support import (
     profiled_provider,
     reasoning_for,
 )
+
+
+pytestmark = pytest.mark.xdist_group("providers_deepinfra")
 
 _CATALOG_URL = "https://api.deepinfra.com/models/list"
 _MODEL = "deepseek-ai/DeepSeek-V4-Flash"

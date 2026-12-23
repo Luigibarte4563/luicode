@@ -1,4 +1,5 @@
 """Only effective edits, against saved settings, request credential validation."""
+
 import pytest
 
 from luicode.config.admin.persistence import (

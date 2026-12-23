@@ -13,17 +13,18 @@ from luicode.core.failures import ExecutionFailure
 from luicode.core.openai_responses import OpenAIResponsesRequest
 from luicode.providers.admission import ProviderAdmissionController
 from luicode.providers.openai_chat import (
-
-@pytest.mark.xdist_group("providers_openai_chat")
-
     NO_REASONING,
     OpenAIChatBehavior,
     OpenAIChatProfile,
     OpenAIChatRequestPolicy,
     OpenAIChatTransport,
 )
+
 from luicode.providers.stream_recovery import EARLY_HOLDBACK_SECONDS
 from tests.providers.request_factory import make_messages_request
+
+
+pytestmark = pytest.mark.xdist_group("providers_openai_chat")
 
 pytestmark = pytest.mark.asyncio
 

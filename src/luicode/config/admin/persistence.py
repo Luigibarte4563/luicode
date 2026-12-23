@@ -118,10 +118,7 @@ def pending_restart_fields(active: Settings, prospective: Settings) -> tuple[str
         field.key
         for field in FIELDS
         if field.settings_attr is not None
-        and (
-            field.restart_required
-            or field.session_sensitive
-        )
+        and (field.restart_required or field.session_sensitive)
         and getattr(active, field.settings_attr)
         != getattr(prospective, field.settings_attr)
     )

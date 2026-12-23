@@ -12,12 +12,12 @@ from copilot.rpc import Model, PermissionDecisionReject, ProviderEndpoint
 
 from luicode.providers.github_copilot import native_cli, sdk
 from luicode.providers.github_copilot.types import (
-
-@pytest.mark.xdist_group("providers_github_copilot")
-
     CopilotEgress,
     CopilotUnavailable,
 )
+
+
+pytestmark = pytest.mark.xdist_group("providers_github_copilot")
 
 
 @pytest.fixture

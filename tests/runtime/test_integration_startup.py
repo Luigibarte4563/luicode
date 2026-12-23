@@ -74,8 +74,8 @@ def old_connections():
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_jetbrains_startup_refresh_and_failed_discovery_allow_disconnect(
+@pytest.mark.tier1
+async def test_jetbrains_startup_refresh_and_failed_discovery_allow_disconnect(
     runtime, monkeypatch
 ):
     install(jb.registry_path(), jb.system_root())
@@ -127,8 +127,8 @@ async def finish(runtime):
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_startup_refreshes_old_connections_and_status_is_read_only(runtime):
+@pytest.mark.tier1
+async def test_startup_refreshes_old_connections_and_status_is_read_only(runtime):
     claude, codex = old_connections()
     try:
         await runtime.start()
@@ -157,8 +157,8 @@ def test_startup_refreshes_old_connections_and_status_is_read_only(runtime):
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_codex_wait_does_not_delay_http_or_claude(runtime, monkeypatch):
+@pytest.mark.tier1
+async def test_codex_wait_does_not_delay_http_or_claude(runtime, monkeypatch):
     old_connections()
     entered, release = asyncio.Event(), asyncio.Event()
     wait_for_catalog = runtime.provider_manager.wait_for_catalog_file
@@ -199,8 +199,8 @@ def test_codex_wait_does_not_delay_http_or_claude(runtime, monkeypatch):
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_unrecognized_codex_never_waits_for_catalog(runtime, monkeypatch):
+@pytest.mark.tier1
+async def test_unrecognized_codex_never_waits_for_catalog(runtime, monkeypatch):
     wait = AsyncMock(side_effect=AssertionError("No connection to refresh"))
     monkeypatch.setattr(runtime.provider_manager, "wait_for_catalog_file", wait)
     try:
@@ -215,8 +215,8 @@ def test_unrecognized_codex_never_waits_for_catalog(runtime, monkeypatch):
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_update_failure_is_isolated_and_retry_finishes(runtime):
+@pytest.mark.tier1
+async def test_update_failure_is_isolated_and_retry_finishes(runtime):
     claude, _ = old_connections()
     claude.write_text("{secret-invalid-json")
     try:
@@ -240,8 +240,8 @@ def test_update_failure_is_isolated_and_retry_finishes(runtime):
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_shutdown_drains_integration_writer(runtime, monkeypatch):
+@pytest.mark.tier1
+async def test_shutdown_drains_integration_writer(runtime, monkeypatch):
     entered, release = threading.Event(), threading.Event()
     write = claude_integration.refresh_connected
 
@@ -270,8 +270,8 @@ def test_shutdown_drains_integration_writer(runtime, monkeypatch):
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_unbounded_initialization_wait_remains_owned_on_cancel():
+@pytest.mark.tier1
+async def test_unbounded_initialization_wait_remains_owned_on_cancel():
     release = asyncio.Event()
     work = asyncio.create_task(release.wait())
     wait = InitializationWait(None)
@@ -291,8 +291,8 @@ def test_unbounded_initialization_wait_remains_owned_on_cancel():
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_codex_refresh_rechecks_catalog_generation_before_writing(
+@pytest.mark.tier1
+async def test_codex_refresh_rechecks_catalog_generation_before_writing(
     runtime, monkeypatch
 ):
     old_connections()
@@ -322,8 +322,8 @@ def test_codex_refresh_rechecks_catalog_generation_before_writing(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("integration", ["claude-vscode", "codex"])
-async @pytest.mark.tier1
-def test_refresh_endpoint_is_local_only_and_does_not_connect(
+@pytest.mark.tier1
+async def test_refresh_endpoint_is_local_only_and_does_not_connect(
     runtime, integration
 ):
     app = create_app(
@@ -354,8 +354,8 @@ def test_refresh_endpoint_is_local_only_and_does_not_connect(
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_desktop_startup_rotates_selected_profile_and_disconnect_stays_off(
+@pytest.mark.tier1
+async def test_desktop_startup_rotates_selected_profile_and_disconnect_stays_off(
     runtime,
 ):
     root = desktop.config_root()
@@ -384,8 +384,8 @@ def test_desktop_startup_rotates_selected_profile_and_disconnect_stays_off(
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_desktop_failure_does_not_block_other_startup(runtime, monkeypatch):
+@pytest.mark.tier1
+async def test_desktop_failure_does_not_block_other_startup(runtime, monkeypatch):
     def fail(*args, **kwargs):
         raise ValueError("private-invalid-file")
 

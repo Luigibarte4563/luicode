@@ -13,13 +13,11 @@ from luicode.application.model_metadata import ProviderModelInfo
 from luicode.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
 from luicode.core.anthropic.models import MessagesRequest
 from luicode.core.anthropic.stream_contracts import (
-
-@pytest.mark.xdist_group("providers_open_router")
-
     parse_sse_text,
     text_content,
     thinking_content,
 )
+
 from luicode.core.failures import FailureKind
 from luicode.core.history_replay import decode_replay
 from luicode.core.model_capabilities import ModelInputModality
@@ -34,6 +32,9 @@ from tests.providers.support import (
     make_provider_config,
     reasoning_for,
 )
+
+
+pytestmark = pytest.mark.xdist_group("providers_open_router")
 
 
 def image_routing_error_body():

@@ -14,18 +14,19 @@ from luicode.core.anthropic.models import Message, MessagesRequest
 from luicode.core.anthropic.stream_contracts import parse_sse_text
 from luicode.providers.base import ProviderConfig
 from luicode.providers.cloudflare import (
-
-@pytest.mark.xdist_group("providers_cloudflare")
-
     CloudflareProvider,
     cloudflare_ai_base_url,
 )
+
 from tests.providers.support import (
     SDKStreamDouble,
     immediate_admission,
     make_provider_config,
     reasoning_for,
 )
+
+
+pytestmark = pytest.mark.xdist_group("providers_cloudflare")
 
 _ACCOUNT_ID = "account-123"
 _BASE_URL = f"{CLOUDFLARE_AI_REST_ROOT}/accounts/{_ACCOUNT_ID}/ai/v1"

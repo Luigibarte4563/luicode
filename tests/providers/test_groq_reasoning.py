@@ -11,12 +11,10 @@ import pytest
 from luicode.application.model_metadata import ProviderModelInfo
 from luicode.config.provider_catalog import GROQ_DEFAULT_BASE
 from luicode.core.anthropic.stream_contracts import (
-
-@pytest.mark.xdist_group("providers_groq")
-
     parse_sse_text,
     text_content,
 )
+
 from luicode.core.reasoning import (
     ReasoningCapability,
     ReasoningEffort,
@@ -37,6 +35,9 @@ from tests.providers.support import (
     immediate_admission,
     make_provider_config,
 )
+
+
+pytestmark = pytest.mark.xdist_group("providers_groq")
 
 _MODEL = "opaque-model-a"
 _ISSUE_MESSAGE = "`reasoning_effort` must be one of `none` or `default`"

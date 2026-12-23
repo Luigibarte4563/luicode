@@ -1,3 +1,5 @@
+import pytest
+
 from luicode.core.json_types import JsonObject
 from luicode.core.openai_chat import (
     close_chat_tool_result_turns,

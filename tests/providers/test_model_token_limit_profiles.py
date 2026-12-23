@@ -6,13 +6,13 @@ import pytest
 
 from luicode.application.model_metadata import ProviderModelInfo
 from tests.providers.support import (
-
-@pytest.mark.xdist_group("providers_model_token_limit")
-
     immediate_admission,
     make_provider_config,
     profiled_provider,
 )
+
+
+pytestmark = pytest.mark.xdist_group("providers_model_token_limit")
 
 
 @pytest.mark.asyncio

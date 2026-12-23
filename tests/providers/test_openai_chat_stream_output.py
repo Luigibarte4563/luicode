@@ -9,13 +9,13 @@ from luicode.core.failures import ExecutionFailure, FailureKind
 from luicode.core.openai_responses import build_responses_chat_request
 from luicode.core.openai_responses.models import OpenAIResponsesRequest
 from luicode.providers.openai_chat.stream_output import (
-
-@pytest.mark.xdist_group("providers_openai_chat")
-
     AnthropicChatStreamOutput,
     ChatStreamUsage,
     ResponsesChatStreamOutput,
 )
+
+
+pytestmark = pytest.mark.xdist_group("providers_openai_chat")
 
 
 def _parse_frame(frame: str) -> tuple[str, dict[str, object]]:

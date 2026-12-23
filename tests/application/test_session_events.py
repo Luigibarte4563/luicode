@@ -9,8 +9,8 @@ from luicode.application.session_events import (
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_subscribers_receive_the_same_ordered_events_independently() -> None:
+@pytest.mark.tier1
+async def test_subscribers_receive_the_same_ordered_events_independently() -> None:
     publisher = EventPublisher(queue_size=4)
     first = publisher.subscribe()
     second = publisher.subscribe()
@@ -36,8 +36,8 @@ def test_subscribers_receive_the_same_ordered_events_independently() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_slow_subscriber_overflow_does_not_block_a_healthy_subscriber() -> None:
+@pytest.mark.tier1
+async def test_slow_subscriber_overflow_does_not_block_a_healthy_subscriber() -> None:
     publisher = EventPublisher(queue_size=2)
     slow = publisher.subscribe()
     healthy = publisher.subscribe()
@@ -63,8 +63,8 @@ def test_slow_subscriber_overflow_does_not_block_a_healthy_subscriber() -> None:
 
 
 @pytest.mark.asyncio
-async @pytest.mark.tier1
-def test_publisher_close_releases_every_waiting_subscription() -> None:
+@pytest.mark.tier1
+async def test_publisher_close_releases_every_waiting_subscription() -> None:
     publisher = EventPublisher()
     first = publisher.subscribe().__aiter__()
     second = publisher.subscribe().__aiter__()

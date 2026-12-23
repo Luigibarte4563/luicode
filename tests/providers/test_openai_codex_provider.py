@@ -13,13 +13,11 @@ from luicode.application.errors import InvalidRequestError
 from luicode.application.model_metadata import ProviderModelInfo
 from luicode.core.anthropic.models import MessagesRequest
 from luicode.core.anthropic.stream_contracts import (
-
-@pytest.mark.xdist_group("providers_openai_codex")
-
     assert_anthropic_stream_contract,
     parse_sse_text,
     text_content,
 )
+
 from luicode.core.failures import ExecutionFailure, FailureKind
 from luicode.core.model_capabilities import ModelInputModality
 from luicode.core.openai_responses import OpenAIResponsesRequest
@@ -33,6 +31,9 @@ from luicode.providers.openai_codex.auth import (
 )
 from luicode.providers.openai_codex.provider import OpenAICodexProvider
 from tests.providers.support import immediate_admission, make_provider_config
+
+
+pytestmark = pytest.mark.xdist_group("providers_openai_codex")
 
 
 class _FakeAuth(OpenAIAuthManager):

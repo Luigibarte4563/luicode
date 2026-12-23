@@ -13,14 +13,14 @@ from luicode.core.model_capabilities import ModelInputModality
 from luicode.core.reasoning import ReasoningEffort, ReasoningPolicy
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
-
-@pytest.mark.xdist_group("providers_huggingface")
-
     SDKStreamDouble,
     immediate_admission,
     make_provider_config,
     profiled_provider,
 )
+
+
+pytestmark = pytest.mark.xdist_group("providers_huggingface")
 
 
 def make_request(**overrides):
