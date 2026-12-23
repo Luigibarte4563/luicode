@@ -153,7 +153,7 @@ jobs:
           echo "| (example) test_something | FLAKY (passed on retry 2) | 2 |" >> flaky-report.md
 
       - name: Upload flaky report
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@v4
         with:
           name: flaky-test-report-${{ github.run_id }}
           path: flaky-report.md

@@ -156,7 +156,7 @@ jobs:
       # Upload dependency cache as artifact for verify jobs to share
       - name: Upload dependency artifact
         if: steps.environment.outputs.dependencies-hit != 'true'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@v4
         with:
           name: deps-cache-ubuntu-latest-${{ github.sha }}
           path: ${{ steps.environment.outputs.dependencies-path }}
@@ -217,7 +217,7 @@ jobs:
 
       # Download shared dependency cache
       - name: Download dependency artifact
-        uses: actions/download-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/download-artifact@v4
         with:
           name: deps-cache-ubuntu-latest-${{ github.sha }}
           path: ${{ runner.temp }}/luicode-uv-cache
@@ -330,7 +330,7 @@ jobs:
           sync-dependencies: "false"
 
       - name: Download dependency artifact
-        uses: actions/download-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/download-artifact@v4
         with:
           name: deps-cache-ubuntu-latest-${{ github.sha }}
           path: ${{ runner.temp }}/luicode-uv-cache
