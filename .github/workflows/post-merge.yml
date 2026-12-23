@@ -165,7 +165,7 @@ jobs:
   verify:
     name: Verify tests (${{ matrix.group }})
     needs: [determine-tier, warm-dependency-cache]
-    if: github.ref == 'refs/heads/main' && contains(needs.determine-tier.outputs.test-groups, matrix.group)
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest-4-cores
     timeout-minutes: 25
     permissions:
@@ -173,6 +173,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        group: [providers, core, rest]
         include:
           - group: providers
             test-paths: tests/providers
@@ -194,6 +195,12 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
+
+      - name: Skip if group not in test-groups
+        if: ${{ !contains(needs.determine-tier.outputs.test-groups, matrix.group) }}
+        run: |
+          echo "Group '${{ matrix.group }}' not in test-groups '${{ needs.determine-tier.outputs.test-groups }}', skipping"
+          exit 0
 
       - name: Set up CI environment
         uses: ./.github/actions/ci-environment
