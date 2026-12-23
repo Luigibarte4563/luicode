@@ -340,6 +340,7 @@ jobs:
 
   verify-release:
     name: Decide whether commit is releasable
+    needs: determine-tier
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -373,6 +374,7 @@ jobs:
         id: release
         env:
           RELEASE_COMMIT: ${{ inputs.release_commit || github.sha }}
+          IS_RELEASE: ${{ needs.determine-tier.outputs.is-release }}
         run: |
           uv run --no-project --python "$(cat .python-version)" python - <<'PY'
           import os, subprocess, sys
@@ -384,6 +386,15 @@ jobs:
               ["git", "show", "-s", "--format=%s", target],
               check=True, capture_output=True, text=True, encoding="utf-8",
           ).stdout.rstrip("\r\n")
+          
+          # If not a release commit, skip the check and output false
+          is_release = os.environ.get("IS_RELEASE", "false").lower() == "true"
+          if not is_release:
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+                  handle.write("publishable=false\n")
+              print(f"Non-release commit {target[:7]}: skipping release check")
+              sys.exit(0)
+          
           kind = release_kind(title, changed_paths(f"{target}^", target))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
               handle.write(f"publishable={str(kind is not None).lower()}\n")
