@@ -583,6 +583,7 @@ esac
     return TermuxHarness(tmp_path, bin_dir, scripts_dir, home, log, env)
 
 
+@pytest.mark.tier1
 def test_fresh_install_provides_both_commands(termux_harness: TermuxHarness):
     result = termux_harness.run()
 
@@ -607,6 +608,7 @@ def test_fresh_install_provides_both_commands(termux_harness: TermuxHarness):
     assert (termux_harness.src_dir() / "pyproject.toml").is_file()
 
 
+@pytest.mark.tier1
 def test_fresh_install_skips_present_packages(termux_harness: TermuxHarness):
     result = termux_harness.run()
 
@@ -615,6 +617,7 @@ def test_fresh_install_skips_present_packages(termux_harness: TermuxHarness):
     assert not any("pkg install" in call for call in termux_harness.calls())
 
 
+@pytest.mark.tier1
 def test_checkout_never_lands_in_the_config_directory(termux_harness: TermuxHarness):
     # ~/.luicode is the live config/data directory and scripts/uninstall.sh
     # purges it, so the checkout must live somewhere else.
@@ -626,6 +629,7 @@ def test_checkout_never_lands_in_the_config_directory(termux_harness: TermuxHarn
     assert not (termux_harness.home / ".luicode" / "pyproject.toml").exists()
 
 
+@pytest.mark.tier1
 def test_wake_lock_is_never_invoked(termux_harness: TermuxHarness):
     result = termux_harness.run()
 
@@ -644,6 +648,7 @@ def test_wake_lock_is_never_invoked(termux_harness: TermuxHarness):
     )
 
 
+@pytest.mark.tier1
 def test_bashrc_is_configured_once(termux_harness: TermuxHarness):
     assert termux_harness.run().returncode == 0
 
@@ -653,6 +658,7 @@ def test_bashrc_is_configured_once(termux_harness: TermuxHarness):
     assert f'export PATH="{termux_harness.scripts_dir}:$PATH"' in text
 
 
+@pytest.mark.tier1
 def test_second_run_is_idempotent(termux_harness: TermuxHarness):
     first = termux_harness.run()
     assert first.returncode == 0, first.stdout + first.stderr
@@ -670,6 +676,7 @@ def test_second_run_is_idempotent(termux_harness: TermuxHarness):
     assert "Installation verified" in second.stdout
 
 
+@pytest.mark.tier1
 def test_uncommitted_changes_skip_the_update(termux_harness: TermuxHarness):
     assert termux_harness.run().returncode == 0
 
@@ -684,6 +691,7 @@ def test_uncommitted_changes_skip_the_update(termux_harness: TermuxHarness):
     assert "Installation verified" in result.stdout
 
 
+@pytest.mark.tier1
 def test_zsh_shell_uses_zshrc(termux_harness: TermuxHarness):
     termux_harness.env["SHELL"] = "/data/data/com.termux/files/usr/bin/zsh"
 
@@ -694,6 +702,7 @@ def test_zsh_shell_uses_zshrc(termux_harness: TermuxHarness):
     assert not (termux_harness.home / ".bashrc").exists()
 
 
+@pytest.mark.tier1
 def test_requirements_txt_is_used_without_pyproject(termux_harness: TermuxHarness):
     termux_harness.env["LUICODE_FAKE_REQUIREMENTS"] = "1"
     termux_harness.env["LUICODE_FAKE_NO_PYPROJECT"] = "1"
@@ -705,6 +714,7 @@ def test_requirements_txt_is_used_without_pyproject(termux_harness: TermuxHarnes
     assert not any("pip install -e ." in call for call in termux_harness.calls())
 
 
+@pytest.mark.tier1
 def test_missing_python_is_installed_by_pkg(termux_harness: TermuxHarness):
     (termux_harness.bin_dir / "python").unlink()
     if not termux_harness.restrict_path_without_python():
@@ -716,6 +726,7 @@ def test_missing_python_is_installed_by_pkg(termux_harness: TermuxHarness):
     assert "pkg installed: python" in termux_harness.calls()
 
 
+@pytest.mark.tier1
 def test_failed_pkg_install_reports_the_command_and_a_remedy(
     termux_harness: TermuxHarness,
 ):
@@ -731,6 +742,7 @@ def test_failed_pkg_install_reports_the_command_and_a_remedy(
     assert "pkg update" in result.stderr
 
 
+@pytest.mark.tier1
 def test_git_missing_after_pkg_fails_with_guidance(termux_harness: TermuxHarness):
     (termux_harness.bin_dir / "git").unlink()
     # pkg reports success but provides nothing.
@@ -745,6 +757,7 @@ def test_git_missing_after_pkg_fails_with_guidance(termux_harness: TermuxHarness
     assert "pkg install git" in result.stderr
 
 
+@pytest.mark.tier1
 def test_old_python_is_rejected_with_guidance(termux_harness: TermuxHarness):
     termux_harness.env["FAKE_PYTHON_VERSION"] = "3.13.7"
 
@@ -756,6 +769,7 @@ def test_old_python_is_rejected_with_guidance(termux_harness: TermuxHarness):
     assert "pkg upgrade python" in result.stderr
 
 
+@pytest.mark.tier1
 def test_rejected_pip_upgrade_does_not_abort(termux_harness: TermuxHarness):
     result = termux_harness.run(fail_step="pip-upgrade")
 
@@ -764,6 +778,7 @@ def test_rejected_pip_upgrade_does_not_abort(termux_harness: TermuxHarness):
     assert "Installation verified" in result.stdout
 
 
+@pytest.mark.tier1
 def test_missing_pip_fails_with_guidance(termux_harness: TermuxHarness):
     result = termux_harness.run(fail_step="pip-missing")
 
@@ -772,6 +787,7 @@ def test_missing_pip_fails_with_guidance(termux_harness: TermuxHarness):
     assert "pkg reinstall python" in result.stderr
 
 
+@pytest.mark.tier1
 def test_pkg_update_failure_is_reported(termux_harness: TermuxHarness):
     result = termux_harness.run(fail_step="pkg-update")
 
@@ -780,6 +796,7 @@ def test_pkg_update_failure_is_reported(termux_harness: TermuxHarness):
     assert "pkg update" in result.stderr
 
 
+@pytest.mark.tier1
 def test_pkg_upgrade_failure_is_not_fatal(termux_harness: TermuxHarness):
     result = termux_harness.run(fail_step="pkg-upgrade")
 
@@ -788,6 +805,7 @@ def test_pkg_upgrade_failure_is_not_fatal(termux_harness: TermuxHarness):
     assert "Installation verified" in result.stdout
 
 
+@pytest.mark.tier1
 def test_entry_point_missing_from_path_reports_the_real_cause(
     termux_harness: TermuxHarness,
 ):
@@ -806,6 +824,7 @@ def test_entry_point_missing_from_path_reports_the_real_cause(
     assert "Installation Complete" not in result.stdout
 
 
+@pytest.mark.tier1
 def test_broken_entry_point_is_not_reported_as_success(termux_harness: TermuxHarness):
     result = termux_harness.run(fail_step="entrypoint-run")
 
@@ -815,6 +834,7 @@ def test_broken_entry_point_is_not_reported_as_success(termux_harness: TermuxHar
     assert "Installation Complete" not in result.stdout
 
 
+@pytest.mark.tier1
 def test_dry_run_changes_nothing(termux_harness: TermuxHarness):
     result = termux_harness.run("--dry-run")
 
@@ -826,6 +846,7 @@ def test_dry_run_changes_nothing(termux_harness: TermuxHarness):
     assert not any("pip install -e" in call for call in termux_harness.calls())
 
 
+@pytest.mark.tier1
 def test_dry_run_reports_unsupported_android_features(termux_harness: TermuxHarness):
     result = termux_harness.run("--dry-run")
 
@@ -844,6 +865,7 @@ def test_dry_run_reports_unsupported_android_features(termux_harness: TermuxHarn
     "args",
     (("--voice-local",), ("--voice-local", "--torch-backend=cu130")),
 )
+@pytest.mark.tier1
 def test_android_unsupported_flags_are_rejected(
     termux_harness: TermuxHarness, args: tuple[str, ...]
 ):
@@ -854,6 +876,7 @@ def test_android_unsupported_flags_are_rejected(
     assert not termux_harness.src_dir().exists()
 
 
+@pytest.mark.tier1
 def test_non_git_source_directory_is_never_deleted(termux_harness: TermuxHarness):
     src_dir = termux_harness.src_dir()
     src_dir.mkdir()
@@ -866,6 +889,7 @@ def test_non_git_source_directory_is_never_deleted(termux_harness: TermuxHarness
     assert (src_dir / "important.txt").read_text(encoding="utf-8") == "keep me"
 
 
+@pytest.mark.tier1
 def test_existing_rc_content_is_preserved(termux_harness: TermuxHarness):
     rc = termux_harness.rc_file()
     rc.write_text("# my own settings\nexport EDITOR=vim\n", encoding="utf-8")
@@ -879,6 +903,7 @@ def test_existing_rc_content_is_preserved(termux_harness: TermuxHarness):
     assert text.count("# >>> LUICode PATH >>>") == 1
 
 
+@pytest.mark.tier1
 def test_rc_content_without_a_trailing_newline_is_preserved(
     termux_harness: TermuxHarness,
 ):
@@ -898,6 +923,7 @@ def test_rc_content_without_a_trailing_newline_is_preserved(
     assert text.index("export EDITOR=vim") < text.index("# >>> LUICode PATH >>>")
 
 
+@pytest.mark.tier1
 def test_changed_entry_point_directory_replaces_the_managed_block(
     termux_harness: TermuxHarness,
 ):
@@ -921,6 +947,7 @@ def test_changed_entry_point_directory_replaces_the_managed_block(
     assert "export EDITOR=vim" in rewritten
 
 
+@pytest.mark.tier1
 def test_non_termux_falls_through_to_the_uv_flow(termux_harness: TermuxHarness):
     # No TERMUX_VERSION, no com.termux PREFIX, and uname -o reports Linux.
     env = termux_harness.env
@@ -939,6 +966,7 @@ def test_non_termux_falls_through_to_the_uv_flow(termux_harness: TermuxHarness):
     assert "Ensuring uv" in result.stdout
 
 
+@pytest.mark.tier1
 def test_unset_home_does_not_break_the_non_termux_flow(
     termux_harness: TermuxHarness,
 ):

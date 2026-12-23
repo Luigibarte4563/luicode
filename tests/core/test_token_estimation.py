@@ -17,6 +17,7 @@ class _RecordingEncoder:
         return self.tokens
 
 
+@pytest.mark.tier1
 def test_encoder_is_loaded_by_canonical_name() -> None:
     encoder = MagicMock()
 
@@ -30,6 +31,7 @@ def test_encoder_is_loaded_by_canonical_name() -> None:
     assert get_encoding.call_args.kwargs["name"] == "cl100k_base"
 
 
+@pytest.mark.tier1
 def test_encoder_acquisition_failure_uses_safe_fallback_warning() -> None:
     with (
         patch.object(
@@ -48,6 +50,7 @@ def test_encoder_acquisition_failure_uses_safe_fallback_warning() -> None:
     assert "Bearer secret" not in str(warning.call_args)
 
 
+@pytest.mark.tier1
 def test_estimate_text_tokens_uses_cached_encoder() -> None:
     encoder = _RecordingEncoder([1, 2, 3])
 
@@ -57,6 +60,7 @@ def test_estimate_text_tokens_uses_cached_encoder() -> None:
     assert encoder.calls == [("hello", ())]
 
 
+@pytest.mark.tier1
 def test_empty_text_skips_encoder() -> None:
     encoder = _RecordingEncoder([1])
 
@@ -74,6 +78,7 @@ def test_empty_text_skips_encoder() -> None:
         ("abcdefgh", 2),
     ],
 )
+@pytest.mark.tier1
 def test_estimate_text_tokens_falls_back_to_character_ratio(
     text: str,
     expected: int,
@@ -82,6 +87,7 @@ def test_estimate_text_tokens_falls_back_to_character_ratio(
         assert token_estimation.estimate_text_tokens(text) == expected
 
 
+@pytest.mark.tier1
 def test_encoder_execution_errors_are_not_hidden() -> None:
     encoder = MagicMock()
     encoder.encode.side_effect = RuntimeError("encode failed")

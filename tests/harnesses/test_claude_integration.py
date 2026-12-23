@@ -19,6 +19,7 @@ def operate(path, connected=None):
     return {"connected": result["connected"]}
 
 
+@pytest.mark.tier1
 def test_connect_completes_onboarding_and_disconnect_preserves_state(tmp_path):
     path = tmp_path / "settings.json"
     state_path = tmp_path / ".claude.json"
@@ -37,6 +38,7 @@ def test_connect_completes_onboarding_and_disconnect_preserves_state(tmp_path):
 
 
 @pytest.mark.parametrize("flag", [None, False, 1, "true"])
+@pytest.mark.tier1
 def test_connected_requires_completed_onboarding(tmp_path, flag):
     path = tmp_path / "settings.json"
     state_path = tmp_path / ".claude.json"
@@ -48,6 +50,7 @@ def test_connected_requires_completed_onboarding(tmp_path, flag):
     assert operate(path) == {"connected": True}
 
 
+@pytest.mark.tier1
 def test_missing_onboarding_state_is_read_only_until_connect(tmp_path):
     path = tmp_path / "settings.json"
     state_path = tmp_path / ".claude.json"
@@ -62,6 +65,7 @@ def test_missing_onboarding_state_is_read_only_until_connect(tmp_path):
 
 
 @pytest.mark.parametrize("source", ["{invalid", "[]", '{"a":1,"a":2}', '{"a":NaN}'])
+@pytest.mark.tier1
 def test_invalid_state_blocks_connect_but_not_disconnect(tmp_path, source):
     path = tmp_path / "settings.json"
     state_path = tmp_path / ".claude.json"
@@ -78,6 +82,7 @@ def test_invalid_state_blocks_connect_but_not_disconnect(tmp_path, source):
     assert state_path.read_text() == source
 
 
+@pytest.mark.tier1
 def test_invalid_vscode_settings_do_not_update_onboarding(tmp_path):
     path = tmp_path / "settings.json"
     state_path = tmp_path / ".claude.json"
@@ -89,6 +94,7 @@ def test_invalid_vscode_settings_do_not_update_onboarding(tmp_path):
 
 
 @pytest.mark.parametrize("failed_file", ["state", "settings"])
+@pytest.mark.tier1
 def test_save_failure_preserves_completed_steps_and_retry_completes(
     tmp_path, monkeypatch, failed_file
 ):
@@ -115,6 +121,7 @@ def test_save_failure_preserves_completed_steps_and_retry_completes(
     assert operate(path, True) == {"connected": True}
 
 
+@pytest.mark.tier1
 def test_onboarding_symlink_and_escaped_unicode_are_preserved(tmp_path):
     path = tmp_path / "settings.json"
     state_path = tmp_path / ".claude.json"
@@ -134,6 +141,7 @@ def test_onboarding_symlink_and_escaped_unicode_are_preserved(tmp_path):
     }
 
 
+@pytest.mark.tier1
 def test_connect_merges_jsonc_and_disconnect_preserves_unrelated_values(tmp_path):
     path = tmp_path / "settings.json"
     path.write_text(
@@ -181,6 +189,7 @@ def test_connect_merges_jsonc_and_disconnect_preserves_unrelated_values(tmp_path
     }
 
 
+@pytest.mark.tier1
 def test_missing_file_and_idempotent_operations(tmp_path):
     path = tmp_path / "Code" / "User" / "settings.json"
     assert operate(path) == {"connected": False}
@@ -198,6 +207,7 @@ def test_missing_file_and_idempotent_operations(tmp_path):
 
 
 @pytest.mark.parametrize("connected", [True, False])
+@pytest.mark.tier1
 def test_escaped_unicode_survives_connect_and_disconnect(tmp_path, connected):
     path = tmp_path / "settings.json"
     data = {"keep": "\U0001f600"}
@@ -211,6 +221,7 @@ def test_escaped_unicode_survives_connect_and_disconnect(tmp_path, connected):
 
 @pytest.mark.parametrize("connected", [True, False])
 @pytest.mark.parametrize("target_exists", [True, False])
+@pytest.mark.tier1
 def test_settings_symlink_is_preserved(tmp_path, connected, target_exists):
     target = tmp_path / "dotfiles" / "settings.json"
     link = tmp_path / "settings.json"
@@ -238,6 +249,7 @@ def test_settings_symlink_is_preserved(tmp_path, connected, target_exists):
 
 
 @pytest.mark.parametrize("url", ["http://localhost:8000/", URL, "http://[::1]:8000"])
+@pytest.mark.tier1
 def test_manual_setup_only_requires_connection_fields(tmp_path, url):
     path = tmp_path / "settings.json"
     (tmp_path / ".claude.json").write_text('{"hasCompletedOnboarding":true}')
@@ -275,6 +287,7 @@ def test_manual_setup_only_requires_connection_fields(tmp_path, url):
         ("CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY", "0"),
     ],
 )
+@pytest.mark.tier1
 def test_partial_or_different_setup_is_disconnected(tmp_path, field, value):
     path = tmp_path / "settings.json"
     operate(path, True)
@@ -301,6 +314,7 @@ def test_partial_or_different_setup_is_disconnected(tmp_path, field, value):
         '{"name": "ANTHROPIC_AUTH_TOKEN", "value": "b"}]}',
     ],
 )
+@pytest.mark.tier1
 def test_invalid_settings_are_never_overwritten(tmp_path, source):
     path = tmp_path / "settings.json"
     path.write_text(source)
@@ -311,6 +325,7 @@ def test_invalid_settings_are_never_overwritten(tmp_path, source):
 
 
 @pytest.mark.parametrize("readonly", [False, True])
+@pytest.mark.tier1
 def test_failed_replace_preserves_original_and_removes_tempfile(
     tmp_path, monkeypatch, readonly
 ):
@@ -343,6 +358,7 @@ def test_failed_replace_preserves_original_and_removes_tempfile(
         ("linux", ".config/Code/User/settings.json"),
     ],
 )
+@pytest.mark.tier1
 def test_standard_global_path(tmp_path, monkeypatch, platform, suffix):
     monkeypatch.setattr(claude_integration.sys, "platform", platform)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
@@ -354,6 +370,7 @@ def test_standard_global_path(tmp_path, monkeypatch, platform, suffix):
 @pytest.mark.parametrize(
     "platform,variable", [("win32", "APPDATA"), ("linux", "XDG_CONFIG_HOME")]
 )
+@pytest.mark.tier1
 def test_config_root_override(tmp_path, monkeypatch, platform, variable):
     monkeypatch.setattr(claude_integration.sys, "platform", platform)
     monkeypatch.setenv(variable, str(tmp_path))

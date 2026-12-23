@@ -9,6 +9,9 @@ import pytest
 from luicode.application.errors import InvalidRequestError
 from luicode.providers.github_copilot.broker import CopilotBroker
 from luicode.providers.github_copilot.types import (
+
+@pytest.mark.xdist_group("providers_github_copilot")
+
     CopilotAuthenticationRequired,
     CopilotEgress,
     CopilotIdentity,

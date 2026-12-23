@@ -8,6 +8,7 @@ from luicode.application.usage.record import (
 )
 
 
+@pytest.mark.tier1
 def test_request_usage_roundtrip():
     """Test RequestUsage serialization roundtrip."""
     original = RequestUsage(
@@ -66,6 +67,7 @@ def test_request_usage_roundtrip():
     assert restored.cost_source == original.cost_source
 
 
+@pytest.mark.tier1
 def test_request_usage_fallback_path_json():
     """Test fallback_path serialization to JSON."""
     usage = RequestUsage(
@@ -84,6 +86,7 @@ def test_request_usage_fallback_path_json():
     assert restored.fallback_path == ("a/b", "c/d", "e/f")
 
 
+@pytest.mark.tier1
 def test_optimization_saving_roundtrip():
     """Test OptimizationSaving serialization roundtrip."""
     original = OptimizationSaving(
@@ -110,6 +113,7 @@ def test_optimization_saving_roundtrip():
     assert restored.cost_source == original.cost_source
 
 
+@pytest.mark.tier1
 def test_request_outcome_enum():
     """Test RequestOutcome enum values."""
     assert RequestOutcome.SUCCESS.value == "success"
@@ -125,6 +129,7 @@ def test_request_outcome_enum():
     assert RequestOutcome.UNKNOWN.value == "unknown"
 
 
+@pytest.mark.tier1
 def test_failure_kind_enum():
     """Test FailureKind enum values."""
     assert FailureKind.TIMEOUT.value == "timeout"

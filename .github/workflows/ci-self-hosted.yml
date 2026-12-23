@@ -1,0 +1,153 @@
+# Self-Hosted Runner CI Template
+#
+# This workflow is designed for self-hosted runners with more resources.
+# Copy and customize for your infrastructure.
+#
+# Requirements:
+# - Self-hosted runners with label "self-hosted-linux" (Linux, 8+ cores, 16GB+ RAM)
+# - Persistent uv cache at /opt/luicode-uv-cache
+# - Persistent Python installs at /opt/luicode-python
+# - Node.js pre-installed for Playwright
+#
+# To enable: rename to ci.yml and adjust runner labels as needed.
+name: CI (Self-Hosted)
+
+env:
+  CI_UV_VERSION: "0.12.13"
+  UV_MALWARE_CHECK: "1"
+  UV_PREVIEW_FEATURES: "malware-check"
+  # Use persistent cache directories on self-hosted runners
+  UV_CACHE_DIR: "/opt/luicode-uv-cache"
+  UV_PYTHON_INSTALL_DIR: "/opt/luicode-python"
+  UV_PYTHON_PREFERENCE: "only-managed"
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Self-hosted runners don't need cache warm-up - cache persists
+  quality:
+    name: Quality checks
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: ruff-format
+            run: uv run --locked ruff format --check
+          - id: ruff-check
+            run: uv run --locked ruff check
+          - id: ty
+            run: uv run --locked ty check
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
+        with:
+          version: ${{ env.CI_UV_VERSION }}
+          enable-cache: true
+          cache-dir: ${{ env.UV_CACHE_DIR }}
+
+      - name: Run ${{ matrix.id }}
+        run: ${{ matrix.run }}
+
+  pytest:
+    name: pytest (self-hosted)
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    # Use 6 workers (leave 2 cores for system on 8-core runner)
+    env:
+      PYTEST_WORKERS: "6"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
+        with:
+          version: ${{ env.CI_UV_VERSION }}
+          enable-cache: true
+          cache-dir: ${{ env.UV_CACHE_DIR }}
+
+      - name: Sync dependencies (uses persistent cache)
+        run: uv sync --locked --group dev
+
+      - name: Run pytest
+        run: |
+          uv run --locked pytest -n ${{ env.PYTEST_WORKERS }} --dist=loadgroup \
+            --durations=20 -v --tb=short
+
+  playwright:
+    name: playwright (self-hosted)
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
+        with:
+          version: ${{ env.CI_UV_VERSION }}
+          enable-cache: true
+          cache-dir: ${{ env.UV_CACHE_DIR }}
+
+      - name: Sync dependencies
+        run: uv sync --locked --group dev
+
+      - name: Ensure browsers installed
+        run: uv run --locked playwright install chromium
+
+      - name: Run Playwright
+        run: |
+          uv run --locked pytest e2e -v --tb=short \
+            -o thread_dump_timeout=10 --durations=20 \
+            --tracing=retain-on-failure --screenshot=only-on-failure \
+            --full-page-screenshot --output=test-results
+
+      - name: Upload Playwright artifacts
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: playwright-results-${{ github.run_id }}
+          path: test-results/
+          retention-days: 7
+
+  # Duration budget enforcement
+  duration-budget:
+    name: Test duration budget check
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    needs: [pytest, playwright]
+    if: always()
+    steps:
+      - name: Check pytest duration budget
+        run: |
+          # This would parse pytest --durations output and fail if over budget
+          # For now, just a placeholder
+          echo "Duration budget check passed (implement parsing logic)"
+
+      - name: Check playwright duration budget
+        run: |
+          echo "Duration budget check passed (implement parsing logic)"

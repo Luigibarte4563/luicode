@@ -39,6 +39,7 @@ from luicode.config.settings import Settings
 
 @pytest.mark.parametrize("source", [ConfigSource.MANAGED, ConfigSource.PROCESS])
 @pytest.mark.parametrize("tier", ["FABLE", "OPUS", "SONNET", "HAIKU"])
+@pytest.mark.tier1
 def test_retirement_normalizes_sources_without_resurrecting_overrides(source, tier):
     retired = {
         "MODEL": "github_models/openai/old",
@@ -71,6 +72,7 @@ def test_retirement_normalizes_sources_without_resurrecting_overrides(source, ti
     assert retired["MODEL"] == "github_models/openai/old"
 
 
+@pytest.mark.tier1
 def test_retirement_preserves_effective_default_order_and_process_environment(
     monkeypatch,
 ):
@@ -104,16 +106,19 @@ def test_retirement_preserves_effective_default_order_and_process_environment(
         {"MODEL_FALLBACKS": "github_models/old,github_models/"},
     ],
 )
+@pytest.mark.tier1
 def test_retirement_does_not_hide_invalid_configuration(values):
     with pytest.raises(ValidationError):
         compose_settings_snapshot(values, {})
 
 
+@pytest.mark.tier1
 def test_direct_settings_still_reject_retired_provider():
     with pytest.raises(ValidationError):
         Settings(MODEL="github_models/openai/old")
 
 
+@pytest.mark.tier1
 def test_settings_defaults_are_valid_and_nonempty() -> None:
     settings = Settings()
 
@@ -138,6 +143,7 @@ def test_settings_defaults_are_valid_and_nonempty() -> None:
     ] == []
 
 
+@pytest.mark.tier1
 def test_every_external_setting_has_one_explicit_alias() -> None:
     aliases = [
         field.validation_alias
@@ -149,6 +155,7 @@ def test_every_external_setting_has_one_explicit_alias() -> None:
     assert Settings.model_fields["nim"].validation_alias is None
 
 
+@pytest.mark.tier1
 def test_direct_settings_construction_performs_no_environment_io(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -179,6 +186,7 @@ def test_direct_settings_construction_performs_no_environment_io(
         ("OPENROUTER_PROXY", "open_router_proxy", " http://proxy ", "http://proxy"),
     ],
 )
+@pytest.mark.tier1
 def test_process_values_are_parsed_at_the_loader_boundary(
     key: str,
     attribute: str,
@@ -202,6 +210,7 @@ def test_process_values_are_parsed_at_the_loader_boundary(
         float(1 << 64),
     ],
 )
+@pytest.mark.tier1
 def test_provider_progress_timeout_must_be_representable(value: float) -> None:
     with pytest.raises(ValidationError):
         Settings(provider_progress_timeout=value)
@@ -211,6 +220,7 @@ def test_provider_progress_timeout_must_be_representable(value: float) -> None:
     "value",
     ["0", "-1", "inf", "-inf", "nan", str(1 << 64)],
 )
+@pytest.mark.tier1
 def test_loader_rejects_invalid_provider_progress_timeout(value: str) -> None:
     with pytest.raises(ValidationError):
         compose_settings_snapshot({}, {"PROVIDER_PROGRESS_TIMEOUT": value})
@@ -224,6 +234,7 @@ def test_loader_rejects_invalid_provider_progress_timeout(value: str) -> None:
         "MODEL_OPUS",
     ],
 )
+@pytest.mark.tier1
 def test_optional_blank_process_values_normalize_to_none(key: str) -> None:
     snapshot = compose_settings_snapshot({}, {key: "  "})
     attribute = next(
@@ -235,12 +246,14 @@ def test_optional_blank_process_values_normalize_to_none(key: str) -> None:
     assert getattr(snapshot.settings, attribute) is None
 
 
+@pytest.mark.tier1
 def test_blank_required_process_value_is_rejected() -> None:
     with pytest.raises(ValidationError, match="MODEL"):
         compose_settings_snapshot({}, {"MODEL": " "})
 
 
 @pytest.mark.parametrize("process_token", ["", "  ", "terminal-token"])
+@pytest.mark.tier1
 def test_process_auth_token_cannot_override_retained_default(
     process_token: str,
 ) -> None:
@@ -251,6 +264,7 @@ def test_process_auth_token_cannot_override_retained_default(
 
 
 @pytest.mark.parametrize("enabled", ["true", "false"])
+@pytest.mark.tier1
 def test_auth_checkbox_does_not_change_retained_token(enabled: str) -> None:
     snapshot = compose_settings_snapshot(
         {"PROXY_AUTH_ENABLED": enabled, "ANTHROPIC_AUTH_TOKEN": "managed-token"},
@@ -260,6 +274,7 @@ def test_auth_checkbox_does_not_change_retained_token(enabled: str) -> None:
     assert snapshot.settings.proxy_auth_token == "managed-token"
 
 
+@pytest.mark.tier1
 def test_process_precedence_and_managed_token_exception() -> None:
     snapshot = compose_settings_snapshot(
         {
@@ -278,6 +293,7 @@ def test_process_precedence_and_managed_token_exception() -> None:
     assert snapshot.sources["proxy_auth_token"] is ConfigSource.MANAGED
 
 
+@pytest.mark.tier1
 def test_get_settings_is_cached_and_creates_managed_schema() -> None:
     clear_settings_cache()
 
@@ -294,6 +310,7 @@ def _write_managed_config(text: str) -> Path:
     return path
 
 
+@pytest.mark.tier1
 def test_repair_invalid_managed_provider_proxies_removes_all_eligible_values() -> None:
     invalid_openai = "invalid://user:leaked-secret@proxy.example:8080"
     managed = _write_managed_config(
@@ -322,6 +339,7 @@ def test_repair_invalid_managed_provider_proxies_removes_all_eligible_values() -
     assert list(managed.parent.glob(f".{managed.name}.*.tmp")) == []
 
 
+@pytest.mark.tier1
 def test_repair_valid_managed_provider_proxy_leaves_file_unchanged() -> None:
     managed = _write_managed_config(
         "# Keep this exact text on a no-op.\n"
@@ -334,6 +352,7 @@ def test_repair_valid_managed_provider_proxy_leaves_file_unchanged() -> None:
     assert managed.read_bytes() == baseline
 
 
+@pytest.mark.tier1
 def test_repair_without_managed_file_is_a_noop() -> None:
     managed = managed_env_path()
 
@@ -342,6 +361,7 @@ def test_repair_without_managed_file_is_a_noop() -> None:
 
 
 @pytest.mark.parametrize("process_value", ("", "invalid://process-proxy"))
+@pytest.mark.tier1
 def test_repair_preserves_process_owned_managed_proxy(
     process_value: str,
 ) -> None:
@@ -364,6 +384,7 @@ def test_repair_preserves_process_owned_managed_proxy(
     assert process == baseline_process
 
 
+@pytest.mark.tier1
 def test_repair_propagates_atomic_write_failure_without_changing_source() -> None:
     managed = _write_managed_config(
         "LUICODE_CONFIG_SCHEMA=1\nOPENAI_PROXY=invalid://managed-proxy\n"
@@ -383,6 +404,7 @@ def test_repair_propagates_atomic_write_failure_without_changing_source() -> Non
     assert managed.read_bytes() == baseline
 
 
+@pytest.mark.tier1
 def test_repair_is_idempotent_and_writes_only_once() -> None:
     managed = _write_managed_config(
         "LUICODE_CONFIG_SCHEMA=1\nOPENAI_PROXY=invalid://managed-proxy\n"
@@ -403,6 +425,7 @@ def test_repair_is_idempotent_and_writes_only_once() -> None:
     assert managed.read_bytes() == repaired
 
 
+@pytest.mark.tier1
 def test_repair_propagates_malformed_managed_config() -> None:
     managed = _write_managed_config(
         'LUICODE_CONFIG_SCHEMA=1\nOPENAI_PROXY="unterminated\n'
@@ -415,6 +438,7 @@ def test_repair_propagates_malformed_managed_config() -> None:
     assert managed.read_bytes() == baseline
 
 
+@pytest.mark.tier1
 def test_repair_propagates_config_lock_timeout(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -440,6 +464,7 @@ def test_repair_propagates_config_lock_timeout(
     assert managed.read_bytes() == baseline
 
 
+@pytest.mark.tier1
 def test_optional_strings_share_one_normalization_rule() -> None:
     settings = Settings.model_validate(
         {
@@ -456,6 +481,7 @@ def test_optional_strings_share_one_normalization_rule() -> None:
 
 
 @pytest.mark.parametrize("value", [None, "", "   ", (), []])
+@pytest.mark.tier1
 def test_model_fallbacks_empty_values_disable_fallback(value: object) -> None:
     settings = Settings.model_validate({"MODEL_FALLBACKS": value})
 
@@ -470,6 +496,7 @@ def test_model_fallbacks_empty_values_disable_fallback(value: object) -> None:
         ["open_router/vendor/model-a", "groq/vendor/model-b"],
     ],
 )
+@pytest.mark.tier1
 def test_model_fallbacks_preserve_order_and_trim_members(value: object) -> None:
     settings = Settings.model_validate({"MODEL_FALLBACKS": value})
 
@@ -486,6 +513,7 @@ def test_model_fallbacks_preserve_order_and_trim_members(value: object) -> None:
         "open_router/vendor/model-a,open_router/vendor/model-a",
     ],
 )
+@pytest.mark.tier1
 def test_model_fallbacks_reject_blank_and_duplicate_members(value: str) -> None:
     with pytest.raises(ValidationError):
         Settings.model_validate({"MODEL_FALLBACKS": value})
@@ -495,11 +523,13 @@ def test_model_fallbacks_reject_blank_and_duplicate_members(value: str) -> None:
     "field",
     ["MODEL", "HOST", "LOG_LEVEL", "ANTHROPIC_AUTH_TOKEN"],
 )
+@pytest.mark.tier1
 def test_required_strings_reject_blank(field: str) -> None:
     with pytest.raises(ValidationError):
         Settings.model_validate({field: "   "})
 
 
+@pytest.mark.tier1
 def test_model_validation_and_routing() -> None:
     settings = Settings(
         model="deepseek/fallback",
@@ -519,11 +549,13 @@ def test_model_validation_and_routing() -> None:
     "field",
     ["MODEL", "MODEL_FABLE", "MODEL_OPUS", "MODEL_SONNET", "MODEL_HAIKU"],
 )
+@pytest.mark.tier1
 def test_model_settings_reject_empty_model_suffix(field: str) -> None:
     with pytest.raises(ValidationError, match="model suffix"):
         Settings.model_validate({field: "open_router/"})
 
 
+@pytest.mark.tier1
 def test_configured_chat_model_refs_are_unique() -> None:
     settings = Settings(
         model="deepseek/fallback",
@@ -554,11 +586,13 @@ def test_configured_chat_model_refs_are_unique() -> None:
         ("ollama_cloud/qwen3-coder:480b", "ollama_cloud", "qwen3-coder:480b"),
     ],
 )
+@pytest.mark.tier1
 def test_model_ref_parsing(model_ref: str, provider: str, model: str) -> None:
     assert parse_provider_type(model_ref) == provider
     assert parse_model_name(model_ref) == model
 
 
+@pytest.mark.tier1
 def test_paths_are_owned_by_luicode_home(
     monkeypatch: pytest.MonkeyPatch, tmp_path
 ) -> None:
@@ -569,6 +603,7 @@ def test_paths_are_owned_by_luicode_home(
     assert server_log_path() == tmp_path / ".luicode" / "logs" / "server.log"
 
 
+@pytest.mark.tier1
 def test_nim_settings_keep_request_local_validation() -> None:
     settings = NimSettings.model_validate(
         {
@@ -590,12 +625,14 @@ def test_nim_settings_keep_request_local_validation() -> None:
             NimSettings(top_p=unsupported_top_p)
 
 
+@pytest.mark.tier1
 def test_settings_defaults_do_not_contain_empty_enum_strings() -> None:
     for _name, value in Settings():
         if isinstance(value, Enum):
             assert value.value
 
 
+@pytest.mark.tier1
 def test_proxy_is_loopback_only_by_default() -> None:
     """The proxy can spend provider credentials, so it must not face the network."""
 
@@ -606,10 +643,12 @@ def test_proxy_is_loopback_only_by_default() -> None:
 
 
 @pytest.mark.parametrize("host", ["127.0.0.1", "localhost", "::1", "[::1]"])
+@pytest.mark.tier1
 def test_loopback_hosts_need_no_proxy_authentication(host: str) -> None:
     assert Settings(HOST=host).host == host
 
 
+@pytest.mark.tier1
 def test_network_host_without_authentication_is_rejected() -> None:
     with pytest.raises(ValidationError) as rejected:
         Settings(HOST="0.0.0.0")
@@ -617,6 +656,7 @@ def test_network_host_without_authentication_is_rejected() -> None:
     assert "PROXY_AUTH_ENABLED" in str(rejected.value)
 
 
+@pytest.mark.tier1
 def test_network_host_is_allowed_with_proxy_authentication() -> None:
     settings = Settings(HOST="0.0.0.0", PROXY_AUTH_ENABLED=True)
 

@@ -114,6 +114,7 @@ def _accepts(expected: inspect.Signature, actual: inspect.Signature) -> bool:
     return True
 
 
+@pytest.mark.tier1
 def test_runtime_owners_implement_every_declared_port_member() -> None:
     missing = [
         member
@@ -125,6 +126,7 @@ def test_runtime_owners_implement_every_declared_port_member() -> None:
     assert missing == []
 
 
+@pytest.mark.tier1
 def test_runtime_owners_keep_port_signatures_compatible() -> None:
     mismatches = [
         mismatch
@@ -196,6 +198,7 @@ def _provider_class_shapes() -> dict[str, _ClassShape]:
     return providers
 
 
+@pytest.mark.tier1
 def test_no_provider_narrows_the_declared_provider_port() -> None:
     """A provider override must still accept every keyword the port declares."""
 
@@ -247,6 +250,7 @@ class _PartialRuntime:
         return 1
 
 
+@pytest.mark.tier1
 def test_conformance_checks_report_missing_and_mistyped_members() -> None:
     assert _missing_members(_PartialRuntime, _PartialPort) == ["_PartialPort.missing"]
     assert _signature_mismatches(_PartialRuntime, _PartialPort) == [
@@ -262,6 +266,7 @@ class _DerivedPort(_BasePort, Protocol):
     def own(self) -> int: ...
 
 
+@pytest.mark.tier1
 def test_conformance_checks_include_inherited_port_members() -> None:
     assert sorted(_declared_members(_DerivedPort)) == ["inherited", "own"]
     assert _missing_members(_PartialRuntime, _DerivedPort) == [

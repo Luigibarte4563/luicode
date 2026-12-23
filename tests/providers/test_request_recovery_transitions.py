@@ -18,6 +18,9 @@ from luicode.core.anthropic.stream_contracts import parse_sse_text
 from luicode.core.failures import ExecutionFailure
 from luicode.core.reasoning import ReasoningPolicy
 from luicode.providers.admission import (
+
+@pytest.mark.xdist_group("providers_request_recovery")
+
     ProviderAdmissionController,
     ProviderOperationKind,
 )

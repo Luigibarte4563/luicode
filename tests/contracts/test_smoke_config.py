@@ -1,4 +1,5 @@
 from pathlib import Path
+import pytest
 from types import SimpleNamespace
 
 from smoke.conftest import (
@@ -101,11 +102,13 @@ def _smoke_config(**overrides) -> SmokeConfig:
     return SmokeConfig(**values)
 
 
+@pytest.mark.tier1
 def test_ollama_is_default_smoke_target() -> None:
     assert "ollama" in DEFAULT_TARGETS
     assert "ollama" in TARGET_REQUIRED_ENV
 
 
+@pytest.mark.tier1
 def test_nvidia_nim_cli_is_opt_in_smoke_target() -> None:
     assert "nvidia_nim_cli" not in DEFAULT_TARGETS
     assert "nvidia_nim_cli" in OPT_IN_TARGETS
@@ -121,6 +124,7 @@ def test_nvidia_nim_cli_is_opt_in_smoke_target() -> None:
     assert "nvidia_nim_vision" in TARGET_REQUIRED_ENV
 
 
+@pytest.mark.tier1
 def test_ollama_provider_configuration_uses_base_url() -> None:
     config = _smoke_config()
 
@@ -128,12 +132,14 @@ def test_ollama_provider_configuration_uses_base_url() -> None:
     assert config.provider_models()[0].full_model == "ollama/llama3.1"
 
 
+@pytest.mark.tier1
 def test_ollama_provider_matrix_filters_models() -> None:
     config = _smoke_config(provider_matrix=frozenset({"ollama"}))
 
     assert [model.provider for model in config.provider_models()] == ["ollama"]
 
 
+@pytest.mark.tier1
 def test_ollama_cloud_provider_configuration_uses_api_key(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_OLLAMA_CLOUD", raising=False)
     config = _smoke_config(
@@ -151,6 +157,7 @@ def test_ollama_cloud_provider_configuration_uses_api_key(monkeypatch) -> None:
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_provider_smoke_models_cover_configured_providers_independent_of_model_mapping(
     monkeypatch,
 ) -> None:
@@ -170,6 +177,7 @@ def test_provider_smoke_models_cover_configured_providers_independent_of_model_m
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_poolside_provider_configuration_uses_documented_default_model(
     monkeypatch,
 ) -> None:
@@ -189,6 +197,7 @@ def test_poolside_provider_configuration_uses_documented_default_model(
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_llm7_provider_configuration_uses_stable_default_selector(
     monkeypatch,
 ) -> None:
@@ -208,6 +217,7 @@ def test_llm7_provider_configuration_uses_stable_default_selector(
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_llm7_smoke_override_accepts_selector_with_or_without_prefix(
     monkeypatch,
 ) -> None:
@@ -225,6 +235,7 @@ def test_llm7_smoke_override_accepts_selector_with_or_without_prefix(
         assert models[0].source == "LUICODE_SMOKE_MODEL_LLM7"
 
 
+@pytest.mark.tier1
 def test_llm7_is_not_enabled_without_explicit_credential(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_LLM7", raising=False)
     config = _smoke_config(
@@ -236,6 +247,7 @@ def test_llm7_is_not_enabled_without_explicit_credential(monkeypatch) -> None:
     assert config.provider_smoke_models() == []
 
 
+@pytest.mark.tier1
 def test_lightning_provider_configuration_uses_documented_default_model(
     monkeypatch,
 ) -> None:
@@ -255,6 +267,7 @@ def test_lightning_provider_configuration_uses_documented_default_model(
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_lightning_smoke_override_accepts_model_with_or_without_prefix(
     monkeypatch,
 ) -> None:
@@ -275,6 +288,7 @@ def test_lightning_smoke_override_accepts_model_with_or_without_prefix(
         assert models[0].source == "LUICODE_SMOKE_MODEL_LIGHTNING"
 
 
+@pytest.mark.tier1
 def test_lightning_is_not_enabled_without_explicit_credential(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_LIGHTNING", raising=False)
     config = _smoke_config(
@@ -286,6 +300,7 @@ def test_lightning_is_not_enabled_without_explicit_credential(monkeypatch) -> No
     assert config.provider_smoke_models() == []
 
 
+@pytest.mark.tier1
 def test_experiential_provider_configuration_uses_documented_free_model(
     monkeypatch,
 ) -> None:
@@ -305,6 +320,7 @@ def test_experiential_provider_configuration_uses_documented_free_model(
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_experiential_smoke_override_accepts_model_with_or_without_prefix(
     monkeypatch,
 ) -> None:
@@ -325,6 +341,7 @@ def test_experiential_smoke_override_accepts_model_with_or_without_prefix(
         assert models[0].source == "LUICODE_SMOKE_MODEL_EXPERIENTIAL"
 
 
+@pytest.mark.tier1
 def test_experiential_is_not_enabled_without_explicit_credential(
     monkeypatch,
 ) -> None:
@@ -338,6 +355,7 @@ def test_experiential_is_not_enabled_without_explicit_credential(
     assert config.provider_smoke_models() == []
 
 
+@pytest.mark.tier1
 def test_cheaperinference_provider_configuration_uses_default_model(
     monkeypatch,
 ) -> None:
@@ -357,6 +375,7 @@ def test_cheaperinference_provider_configuration_uses_default_model(
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_cheaperinference_smoke_override_accepts_model_with_or_without_prefix(
     monkeypatch,
 ) -> None:
@@ -377,6 +396,7 @@ def test_cheaperinference_smoke_override_accepts_model_with_or_without_prefix(
         assert models[0].source == "LUICODE_SMOKE_MODEL_CHEAPERINFERENCE"
 
 
+@pytest.mark.tier1
 def test_cheaperinference_is_not_enabled_without_explicit_credential(
     monkeypatch,
 ) -> None:
@@ -390,6 +410,7 @@ def test_cheaperinference_is_not_enabled_without_explicit_credential(
     assert config.provider_smoke_models() == []
 
 
+@pytest.mark.tier1
 def test_xai_provider_smoke_uses_current_grok_model(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_XAI", raising=False)
     config = _smoke_config(
@@ -407,6 +428,7 @@ def test_xai_provider_smoke_uses_current_grok_model(monkeypatch) -> None:
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_cline_pass_provider_smoke_uses_low_cost_subscription_model(
     monkeypatch,
 ) -> None:
@@ -426,6 +448,7 @@ def test_cline_pass_provider_smoke_uses_low_cost_subscription_model(
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_cline_pass_smoke_override_accepts_full_or_upstream_model_ref(
     monkeypatch,
 ) -> None:
@@ -446,6 +469,7 @@ def test_cline_pass_smoke_override_accepts_full_or_upstream_model_ref(
         assert models[0].source == "LUICODE_SMOKE_MODEL_CLINE_PASS"
 
 
+@pytest.mark.tier1
 def test_zai_shared_key_enables_both_provider_smoke_surfaces(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_ZAI", raising=False)
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_ZAI_API", raising=False)
@@ -465,6 +489,7 @@ def test_zai_shared_key_enables_both_provider_smoke_surfaces(monkeypatch) -> Non
     ]
 
 
+@pytest.mark.tier1
 def test_zai_api_smoke_override_is_independent_from_coding_plan(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_ZAI", raising=False)
     monkeypatch.setenv("LUICODE_SMOKE_MODEL_ZAI_API", "zai_api/glm-5.2")
@@ -484,6 +509,7 @@ def test_zai_api_smoke_override_is_independent_from_coding_plan(monkeypatch) -> 
     ]
 
 
+@pytest.mark.tier1
 def test_qwencloud_provider_smoke_uses_current_coding_model(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_QWENCLOUD", raising=False)
     config = _smoke_config(
@@ -501,6 +527,7 @@ def test_qwencloud_provider_smoke_uses_current_coding_model(monkeypatch) -> None
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_qwencloud_coding_provider_smoke_uses_recommended_model(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_QWENCLOUD_CODING", raising=False)
     config = _smoke_config(
@@ -518,6 +545,7 @@ def test_qwencloud_coding_provider_smoke_uses_recommended_model(monkeypatch) -> 
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_qwencloud_coding_smoke_override_is_independent_from_token_plan(
     monkeypatch,
 ) -> None:
@@ -547,6 +575,7 @@ def test_qwencloud_coding_smoke_override_is_independent_from_token_plan(
     ]
 
 
+@pytest.mark.tier1
 def test_together_provider_smoke_uses_current_coding_model(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_TOGETHER", raising=False)
     config = _smoke_config(
@@ -564,6 +593,7 @@ def test_together_provider_smoke_uses_current_coding_model(monkeypatch) -> None:
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_deepinfra_provider_smoke_uses_current_coding_model(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_DEEPINFRA", raising=False)
     config = _smoke_config(
@@ -581,6 +611,7 @@ def test_deepinfra_provider_smoke_uses_current_coding_model(monkeypatch) -> None
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_siliconflow_provider_smoke_uses_documented_chat_model(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_SILICONFLOW", raising=False)
     config = _smoke_config(
@@ -598,6 +629,7 @@ def test_siliconflow_provider_smoke_uses_documented_chat_model(monkeypatch) -> N
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_nebius_provider_smoke_uses_documented_agent_model(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_NEBIUS", raising=False)
     config = _smoke_config(
@@ -615,6 +647,7 @@ def test_nebius_provider_smoke_uses_documented_agent_model(monkeypatch) -> None:
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_chutes_provider_smoke_uses_documented_agent_model(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_CHUTES", raising=False)
     config = _smoke_config(
@@ -632,6 +665,7 @@ def test_chutes_provider_smoke_uses_documented_agent_model(monkeypatch) -> None:
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_scaleway_provider_smoke_uses_documented_agent_model(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_SCALEWAY", raising=False)
     config = _smoke_config(
@@ -649,6 +683,7 @@ def test_scaleway_provider_smoke_uses_documented_agent_model(monkeypatch) -> Non
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_featherless_provider_smoke_uses_documented_agent_model(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_FEATHERLESS", raising=False)
     config = _smoke_config(
@@ -666,6 +701,7 @@ def test_featherless_provider_smoke_uses_documented_agent_model(monkeypatch) -> 
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_agnes_provider_smoke_uses_documented_model(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_AGNES", raising=False)
     config = _smoke_config(
@@ -683,6 +719,7 @@ def test_agnes_provider_smoke_uses_documented_model(monkeypatch) -> None:
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_zenmux_provider_smoke_uses_current_free_model(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_ZENMUX", raising=False)
     config = _smoke_config(
@@ -700,6 +737,7 @@ def test_zenmux_provider_smoke_uses_current_free_model(monkeypatch) -> None:
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_wandb_provider_smoke_uses_documented_tool_model(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_WANDB", raising=False)
     config = _smoke_config(
@@ -717,6 +755,7 @@ def test_wandb_provider_smoke_uses_documented_tool_model(monkeypatch) -> None:
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_wandb_provider_smoke_honors_model_override(monkeypatch) -> None:
     monkeypatch.setenv("LUICODE_SMOKE_MODEL_WANDB", "deepseek-ai/DeepSeek-V4-Flash")
     config = _smoke_config(
@@ -734,6 +773,7 @@ def test_wandb_provider_smoke_honors_model_override(monkeypatch) -> None:
     assert models[0].source == "LUICODE_SMOKE_MODEL_WANDB"
 
 
+@pytest.mark.tier1
 def test_connected_account_provider_smoke_requires_explicit_model(
     monkeypatch,
 ) -> None:
@@ -758,6 +798,7 @@ def test_connected_account_provider_smoke_requires_explicit_model(
     ]
 
 
+@pytest.mark.tier1
 def test_openrouter_provider_smoke_uses_concrete_free_model(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_OPEN_ROUTER", raising=False)
     config = _smoke_config(
@@ -771,6 +812,7 @@ def test_openrouter_provider_smoke_uses_concrete_free_model(monkeypatch) -> None
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_kilo_provider_smoke_uses_concrete_free_model(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_KILO", raising=False)
     config = _smoke_config(
@@ -784,6 +826,7 @@ def test_kilo_provider_smoke_uses_concrete_free_model(monkeypatch) -> None:
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_bedrock_provider_configuration_uses_official_api_key(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_BEDROCK", raising=False)
     config = _smoke_config(
@@ -801,6 +844,7 @@ def test_bedrock_provider_configuration_uses_official_api_key(monkeypatch) -> No
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_azure_openai_provider_configuration_requires_key_and_resource_url(
     monkeypatch,
 ) -> None:
@@ -824,6 +868,7 @@ def test_azure_openai_provider_configuration_requires_key_and_resource_url(
     assert not config.has_provider_configuration("azure_openai")
 
 
+@pytest.mark.tier1
 def test_vertex_provider_configuration_uses_project_id(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_VERTEX", raising=False)
     config = _smoke_config(
@@ -841,6 +886,7 @@ def test_vertex_provider_configuration_uses_project_id(monkeypatch) -> None:
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_wafer_provider_configuration_uses_api_key(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_WAFER", raising=False)
     config = _smoke_config(
@@ -857,6 +903,7 @@ def test_wafer_provider_configuration_uses_api_key(monkeypatch) -> None:
     assert models[0].full_model == PROVIDER_SMOKE_DEFAULT_MODELS["wafer"]
 
 
+@pytest.mark.tier1
 def test_kimi_code_provider_configuration_uses_subscription_key(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_KIMI_CODE", raising=False)
     config = _smoke_config(
@@ -874,6 +921,7 @@ def test_kimi_code_provider_configuration_uses_subscription_key(monkeypatch) -> 
     assert models[0].source == "provider_default"
 
 
+@pytest.mark.tier1
 def test_minimax_provider_configuration_uses_api_key(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_MINIMAX", raising=False)
     config = _smoke_config(
@@ -890,6 +938,7 @@ def test_minimax_provider_configuration_uses_api_key(monkeypatch) -> None:
     assert models[0].full_model == PROVIDER_SMOKE_DEFAULT_MODELS["minimax"]
 
 
+@pytest.mark.tier1
 def test_cloudflare_provider_configuration_requires_token_and_account(
     monkeypatch,
 ) -> None:
@@ -909,6 +958,7 @@ def test_cloudflare_provider_configuration_requires_token_and_account(
     assert models[0].full_model == PROVIDER_SMOKE_DEFAULT_MODELS["cloudflare"]
 
 
+@pytest.mark.tier1
 def test_cloudflare_provider_configuration_missing_account_is_unconfigured() -> None:
     config = _smoke_config(
         settings=_settings(
@@ -921,6 +971,7 @@ def test_cloudflare_provider_configuration_missing_account_is_unconfigured() -> 
     assert not config.has_provider_configuration("cloudflare")
 
 
+@pytest.mark.tier1
 def test_vercel_provider_configuration_uses_api_key(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_VERCEL", raising=False)
     config = _smoke_config(
@@ -937,6 +988,7 @@ def test_vercel_provider_configuration_uses_api_key(monkeypatch) -> None:
     assert models[0].full_model == PROVIDER_SMOKE_DEFAULT_MODELS["vercel"]
 
 
+@pytest.mark.tier1
 def test_huggingface_provider_configuration_uses_api_key(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_HUGGINGFACE", raising=False)
     config = _smoke_config(
@@ -953,6 +1005,7 @@ def test_huggingface_provider_configuration_uses_api_key(monkeypatch) -> None:
     assert models[0].full_model == PROVIDER_SMOKE_DEFAULT_MODELS["huggingface"]
 
 
+@pytest.mark.tier1
 def test_cohere_provider_configuration_uses_api_key(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_COHERE", raising=False)
     config = _smoke_config(
@@ -969,6 +1022,7 @@ def test_cohere_provider_configuration_uses_api_key(monkeypatch) -> None:
     assert models[0].full_model == PROVIDER_SMOKE_DEFAULT_MODELS["cohere"]
 
 
+@pytest.mark.tier1
 def test_sambanova_provider_configuration_uses_api_key(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_SAMBANOVA", raising=False)
     config = _smoke_config(
@@ -985,6 +1039,7 @@ def test_sambanova_provider_configuration_uses_api_key(monkeypatch) -> None:
     assert models[0].full_model == PROVIDER_SMOKE_DEFAULT_MODELS["sambanova"]
 
 
+@pytest.mark.tier1
 def test_provider_smoke_model_override_accepts_model_name_without_prefix(
     monkeypatch,
 ) -> None:
@@ -1003,6 +1058,7 @@ def test_provider_smoke_model_override_accepts_model_name_without_prefix(
     assert models[0].source == "LUICODE_SMOKE_MODEL_DEEPSEEK"
 
 
+@pytest.mark.tier1
 def test_provider_smoke_model_override_accepts_owner_model_name(
     monkeypatch,
 ) -> None:
@@ -1025,6 +1081,7 @@ def test_provider_smoke_model_override_accepts_owner_model_name(
     assert models[0].source == "LUICODE_SMOKE_MODEL_NVIDIA_NIM"
 
 
+@pytest.mark.tier1
 def test_provider_smoke_model_override_preserves_namespaced_upstream_model(
     monkeypatch,
 ) -> None:
@@ -1042,6 +1099,7 @@ def test_provider_smoke_model_override_preserves_namespaced_upstream_model(
     assert models[0].full_model == "deepseek/ollama/llama3.1"
 
 
+@pytest.mark.tier1
 def test_mistral_reasoning_smoke_uses_reasoning_default(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_MISTRAL_REASONING", raising=False)
     config = _smoke_config(
@@ -1056,6 +1114,7 @@ def test_mistral_reasoning_smoke_uses_reasoning_default(monkeypatch) -> None:
     assert model.source == "mistral_reasoning_default"
 
 
+@pytest.mark.tier1
 def test_mistral_reasoning_smoke_accepts_override(monkeypatch) -> None:
     monkeypatch.setenv("LUICODE_SMOKE_MODEL_MISTRAL_REASONING", "mistral-medium-3-5")
     config = _smoke_config(
@@ -1069,6 +1128,7 @@ def test_mistral_reasoning_smoke_accepts_override(monkeypatch) -> None:
     assert model.source == "LUICODE_SMOKE_MODEL_MISTRAL_REASONING"
 
 
+@pytest.mark.tier1
 def test_mistral_reasoning_smoke_respects_provider_matrix(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_MISTRAL_REASONING", raising=False)
     config = _smoke_config(
@@ -1079,6 +1139,7 @@ def test_mistral_reasoning_smoke_respects_provider_matrix(monkeypatch) -> None:
     assert config.mistral_reasoning_smoke_model() is None
 
 
+@pytest.mark.tier1
 def test_provider_smoke_matrix_filters_provider_catalog(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_DEEPSEEK", raising=False)
     config = _smoke_config(
@@ -1095,6 +1156,7 @@ def test_provider_smoke_matrix_filters_provider_catalog(monkeypatch) -> None:
     ]
 
 
+@pytest.mark.tier1
 def test_provider_smoke_collection_params_are_grouped_by_provider(
     monkeypatch,
 ) -> None:
@@ -1121,6 +1183,7 @@ def test_provider_smoke_collection_params_are_grouped_by_provider(
     assert groups == ["provider:nvidia_nim", "provider:deepseek"]
 
 
+@pytest.mark.tier1
 def test_provider_smoke_collection_uses_disabled_placeholder_when_not_live() -> None:
     config = _smoke_config(live=False, settings=_settings(ollama_base_url=""))
 
@@ -1130,6 +1193,7 @@ def test_provider_smoke_collection_uses_disabled_placeholder_when_not_live() -> 
     assert provider_xdist_group(DISABLED_PROVIDER_MODEL) == "provider:smoke_disabled"
 
 
+@pytest.mark.tier1
 def test_provider_smoke_includes_local_provider_when_model_mapping_uses_it(
     monkeypatch,
 ) -> None:
@@ -1139,6 +1203,7 @@ def test_provider_smoke_includes_local_provider_when_model_mapping_uses_it(
     assert [model.provider for model in config.provider_smoke_models()] == ["ollama"]
 
 
+@pytest.mark.tier1
 def test_provider_smoke_does_not_include_default_local_urls_when_unmapped(
     monkeypatch,
 ) -> None:
@@ -1148,6 +1213,7 @@ def test_provider_smoke_does_not_include_default_local_urls_when_unmapped(
     assert config.provider_smoke_models() == []
 
 
+@pytest.mark.tier1
 def test_nvidia_nim_cli_default_models_are_normalized() -> None:
     refs = nvidia_nim_cli_model_refs({})
 
@@ -1160,6 +1226,7 @@ def test_nvidia_nim_cli_default_models_are_normalized() -> None:
     assert set(refs.values()) == {"nvidia_nim_cli_default"}
 
 
+@pytest.mark.tier1
 def test_nvidia_nim_cli_models_override_and_append() -> None:
     refs = nvidia_nim_cli_model_refs(
         {
@@ -1177,6 +1244,7 @@ def test_nvidia_nim_cli_models_override_and_append() -> None:
     assert refs["nvidia_nim/moonshotai/kimi-k3"] == "LUICODE_SMOKE_NIM_EXTRA_MODELS"
 
 
+@pytest.mark.tier1
 def test_nvidia_nim_cli_models_reject_empty_override() -> None:
     try:
         nvidia_nim_cli_model_refs({"LUICODE_SMOKE_NIM_MODELS": " , "})
@@ -1186,6 +1254,7 @@ def test_nvidia_nim_cli_models_reject_empty_override() -> None:
         raise AssertionError("expected empty NVIDIA NIM CLI model override to fail")
 
 
+@pytest.mark.tier1
 def test_nvidia_nim_cli_models_preserve_namespaced_upstream_model() -> None:
     refs = nvidia_nim_cli_model_refs({"LUICODE_SMOKE_NIM_MODELS": "open_router/model"})
 
@@ -1194,6 +1263,7 @@ def test_nvidia_nim_cli_models_preserve_namespaced_upstream_model() -> None:
     }
 
 
+@pytest.mark.tier1
 def test_smoke_config_returns_nvidia_nim_cli_provider_models(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_NIM_MODELS", raising=False)
     monkeypatch.delenv("LUICODE_SMOKE_NIM_EXTRA_MODELS", raising=False)
@@ -1212,6 +1282,7 @@ def test_smoke_config_returns_nvidia_nim_cli_provider_models(monkeypatch) -> Non
     assert models[0].source == "nvidia_nim_cli_default"
 
 
+@pytest.mark.tier1
 def test_smoke_config_requires_explicit_nvidia_nim_vision_model(monkeypatch) -> None:
     config = _smoke_config()
     monkeypatch.delenv("LUICODE_SMOKE_MODEL_NVIDIA_NIM_VISION", raising=False)
@@ -1231,6 +1302,7 @@ def test_smoke_config_requires_explicit_nvidia_nim_vision_model(monkeypatch) -> 
     )
 
 
+@pytest.mark.tier1
 def test_openrouter_free_cli_default_models_are_normalized() -> None:
     refs = openrouter_free_cli_model_refs({})
 
@@ -1242,6 +1314,7 @@ def test_openrouter_free_cli_default_models_are_normalized() -> None:
     assert set(refs.values()) == {"openrouter_free_cli_default"}
 
 
+@pytest.mark.tier1
 def test_openrouter_free_cli_models_override_and_append() -> None:
     refs = openrouter_free_cli_model_refs(
         {
@@ -1267,6 +1340,7 @@ def test_openrouter_free_cli_models_override_and_append() -> None:
     )
 
 
+@pytest.mark.tier1
 def test_openrouter_free_cli_models_reject_empty_override() -> None:
     try:
         openrouter_free_cli_model_refs({"LUICODE_SMOKE_OPENROUTER_FREE_MODELS": " , "})
@@ -1276,6 +1350,7 @@ def test_openrouter_free_cli_models_reject_empty_override() -> None:
         raise AssertionError("expected empty OpenRouter free CLI override to fail")
 
 
+@pytest.mark.tier1
 def test_openrouter_free_cli_models_preserve_namespaced_upstream_model() -> None:
     refs = openrouter_free_cli_model_refs(
         {"LUICODE_SMOKE_OPENROUTER_FREE_MODELS": "nvidia_nim/model"}
@@ -1286,6 +1361,7 @@ def test_openrouter_free_cli_models_preserve_namespaced_upstream_model() -> None
     }
 
 
+@pytest.mark.tier1
 def test_smoke_config_returns_openrouter_free_cli_provider_models(monkeypatch) -> None:
     monkeypatch.delenv("LUICODE_SMOKE_OPENROUTER_FREE_MODELS", raising=False)
     monkeypatch.delenv("LUICODE_SMOKE_OPENROUTER_FREE_EXTRA_MODELS", raising=False)

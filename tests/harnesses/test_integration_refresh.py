@@ -28,6 +28,7 @@ base_url = "https://example.com/v1"
 """
 
 
+@pytest.mark.tier1
 def test_refresh_upgrades_original_claude_directly_and_only_once(tmp_path):
     settings, state = tmp_path / "settings.json", tmp_path / ".claude.json"
     settings.write_text(json.dumps(OLD_CLAUDE))
@@ -58,6 +59,7 @@ def test_refresh_upgrades_original_claude_directly_and_only_once(tmp_path):
 
 
 @pytest.mark.parametrize("change", ["missing", "disconnected", "url", "token"])
+@pytest.mark.tier1
 def test_refresh_does_not_claim_unrecognized_claude(tmp_path, change):
     settings, state = tmp_path / "settings.json", tmp_path / ".claude.json"
     document = json.loads(json.dumps(OLD_CLAUDE))
@@ -77,6 +79,7 @@ def test_refresh_does_not_claim_unrecognized_claude(tmp_path, change):
     assert state.read_text() == "{invalid"
 
 
+@pytest.mark.tier1
 def test_refresh_claude_retry_finishes_partial_write(tmp_path, monkeypatch):
     settings, state = tmp_path / "settings.json", tmp_path / ".claude.json"
     settings.write_text(json.dumps(OLD_CLAUDE))
@@ -100,6 +103,7 @@ def test_refresh_claude_retry_finishes_partial_write(tmp_path, monkeypatch):
     )
 
 
+@pytest.mark.tier1
 def test_refresh_codex_merges_latest_settings_without_changing_model(tmp_path):
     path, catalog = tmp_path / "config.toml", tmp_path / "catalog.json"
     path.write_text(OLD_CODEX)
@@ -129,6 +133,7 @@ def test_refresh_codex_merges_latest_settings_without_changing_model(tmp_path):
         OLD_CODEX.replace("localhost:8000", "localhost:9999"),
     ],
 )
+@pytest.mark.tier1
 def test_refresh_codex_leaves_unrecognized_settings_alone(tmp_path, source):
     path = tmp_path / "config.toml"
     if source is not None:
@@ -143,6 +148,7 @@ def test_refresh_codex_leaves_unrecognized_settings_alone(tmp_path, source):
 
 
 @pytest.mark.parametrize("integration", ["claude", "codex"])
+@pytest.mark.tier1
 def test_refresh_rejects_malformed_input_without_writing(tmp_path, integration):
     path = tmp_path / "settings"
     path.write_text("{invalid")

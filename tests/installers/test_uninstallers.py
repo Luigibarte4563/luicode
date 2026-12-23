@@ -247,6 +247,7 @@ printf '%s\n' "$FAKE_UNAME"
     return PosixUninstallHarness(home, bin_dir, tool_bin, luicode_home, log, env)
 
 
+@pytest.mark.tier1
 def test_uninstall_sh_removes_and_verifies_only_luicode(
     posix_uninstall_harness: PosixUninstallHarness,
 ) -> None:
@@ -299,6 +300,7 @@ def test_uninstall_sh_removes_and_verifies_only_luicode(
     ]
 
 
+@pytest.mark.tier1
 def test_uninstall_sh_is_idempotent_when_tool_is_already_absent(
     posix_uninstall_harness: PosixUninstallHarness,
 ) -> None:
@@ -311,6 +313,7 @@ def test_uninstall_sh_is_idempotent_when_tool_is_already_absent(
     assert "already absent" in result.stdout
 
 
+@pytest.mark.tier1
 def test_uninstall_sh_preserves_unrelated_macos_desktop_link(
     posix_uninstall_harness: PosixUninstallHarness,
 ) -> None:
@@ -327,6 +330,7 @@ def test_uninstall_sh_preserves_unrelated_macos_desktop_link(
     assert desktop_link.readlink() == unrelated
 
 
+@pytest.mark.tier1
 def test_uninstall_sh_preserves_unowned_macos_app_bundle(
     posix_uninstall_harness: PosixUninstallHarness,
 ) -> None:
@@ -345,6 +349,7 @@ def test_uninstall_sh_preserves_unowned_macos_app_bundle(
     assert desktop_link.is_symlink()
 
 
+@pytest.mark.tier1
 def test_uninstall_sh_does_not_touch_macos_paths_on_linux(
     posix_uninstall_harness: PosixUninstallHarness,
 ) -> None:
@@ -360,6 +365,7 @@ def test_uninstall_sh_does_not_touch_macos_paths_on_linux(
 
 
 @pytest.mark.parametrize("failure", ["tool-dir", "uninstall", "stale-entrypoint"])
+@pytest.mark.tier1
 def test_uninstall_sh_preserves_config_when_tool_removal_is_unconfirmed(
     posix_uninstall_harness: PosixUninstallHarness,
     failure: str,
@@ -372,6 +378,7 @@ def test_uninstall_sh_preserves_config_when_tool_removal_is_unconfirmed(
     assert not any(call.startswith("rm:") for call in posix_uninstall_harness.calls())
 
 
+@pytest.mark.tier1
 def test_uninstall_sh_requires_uv_before_deleting_config(
     posix_uninstall_harness: PosixUninstallHarness,
 ) -> None:
@@ -383,6 +390,7 @@ def test_uninstall_sh_requires_uv_before_deleting_config(
     assert posix_uninstall_harness.calls() == []
 
 
+@pytest.mark.tier1
 def test_uninstall_sh_reports_purge_failure_after_verified_tool_removal(
     posix_uninstall_harness: PosixUninstallHarness,
 ) -> None:
@@ -397,6 +405,7 @@ def test_uninstall_sh_reports_purge_failure_after_verified_tool_removal(
     assert "luicode has been removed and verified." not in result.stdout
 
 
+@pytest.mark.tier1
 def test_uninstall_sh_dry_run_is_non_mutating(
     posix_uninstall_harness: PosixUninstallHarness,
 ) -> None:
@@ -411,6 +420,7 @@ def test_uninstall_sh_dry_run_is_non_mutating(
     assert "Dry run complete. No changes were made." in result.stdout
 
 
+@pytest.mark.tier1
 def test_uninstall_sh_rejects_invalid_options_before_mutation(
     posix_uninstall_harness: PosixUninstallHarness,
 ) -> None:
@@ -422,6 +432,7 @@ def test_uninstall_sh_rejects_invalid_options_before_mutation(
 
 
 @pytest.mark.parametrize("command_name", LUICODE_COMMANDS)
+@pytest.mark.tier1
 def test_uninstall_sh_rejects_running_luicode_before_mutation(
     posix_uninstall_harness: PosixUninstallHarness,
     command_name: str,
@@ -446,6 +457,7 @@ def test_uninstall_sh_rejects_running_luicode_before_mutation(
         ("luicode-server", "/usr/bin/python3 /home/user/.local/bin/luicode-server"),
     ),
 )
+@pytest.mark.tier1
 def test_uninstall_sh_process_fallback_reads_full_command_line(
     posix_uninstall_harness: PosixUninstallHarness,
     command_name: str,
@@ -669,6 +681,7 @@ else {
     )
 
 
+@pytest.mark.tier1
 def test_uninstall_ps1_removes_and_verifies_only_luicode(
     powershell_uninstall_harness: PowerShellUninstallHarness,
 ) -> None:
@@ -719,6 +732,7 @@ def test_uninstall_ps1_removes_and_verifies_only_luicode(
     ]
 
 
+@pytest.mark.tier1
 def test_uninstall_ps1_preserves_unowned_desktop_shortcut(
     powershell_uninstall_harness: PowerShellUninstallHarness,
 ) -> None:
@@ -743,6 +757,7 @@ def test_uninstall_ps1_preserves_unowned_desktop_shortcut(
     assert desktop_shortcut.read_bytes() == original_shortcut
 
 
+@pytest.mark.tier1
 def test_uninstall_ps1_is_idempotent_when_tool_is_already_absent(
     powershell_uninstall_harness: PowerShellUninstallHarness,
 ) -> None:
@@ -756,6 +771,7 @@ def test_uninstall_ps1_is_idempotent_when_tool_is_already_absent(
 
 
 @pytest.mark.parametrize("failure", ["tool-dir", "uninstall", "stale-entrypoint"])
+@pytest.mark.tier1
 def test_uninstall_ps1_preserves_config_when_tool_removal_is_unconfirmed(
     powershell_uninstall_harness: PowerShellUninstallHarness,
     failure: str,
@@ -770,6 +786,7 @@ def test_uninstall_ps1_preserves_config_when_tool_removal_is_unconfirmed(
     )
 
 
+@pytest.mark.tier1
 def test_uninstall_ps1_requires_uv_before_deleting_config(
     powershell_uninstall_harness: PowerShellUninstallHarness,
 ) -> None:
@@ -781,6 +798,7 @@ def test_uninstall_ps1_requires_uv_before_deleting_config(
     assert powershell_uninstall_harness.calls() == []
 
 
+@pytest.mark.tier1
 def test_uninstall_ps1_reports_purge_failure_after_verified_tool_removal(
     powershell_uninstall_harness: PowerShellUninstallHarness,
 ) -> None:
@@ -795,6 +813,7 @@ def test_uninstall_ps1_reports_purge_failure_after_verified_tool_removal(
     assert "luicode has been removed and verified." not in result.stdout
 
 
+@pytest.mark.tier1
 def test_uninstall_ps1_dry_run_is_non_mutating(
     powershell_uninstall_harness: PowerShellUninstallHarness,
 ) -> None:
@@ -811,6 +830,7 @@ def test_uninstall_ps1_dry_run_is_non_mutating(
 
 
 @pytest.mark.parametrize("command_name", LUICODE_COMMANDS)
+@pytest.mark.tier1
 def test_uninstall_ps1_rejects_running_luicode_before_mutation(
     powershell_uninstall_harness: PowerShellUninstallHarness,
     command_name: str,
@@ -829,6 +849,7 @@ def test_uninstall_ps1_rejects_running_luicode_before_mutation(
     assert powershell_uninstall_harness.calls() == []
 
 
+@pytest.mark.tier1
 def test_uninstallers_guard_running_commands_and_preserve_shared_owners() -> None:
     shell = (_repo_root() / "scripts" / "uninstall.sh").read_text(encoding="utf-8")
     powershell = (_repo_root() / "scripts" / "uninstall.ps1").read_text(

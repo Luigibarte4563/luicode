@@ -11,6 +11,9 @@ from luicode.application.model_metadata import ProviderModelInfo
 from luicode.config.provider_catalog import KILO_DEFAULT_BASE
 from luicode.core.anthropic.models import Message, MessagesRequest
 from luicode.core.anthropic.stream_contracts import (
+
+@pytest.mark.xdist_group("providers_kilo")
+
     parse_sse_text,
     text_content,
     thinking_content,

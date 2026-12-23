@@ -50,6 +50,7 @@ def _call(call_id, arguments="{}"):
     }
 
 
+@pytest.mark.tier1
 def test_grouped_tool_calls_keep_both_reasoning_records():
     messages = _chat(
         [
@@ -70,6 +71,7 @@ def test_grouped_tool_calls_keep_both_reasoning_records():
     ]
 
 
+@pytest.mark.tier1
 def test_quarantined_tool_call_does_not_donate_its_reasoning():
     messages = _chat(
         [
@@ -85,6 +87,7 @@ def test_quarantined_tool_call_does_not_donate_its_reasoning():
     assert "reasoning_details" not in assistant
 
 
+@pytest.mark.tier1
 def test_completed_hosted_tool_history_remains_readable():
     messages = _chat(
         [
@@ -113,6 +116,7 @@ def test_completed_hosted_tool_history_remains_readable():
     )
 
 
+@pytest.mark.tier1
 def test_opaque_details_stay_with_the_assistant_that_produced_them():
     provider = OpenRouterProvider(
         make_provider_config(api_key="synthetic", base_url="https://example.org/v1"),
@@ -148,6 +152,7 @@ def test_opaque_details_stay_with_the_assistant_that_produced_them():
     assert request.model_dump() == original
 
 
+@pytest.mark.tier1
 def test_deepseek_tools_require_reasoning_on_earlier_plain_assistant_turns():
     body: dict[str, Any] = {
         "messages": [
@@ -168,6 +173,7 @@ def test_deepseek_tools_require_reasoning_on_earlier_plain_assistant_turns():
 
 
 @pytest.mark.parametrize("wire", ["messages", "responses"])
+@pytest.mark.tier1
 def test_deepseek_off_to_on_preserves_effort_and_all_available_history(wire):
     provider = DeepSeekProvider(
         make_provider_config(api_key="synthetic", base_url="https://example.invalid"),
@@ -256,6 +262,7 @@ def test_deepseek_off_to_on_preserves_effort_and_all_available_history(wire):
     assert request.model_dump() == original
 
 
+@pytest.mark.tier1
 def test_summary_is_context_even_when_destination_replays_full_reasoning():
     messages = _chat(
         [
@@ -274,6 +281,7 @@ def test_summary_is_context_even_when_destination_replays_full_reasoning():
     assert "[Earlier reasoning summary]" in messages[1]["content"]
 
 
+@pytest.mark.tier1
 def test_image_tool_result_does_not_start_a_new_user_turn():
     messages = _chat(
         [
@@ -300,6 +308,7 @@ def test_image_tool_result_does_not_start_a_new_user_turn():
     assert body["messages"] == messages
 
 
+@pytest.mark.tier1
 def test_messages_interleaved_reasoning_belongs_to_the_tool_group():
     provider = OpenRouterProvider(
         make_provider_config(api_key="synthetic", base_url="https://example.org/v1"),
@@ -339,6 +348,7 @@ def test_messages_interleaved_reasoning_belongs_to_the_tool_group():
     assert len([message for message in messages if message["role"] == "assistant"]) == 1
 
 
+@pytest.mark.tier1
 def test_completed_native_hosted_tools_become_readable_chat_history():
     provider = OpenRouterProvider(
         make_provider_config(api_key="synthetic", base_url="https://example.org/v1"),
@@ -377,6 +387,7 @@ def test_completed_native_hosted_tools_become_readable_chat_history():
 
 
 @pytest.mark.parametrize("wire", ["messages", "responses"])
+@pytest.mark.tier1
 def test_malformed_carrier_fails_startup_before_inference(wire):
     from luicode.application.errors import InvalidRequestError
 
@@ -419,6 +430,7 @@ def test_malformed_carrier_fails_startup_before_inference(wire):
 
 
 @pytest.mark.parametrize("wire", ["messages", "responses"])
+@pytest.mark.tier1
 def test_destination_without_native_reasoning_keeps_readable_context(wire):
     if wire == "responses":
         body = build_responses_chat_request(

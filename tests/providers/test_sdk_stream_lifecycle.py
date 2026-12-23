@@ -13,6 +13,9 @@ from luicode.core.async_iterators import AsyncCloseable
 from luicode.core.openai_responses import OpenAIResponsesRequest
 from luicode.core.reasoning import DEFAULT_REASONING_POLICY
 from luicode.providers.admission import (
+
+@pytest.mark.xdist_group("providers_sdk_stream")
+
     ProviderAdmissionController,
     ProviderOperationKind,
 )

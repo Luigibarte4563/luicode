@@ -11,6 +11,7 @@ from luicode.core.failures import (
 )
 
 
+@pytest.mark.tier1
 def test_failure_kind_has_only_protocol_neutral_semantics() -> None:
     assert tuple(FailureKind) == (
         FailureKind.INVALID_REQUEST,
@@ -36,6 +37,7 @@ def test_failure_kind_has_only_protocol_neutral_semantics() -> None:
     )
 
 
+@pytest.mark.tier1
 def test_execution_failure_is_the_direct_frozen_slotted_exception() -> None:
     failure = ExecutionFailure(
         kind=FailureKind.RATE_LIMIT,
@@ -68,6 +70,7 @@ def test_execution_failure_is_the_direct_frozen_slotted_exception() -> None:
         failure.status_code = 500
 
 
+@pytest.mark.tier1
 def test_execution_failure_uses_exception_identity_not_value_equality() -> None:
     first = ExecutionFailure(
         kind=FailureKind.UPSTREAM,
@@ -86,6 +89,7 @@ def test_execution_failure_uses_exception_identity_not_value_equality() -> None:
     assert first != second
 
 
+@pytest.mark.tier1
 def test_find_execution_failure_recurses_through_nested_groups() -> None:
     failure = ExecutionFailure(
         kind=FailureKind.RATE_LIMIT,
@@ -105,6 +109,7 @@ def test_find_execution_failure_recurses_through_nested_groups() -> None:
     assert find_execution_failure(grouped) is failure
 
 
+@pytest.mark.tier1
 def test_find_execution_failure_leaves_unrelated_groups_unclassified() -> None:
     grouped = BaseExceptionGroup(
         "unrelated failures",

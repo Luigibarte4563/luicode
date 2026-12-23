@@ -7,6 +7,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from luicode.application.errors import (
+
+@pytest.mark.xdist_group("providers_provider_runtime")
+
     ApplicationUnavailableError,
     UnknownProviderError,
 )

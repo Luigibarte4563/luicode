@@ -3,6 +3,9 @@
 from copy import deepcopy
 
 from luicode.providers.nvidia_nim.retry import (
+
+@pytest.mark.xdist_group("providers_nvidia_nim")
+
     clone_body_without_reasoning_budget,
 )
 

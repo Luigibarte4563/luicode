@@ -10,6 +10,7 @@ from luicode.application.ports import ModelCatalogSnapshot
 from luicode.config.settings import Settings
 
 
+@pytest.mark.tier1
 def test_catalog_sorts_components_and_preserves_exact_identity_and_default():
     settings = Settings.model_construct(
         model="open_router/Zulu",
@@ -57,6 +58,7 @@ def test_catalog_sorts_components_and_preserves_exact_identity_and_default():
     assert settings.model_fallbacks == ("wafer/z", "deepseek/a")
 
 
+@pytest.mark.tier1
 def test_catalog_retains_configured_models_and_enriches_each_reference_once():
     settings = Settings.model_construct(
         model="open_router/shared",
@@ -86,6 +88,7 @@ def _client_model(wire_slug: str, provider_model_ref: str) -> CatalogModel:
     )
 
 
+@pytest.mark.tier1
 def test_catalog_wire_slug_prefers_the_advertised_no_thinking_slug() -> None:
     models = (
         _client_model(
@@ -100,6 +103,7 @@ def test_catalog_wire_slug_prefers_the_advertised_no_thinking_slug() -> None:
     )
 
 
+@pytest.mark.tier1
 def test_catalog_wire_slug_keeps_a_directly_advertised_ref() -> None:
     models = (
         _client_model("open_router/vendor/chat-model", "open_router/vendor/chat-model"),
@@ -111,6 +115,7 @@ def test_catalog_wire_slug_keeps_a_directly_advertised_ref() -> None:
     )
 
 
+@pytest.mark.tier1
 def test_catalog_wire_slug_falls_back_when_the_catalog_omits_the_ref() -> None:
     models = (_client_model("open_router/vendor/other", "open_router/vendor/other"),)
 
@@ -123,6 +128,7 @@ def test_catalog_wire_slug_falls_back_when_the_catalog_omits_the_ref() -> None:
     )
 
 
+@pytest.mark.tier1
 def test_catalog_wire_slug_passes_through_an_unset_model() -> None:
     assert catalog_wire_slug_for_ref((), None) is None
     assert catalog_wire_slug_for_ref((), "") == ""

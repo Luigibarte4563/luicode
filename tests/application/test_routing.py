@@ -23,6 +23,7 @@ from luicode.core.reasoning import ReasoningControl, ReasoningEffort
 @pytest.mark.parametrize(
     "suffix", ["openai/gpt-4.1", "vendor/opus", "sonnet", "haiku", "fable"]
 )
+@pytest.mark.tier1
 def test_retired_direct_ids_route_to_default_before_family_aliases(prefix, off, suffix):
     settings = Settings(
         MODEL="groq/default",
@@ -77,6 +78,7 @@ def settings():
     return settings
 
 
+@pytest.mark.tier1
 def test_model_router_resolves_default_model(settings):
     resolved = ModelRouter(settings).resolve("claude-3-opus")
 
@@ -88,6 +90,7 @@ def test_model_router_resolves_default_model(settings):
     assert resolved.reasoning_preference is ReasoningPreference.CLIENT
 
 
+@pytest.mark.tier1
 def test_model_router_applies_opus_override(settings):
     settings.model_opus = "open_router/deepseek/deepseek-r1"
 
@@ -107,6 +110,7 @@ def test_model_router_applies_opus_override(settings):
     assert request.model == "claude-opus-4-20250514"
 
 
+@pytest.mark.tier1
 def test_model_router_applies_fable_override(settings):
     settings.model_fable = "open_router/anthropic/claude-fable-5"
 
@@ -126,6 +130,7 @@ def test_model_router_applies_fable_override(settings):
     assert routed.resolved.original_model == "claude-fable-5"
 
 
+@pytest.mark.tier1
 def test_model_router_resolves_route_reasoning_preferences(settings):
     settings.reasoning_policy = ReasoningPreference.OFF
     settings.reasoning_fable = ReasoningPreference.HIGH
@@ -153,6 +158,7 @@ def test_model_router_resolves_route_reasoning_preferences(settings):
     assert router.resolve("claude-2.1").reasoning_preference is ReasoningPreference.OFF
 
 
+@pytest.mark.tier1
 def test_model_router_applies_haiku_override(settings):
     settings.model_haiku = "lmstudio/qwen2.5-7b"
 
@@ -168,6 +174,7 @@ def test_model_router_applies_haiku_override(settings):
     assert routed.resolved.primary.provider_model_ref == "lmstudio/qwen2.5-7b"
 
 
+@pytest.mark.tier1
 def test_model_router_applies_sonnet_override(settings):
     settings.model_sonnet = "nvidia_nim/meta/llama-3.3-70b-instruct"
 
@@ -186,6 +193,7 @@ def test_model_router_applies_sonnet_override(settings):
     )
 
 
+@pytest.mark.tier1
 def test_model_router_routes_prefixed_provider_model_directly(settings):
     routed = ModelRouter(settings).resolve_messages_request(
         MessagesRequest(
@@ -202,6 +210,7 @@ def test_model_router_routes_prefixed_provider_model_directly(settings):
     assert routed.resolved.primary.provider_model_ref == "deepseek/deepseek-chat"
 
 
+@pytest.mark.tier1
 def test_model_router_routes_explicit_opencode_zen_prefix(settings):
     routed = ModelRouter(settings).resolve_messages_request(
         MessagesRequest(
@@ -216,6 +225,7 @@ def test_model_router_routes_explicit_opencode_zen_prefix(settings):
     assert routed.resolved.primary.provider_model_ref == "opencode_zen/kimi-k2.6"
 
 
+@pytest.mark.tier1
 def test_model_router_routes_wafer_provider_model_directly(settings):
     routed = ModelRouter(settings).resolve_messages_request(
         MessagesRequest(
@@ -231,6 +241,7 @@ def test_model_router_routes_wafer_provider_model_directly(settings):
     assert routed.resolved.primary.provider_model_ref == "wafer/DeepSeek-V4-Pro"
 
 
+@pytest.mark.tier1
 def test_model_router_routes_minimax_provider_model_directly(settings):
     routed = ModelRouter(settings).resolve_messages_request(
         MessagesRequest(
@@ -246,6 +257,7 @@ def test_model_router_routes_minimax_provider_model_directly(settings):
     assert routed.resolved.primary.provider_model_ref == "minimax/MiniMax-M3"
 
 
+@pytest.mark.tier1
 def test_model_router_routes_gateway_encoded_provider_model_directly(settings):
     routed = ModelRouter(settings).resolve_messages_request(
         MessagesRequest(
@@ -268,6 +280,7 @@ def test_model_router_routes_gateway_encoded_provider_model_directly(settings):
     )
 
 
+@pytest.mark.tier1
 def test_model_router_routes_no_thinking_gateway_model_directly(settings):
     routed = ModelRouter(settings).resolve_messages_request(
         MessagesRequest(
@@ -287,6 +300,7 @@ def test_model_router_routes_no_thinking_gateway_model_directly(settings):
     assert routed.reasoning.control is ReasoningControl.OFF
 
 
+@pytest.mark.tier1
 def test_direct_provider_model_uses_root_policy_without_model_name_guessing(settings):
     settings.reasoning_policy = ReasoningPreference.LOW
     settings.reasoning_opus = ReasoningPreference.MAX
@@ -303,6 +317,7 @@ def test_direct_provider_model_uses_root_policy_without_model_name_guessing(sett
     assert routed.reasoning.effort is ReasoningEffort.LOW
 
 
+@pytest.mark.tier1
 def test_model_router_routes_token_count_request(settings):
     settings.model_haiku = "lmstudio/qwen2.5-7b"
 
@@ -316,6 +331,7 @@ def test_model_router_routes_token_count_request(settings):
     assert request.model == "claude-3-haiku-20240307"
 
 
+@pytest.mark.tier1
 def test_model_router_routes_responses_request_without_protocol_conversion(settings):
     settings.model_fallbacks = ("open_router/vendor/fallback",)
     request = OpenAIResponsesRequest(
@@ -341,6 +357,7 @@ def test_model_router_routes_responses_request_without_protocol_conversion(setti
     assert request.model == "opencode_zen/responses-model"
 
 
+@pytest.mark.tier1
 def test_model_router_appends_global_fallbacks_and_skips_only_primary(settings):
     settings.model_fallbacks = (
         "nvidia_nim/fallback-model",
@@ -356,6 +373,7 @@ def test_model_router_appends_global_fallbacks_and_skips_only_primary(settings):
     ]
 
 
+@pytest.mark.tier1
 def test_direct_gateway_route_preserves_original_and_deduplicates_canonical_target(
     settings,
 ):
@@ -376,6 +394,7 @@ def test_direct_gateway_route_preserves_original_and_deduplicates_canonical_targ
     ]
 
 
+@pytest.mark.tier1
 def test_model_router_logs_mapping(settings):
     with patch("luicode.application.routing.logger.debug") as mock_log:
         ModelRouter(settings).resolve("claude-2.1")
@@ -387,6 +406,7 @@ def test_model_router_logs_mapping(settings):
     assert args[2] == "fallback-model"
 
 
+@pytest.mark.tier1
 def test_model_router_preserves_typed_error_for_unknown_mapped_provider(settings):
     settings.model = "unknown/model"
 

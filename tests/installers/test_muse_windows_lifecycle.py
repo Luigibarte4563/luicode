@@ -66,6 +66,7 @@ def _run_installer_functions(
         ("ARM64", "aarch64_windows"),
     ],
 )
+@pytest.mark.tier1
 def test_muse_installer_maps_native_windows_architecture(
     powershell: str, architecture: str, expected: str
 ) -> None:
@@ -80,6 +81,7 @@ def test_muse_installer_maps_native_windows_architecture(
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
 @pytest.mark.parametrize("architecture", ["X86", "ARM", "unknown"])
+@pytest.mark.tier1
 def test_muse_installer_rejects_unsupported_architecture(
     powershell: str, architecture: str
 ) -> None:
@@ -140,6 +142,7 @@ Resolve-MuseArtifact -Architecture {_ps_literal(architecture)} -Channel $channel
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_installer_resolves_version_bound_verified_artifact(
     powershell: str,
 ) -> None:
@@ -177,6 +180,7 @@ def test_muse_installer_resolves_version_bound_verified_artifact(
         (("artifact", "url", "https://example.com/muse.exe"), "lookaside.facebook.com"),
     ],
 )
+@pytest.mark.tier1
 def test_muse_installer_rejects_untrusted_release_metadata(
     powershell: str, mutation: tuple[str, str, object], message: str
 ) -> None:
@@ -205,6 +209,7 @@ def test_muse_installer_rejects_untrusted_release_metadata(
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_installer_rejects_missing_architecture_artifact(powershell: str) -> None:
     manifest = _manifest()
     artifacts = manifest["artifacts"]
@@ -218,6 +223,7 @@ def test_muse_installer_rejects_missing_architecture_artifact(powershell: str) -
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_installer_validates_owner_record(tmp_path: Path, powershell: str) -> None:
     record_path = tmp_path / ".luicode-muse-install.json"
     record_path.write_text(
@@ -256,6 +262,7 @@ def test_muse_installer_validates_owner_record(tmp_path: Path, powershell: str) 
         ),
     ],
 )
+@pytest.mark.tier1
 def test_muse_installer_rejects_malformed_or_foreign_owner_record(
     tmp_path: Path, powershell: str, record: str
 ) -> None:
@@ -272,6 +279,7 @@ def test_muse_installer_rejects_malformed_or_foreign_owner_record(
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_installer_normalizes_managed_path_once_and_preserves_order(
     tmp_path: Path, powershell: str
 ) -> None:
@@ -303,6 +311,7 @@ Write-Output (Remove-MusePathValue -PathValue $path -ManagedBin $managed)
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_installer_checks_exact_artifact_size_and_sha256(
     tmp_path: Path, powershell: str
 ) -> None:
@@ -445,6 +454,7 @@ function Set-MuseUserPathValue {{
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_installer_preserves_compatible_external_installation(
     tmp_path: Path, powershell: str
 ) -> None:
@@ -464,6 +474,7 @@ def test_muse_installer_preserves_compatible_external_installation(
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_installer_rejects_conflicting_external_command_before_fetch(
     tmp_path: Path, powershell: str
 ) -> None:
@@ -482,6 +493,7 @@ def test_muse_installer_rejects_conflicting_external_command_before_fetch(
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_installer_rejects_file_at_managed_root_before_fetch(
     tmp_path: Path, powershell: str
 ) -> None:
@@ -502,6 +514,7 @@ def test_muse_installer_rejects_file_at_managed_root_before_fetch(
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
 @pytest.mark.parametrize("empty_path_entries", [False, True])
+@pytest.mark.tier1
 def test_muse_installer_publishes_verified_binary_record_and_path(
     tmp_path: Path, powershell: str, empty_path_entries: bool
 ) -> None:
@@ -533,6 +546,7 @@ def test_muse_installer_publishes_verified_binary_record_and_path(
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_installer_skips_download_only_after_revalidating_current_binary(
     tmp_path: Path, powershell: str
 ) -> None:
@@ -559,6 +573,7 @@ def test_muse_installer_skips_download_only_after_revalidating_current_binary(
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_installer_repairs_corrupt_managed_binary(
     tmp_path: Path, powershell: str
 ) -> None:
@@ -581,6 +596,7 @@ def test_muse_installer_repairs_corrupt_managed_binary(
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_installer_updates_changed_release(
     tmp_path: Path, powershell: str
 ) -> None:
@@ -611,6 +627,7 @@ def test_muse_installer_updates_changed_release(
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_installer_failed_update_keeps_previous_binary_and_record(
     tmp_path: Path, powershell: str
 ) -> None:
@@ -638,6 +655,7 @@ def test_muse_installer_failed_update_keeps_previous_binary_and_record(
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_installer_refuses_unowned_managed_directory(
     tmp_path: Path, powershell: str
 ) -> None:
@@ -655,6 +673,7 @@ def test_muse_installer_refuses_unowned_managed_directory(
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_installer_dry_run_has_no_network_or_state_mutation(
     tmp_path: Path, powershell: str
 ) -> None:
@@ -671,6 +690,7 @@ def test_muse_installer_dry_run_has_no_network_or_state_mutation(
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_native_process_runner_times_out_and_stops_process(
     powershell: str,
 ) -> None:
@@ -716,6 +736,7 @@ Write-Output ($result | ConvertTo-Json -Compress)
         (True, False, 0, "Muse Code 0.2.1 (0.2.1-R1215.1)", True, ""),
     ],
 )
+@pytest.mark.tier1
 def test_muse_version_probe_classifies_only_supported_native_binary(
     powershell: str,
     started: bool,
@@ -822,6 +843,7 @@ def _create_managed_install(
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
 @pytest.mark.parametrize("empty_path_entries", [False, True])
+@pytest.mark.tier1
 def test_muse_uninstaller_removes_only_managed_assets_and_exact_path_entries(
     tmp_path: Path, powershell: str, empty_path_entries: bool
 ) -> None:
@@ -853,6 +875,7 @@ def test_muse_uninstaller_removes_only_managed_assets_and_exact_path_entries(
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_uninstaller_preserves_unknown_files_and_nonempty_root(
     tmp_path: Path, powershell: str
 ) -> None:
@@ -880,6 +903,7 @@ def test_muse_uninstaller_preserves_unknown_files_and_nonempty_root(
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_uninstaller_refuses_foreign_record_without_mutation(
     tmp_path: Path, powershell: str
 ) -> None:
@@ -901,6 +925,7 @@ def test_muse_uninstaller_refuses_foreign_record_without_mutation(
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_uninstaller_is_idempotent_when_managed_install_is_absent(
     tmp_path: Path, powershell: str
 ) -> None:
@@ -912,6 +937,7 @@ def test_muse_uninstaller_is_idempotent_when_managed_install_is_absent(
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_uninstaller_refuses_unowned_root(tmp_path: Path, powershell: str) -> None:
     local_app_data = tmp_path / "local-app-data"
     root, _, _ = _managed_paths(local_app_data)
@@ -927,6 +953,7 @@ def test_muse_uninstaller_refuses_unowned_root(tmp_path: Path, powershell: str) 
 
 
 @pytest.mark.parametrize("powershell", POWERSHELLS)
+@pytest.mark.tier1
 def test_muse_uninstaller_dry_run_is_non_mutating(
     tmp_path: Path, powershell: str
 ) -> None:

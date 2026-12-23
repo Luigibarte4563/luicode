@@ -13,6 +13,7 @@ from smoke.lib.skips import (
 )
 
 
+@pytest.mark.tier1
 def test_smoke_report_summary_counts_regression_classes(tmp_path: Path) -> None:
     report = {
         "outcomes": [
@@ -32,6 +33,7 @@ def test_smoke_report_summary_counts_regression_classes(tmp_path: Path) -> None:
     assert "status=regression" in format_summary(summary)
 
 
+@pytest.mark.tier1
 def test_target_disabled_skip_is_not_missing_env() -> None:
     classification = classify_outcome(
         nodeid="smoke/product/test_api_product_live.py::test_api_basic_conversation_e2e",
@@ -42,6 +44,7 @@ def test_target_disabled_skip_is_not_missing_env() -> None:
     assert classification == "target_disabled"
 
 
+@pytest.mark.tier1
 def test_explicit_missing_env_skip_wins_over_network_words() -> None:
     classification = classify_outcome(
         nodeid="smoke/prereq/test_local_provider_endpoints_prereq_live.py::"
@@ -78,6 +81,7 @@ def _upstream_unavailable_events() -> list[SSEEvent]:
     ]
 
 
+@pytest.mark.tier1
 def test_provider_error_text_stream_is_upstream_unavailable_skip() -> None:
     with pytest.raises(pytest.skip.Exception) as excinfo:
         skip_if_upstream_unavailable_events(_upstream_unavailable_events())
@@ -85,6 +89,7 @@ def test_provider_error_text_stream_is_upstream_unavailable_skip() -> None:
     assert "upstream_unavailable" in str(excinfo.value)
 
 
+@pytest.mark.tier1
 def test_native_thinking_probe_skips_upstream_unavailable_stream() -> None:
     with pytest.raises(pytest.skip.Exception) as excinfo:
         assert_native_thinking_stream(
@@ -94,6 +99,7 @@ def test_native_thinking_probe_skips_upstream_unavailable_stream() -> None:
     assert "upstream_unavailable" in str(excinfo.value)
 
 
+@pytest.mark.tier1
 def test_native_thinking_probe_skips_terminal_upstream_error() -> None:
     events = [
         SSEEvent("message_start", {"message": {"content": []}}, ""),
@@ -110,6 +116,7 @@ def test_native_thinking_probe_skips_terminal_upstream_error() -> None:
     assert "upstream_unavailable" in str(excinfo.value)
 
 
+@pytest.mark.tier1
 def test_non_200_stream_transient_is_upstream_unavailable_skip() -> None:
     exc = AssertionError(
         "stream request failed: HTTP 429 Upstream provider MISTRAL returned HTTP 429."
@@ -121,6 +128,7 @@ def test_non_200_stream_transient_is_upstream_unavailable_skip() -> None:
     assert "upstream_unavailable" in str(excinfo.value)
 
 
+@pytest.mark.tier1
 def test_deterministic_provider_error_is_not_upstream_unavailable() -> None:
     detail = (
         "Upstream provider GROQ returned HTTP 400: "
@@ -142,6 +150,7 @@ def test_deterministic_provider_error_is_not_upstream_unavailable() -> None:
         "httpx.ConnectError: connection refused",
     ),
 )
+@pytest.mark.tier1
 def test_failed_transient_provider_errors_are_upstream_unavailable(detail: str) -> None:
     assert is_upstream_unavailable_text(detail)
     assert (

@@ -22,7 +22,8 @@ class _Closeable:
 
 
 @pytest.mark.asyncio
-async def test_try_close_async_iterator_closes_supported_value_once() -> None:
+async @pytest.mark.tier1
+def test_try_close_async_iterator_closes_supported_value_once() -> None:
     value = _Closeable()
 
     assert isinstance(value, AsyncCloseable)
@@ -31,12 +32,14 @@ async def test_try_close_async_iterator_closes_supported_value_once() -> None:
 
 
 @pytest.mark.asyncio
-async def test_try_close_async_iterator_ignores_non_closeable_value() -> None:
+async @pytest.mark.tier1
+def test_try_close_async_iterator_ignores_non_closeable_value() -> None:
     assert await try_close_async_iterator(object()) is None
 
 
 @pytest.mark.asyncio
-async def test_try_close_async_iterator_returns_ordinary_close_failure() -> None:
+async @pytest.mark.tier1
+def test_try_close_async_iterator_returns_ordinary_close_failure() -> None:
     failure = RuntimeError("close failed")
     value = _Closeable(failure)
 
@@ -45,7 +48,8 @@ async def test_try_close_async_iterator_returns_ordinary_close_failure() -> None
 
 
 @pytest.mark.asyncio
-async def test_try_close_async_iterator_propagates_cancellation() -> None:
+async @pytest.mark.tier1
+def test_try_close_async_iterator_propagates_cancellation() -> None:
     value = _Closeable(asyncio.CancelledError())
 
     with pytest.raises(asyncio.CancelledError):

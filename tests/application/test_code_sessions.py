@@ -42,7 +42,8 @@ async def session_for(code):
 
 
 @pytest.mark.asyncio
-async def test_catalog_wait_releases_session_lock_and_revalidates_before_admission(
+async @pytest.mark.tier1
+def test_catalog_wait_releases_session_lock_and_revalidates_before_admission(
     code, monkeypatch
 ):
     service, harness, _ = code
@@ -103,7 +104,8 @@ def flush_timer(monkeypatch):
     ("failure", "finished", "status"),
     [(BrokenPipeError, False, "failed"), (ConnectionResetError, True, "completed")],
 )
-async def test_child_lookup_pipe_failure_delivers_queued_close(
+async @pytest.mark.tier1
+def test_child_lookup_pipe_failure_delivers_queued_close(
     code, monkeypatch, failure, finished, status
 ):
     service, harness, _ = code
@@ -152,7 +154,8 @@ async def test_child_lookup_pipe_failure_delivers_queued_close(
 
 
 @pytest.mark.asyncio
-async def test_pending_child_review_outside_page_keeps_its_run_and_history_cursor(code):
+async @pytest.mark.tier1
+def test_pending_child_review_outside_page_keeps_its_run_and_history_cursor(code):
     service, harness, _ = code
     session = await session_for(code)
     first = await service.send(
@@ -201,7 +204,8 @@ async def test_pending_child_review_outside_page_keeps_its_run_and_history_curso
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("ownership", ["notification", "metadata"])
-async def test_owned_child_reviews_and_warnings_reach_saved_parent_transcript(
+async @pytest.mark.tier1
+def test_owned_child_reviews_and_warnings_reach_saved_parent_transcript(
     code, ownership
 ):
     service, harness, _ = code
@@ -251,7 +255,8 @@ async def test_owned_child_reviews_and_warnings_reach_saved_parent_transcript(
 
 
 @pytest.mark.asyncio
-async def test_child_review_stays_with_first_entry_after_next_turn_begins(code):
+async @pytest.mark.tier1
+def test_child_review_stays_with_first_entry_after_next_turn_begins(code):
     service, harness, _ = code
     session = await session_for(code)
     first = await service.send(
@@ -327,7 +332,8 @@ async def test_child_review_stays_with_first_entry_after_next_turn_begins(code):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("closure", ["native", "service"])
-async def test_pending_child_review_becomes_unavailable_when_idle_connection_ends(
+async @pytest.mark.tier1
+def test_pending_child_review_becomes_unavailable_when_idle_connection_ends(
     code, closure
 ):
     service, harness, directory = code
@@ -375,7 +381,8 @@ async def test_pending_child_review_becomes_unavailable_when_idle_connection_end
 
 
 @pytest.mark.asyncio
-async def test_mode_is_captured_per_turn_and_does_not_recreate_native_process(code):
+async @pytest.mark.tier1
+def test_mode_is_captured_per_turn_and_does_not_recreate_native_process(code):
     service, harness, _ = code
     session = await session_for(code)
     modes = ["full_access", "config", "ask", "auto_review"]
@@ -405,7 +412,8 @@ async def test_mode_is_captured_per_turn_and_does_not_recreate_native_process(co
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("pending_output", [False, True])
-async def test_reobserved_child_review_publishes_liveness_on_new_native_connection(
+async @pytest.mark.tier1
+def test_reobserved_child_review_publishes_liveness_on_new_native_connection(
     code,
     pending_output,
 ):
@@ -452,7 +460,8 @@ async def test_reobserved_child_review_publishes_liveness_on_new_native_connecti
 
 
 @pytest.mark.asyncio
-async def test_forced_interrupt_clears_pending_child_review_liveness(code, monkeypatch):
+async @pytest.mark.tier1
+def test_forced_interrupt_clears_pending_child_review_liveness(code, monkeypatch):
     service, harness, _ = code
     session = await session_for(code)
     await service.send(
@@ -478,7 +487,8 @@ async def test_forced_interrupt_clears_pending_child_review_liveness(code, monke
 
 
 @pytest.mark.asyncio
-async def test_mode_change_and_send_compete_for_one_revision(code):
+async @pytest.mark.tier1
+def test_mode_change_and_send_compete_for_one_revision(code):
     service, harness, _ = code
     session = await session_for(code)
     results = await asyncio.gather(
@@ -504,7 +514,8 @@ async def test_mode_change_and_send_compete_for_one_revision(code):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("mode", [None, "plan", "never", {}, 1])
-async def test_invalid_mode_is_rejected_without_changing_session(code, mode):
+async @pytest.mark.tier1
+def test_invalid_mode_is_rejected_without_changing_session(code, mode):
     service, _, _ = code
     session = await session_for(code)
     with pytest.raises(CodeValidationError):
@@ -513,7 +524,8 @@ async def test_invalid_mode_is_rejected_without_changing_session(code, mode):
 
 
 @pytest.mark.asyncio
-async def test_native_defaults_are_saved_before_input_and_preserved_on_resume(code):
+async @pytest.mark.tier1
+def test_native_defaults_are_saved_before_input_and_preserved_on_resume(code):
     service, harness, _ = code
     session = await session_for(code)
     original = {"policy": "configured-original"}
@@ -546,7 +558,8 @@ async def test_native_defaults_are_saved_before_input_and_preserved_on_resume(co
 
 
 @pytest.mark.asyncio
-async def test_failure_saving_native_defaults_never_submits_input(code, monkeypatch):
+async @pytest.mark.tier1
+def test_failure_saving_native_defaults_never_submits_input(code, monkeypatch):
     service, harness, _ = code
     session = await session_for(code)
     save = service._store.save_progress
@@ -566,7 +579,8 @@ async def test_failure_saving_native_defaults_never_submits_input(code, monkeypa
 
 
 @pytest.mark.asyncio
-async def test_native_reviews_and_notices_keep_identity_order_and_survive_restart(code):
+async @pytest.mark.tier1
+def test_native_reviews_and_notices_keep_identity_order_and_survive_restart(code):
     service, harness, directory = code
     session = await session_for(code)
     await service.send(
@@ -636,7 +650,8 @@ async def test_native_reviews_and_notices_keep_identity_order_and_survive_restar
 
 
 @pytest.mark.asyncio
-async def test_selected_model_and_effort_are_session_settings_captured_on_send(code):
+async @pytest.mark.tier1
+def test_selected_model_and_effort_are_session_settings_captured_on_send(code):
     service, harness, _ = code
     harness.configurations["provider/other"] = "other"
     session = await session_for(code)
@@ -677,7 +692,8 @@ async def test_selected_model_and_effort_are_session_settings_captured_on_send(c
 
 
 @pytest.mark.asyncio
-async def test_catalog_effort_removal_requires_choice_but_model_change_resolves_default(
+async @pytest.mark.tier1
+def test_catalog_effort_removal_requires_choice_but_model_change_resolves_default(
     code,
 ):
     service, harness, _ = code
@@ -703,7 +719,8 @@ async def test_catalog_effort_removal_requires_choice_but_model_change_resolves_
 
 
 @pytest.mark.asyncio
-async def test_failed_outcome_is_durable_once_after_partial_output_and_older_pagination(
+async @pytest.mark.tier1
+def test_failed_outcome_is_durable_once_after_partial_output_and_older_pagination(
     code,
 ):
     service, harness, _ = code
@@ -751,7 +768,8 @@ async def test_failed_outcome_is_durable_once_after_partial_output_and_older_pag
 
 
 @pytest.mark.asyncio
-async def test_retry_notice_does_not_finish_run_and_stale_error_is_ignored(code):
+async @pytest.mark.tier1
+def test_retry_notice_does_not_finish_run_and_stale_error_is_ignored(code):
     service, harness, directory = code
     session = await session_for(code)
     await service.send(
@@ -813,7 +831,8 @@ async def test_retry_notice_does_not_finish_run_and_stale_error_is_ignored(code)
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("client_id", [True, False])
-async def test_acknowledgement_loss_recovers_old_turn_before_newer_send(
+async @pytest.mark.tier1
+def test_acknowledgement_loss_recovers_old_turn_before_newer_send(
     code, client_id
 ):
     service, harness, _ = code
@@ -858,7 +877,8 @@ async def test_acknowledgement_loss_recovers_old_turn_before_newer_send(
 
 
 @pytest.mark.asyncio
-async def test_prompt_membership_and_deleted_subscription_are_authoritative(code):
+async @pytest.mark.tier1
+def test_prompt_membership_and_deleted_subscription_are_authoritative(code):
     service, harness, _ = code
     session = await session_for(code)
     await service.send(
@@ -882,7 +902,8 @@ async def test_prompt_membership_and_deleted_subscription_are_authoritative(code
 
 
 @pytest.mark.asyncio
-async def test_ambiguous_native_history_fails_recovery_without_resending_input(code):
+async @pytest.mark.tier1
+def test_ambiguous_native_history_fails_recovery_without_resending_input(code):
     service, harness, _ = code
     session = await session_for(code)
     harness.start_gate.clear()
@@ -914,7 +935,8 @@ async def test_ambiguous_native_history_fails_recovery_without_resending_input(c
 
 
 @pytest.mark.asyncio
-async def test_settings_and_send_compete_for_the_same_revision(code):
+async @pytest.mark.tier1
+def test_settings_and_send_compete_for_the_same_revision(code):
     service, harness, _ = code
     session = await session_for(code)
     outcomes = await asyncio.gather(
@@ -941,7 +963,8 @@ async def test_settings_and_send_compete_for_the_same_revision(code):
 
 
 @pytest.mark.asyncio
-async def test_old_service_epoch_cannot_admit_a_new_send_but_can_read_receipt(code):
+async @pytest.mark.tier1
+def test_old_service_epoch_cannot_admit_a_new_send_but_can_read_receipt(code):
     service, harness, _ = code
     session = await session_for(code)
     with pytest.raises(CodeConflictError, match="restarted"):
@@ -959,7 +982,8 @@ async def test_old_service_epoch_cannot_admit_a_new_send_but_can_read_receipt(co
 
 
 @pytest.mark.asyncio
-async def test_poorer_native_history_keeps_captured_source_and_reasoning(code):
+async @pytest.mark.tier1
+def test_poorer_native_history_keeps_captured_source_and_reasoning(code):
     service, harness, _ = code
     session = await session_for(code)
     await service.send(
@@ -1022,7 +1046,8 @@ async def test_poorer_native_history_keeps_captured_source_and_reasoning(code):
 
 
 @pytest.mark.asyncio
-async def test_storage_start_failure_is_isolated_to_code(tmp_path):
+async @pytest.mark.tier1
+def test_storage_start_failure_is_isolated_to_code(tmp_path):
     class BrokenStore(SQLiteCodeStore):
         async def start(self):
             raise CodeUnavailableError("Code disk unavailable")
@@ -1038,7 +1063,8 @@ async def test_storage_start_failure_is_isolated_to_code(tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_shutdown_settles_run_when_native_interrupt_never_acknowledges(code):
+async @pytest.mark.tier1
+def test_shutdown_settles_run_when_native_interrupt_never_acknowledges(code):
     service, harness, _ = code
     session = await session_for(code)
     await service.send(
@@ -1055,7 +1081,8 @@ async def test_shutdown_settles_run_when_native_interrupt_never_acknowledges(cod
 
 
 @pytest.mark.asyncio
-async def test_storage_failure_retires_native_work_even_with_pending_prompt(
+async @pytest.mark.tier1
+def test_storage_failure_retires_native_work_even_with_pending_prompt(
     code, monkeypatch
 ):
     service, harness, _ = code
@@ -1079,7 +1106,8 @@ async def test_storage_failure_retires_native_work_even_with_pending_prompt(
 
 
 @pytest.mark.asyncio
-async def test_same_send_id_in_two_sessions_has_independent_receipts(code, monkeypatch):
+async @pytest.mark.tier1
+def test_same_send_id_in_two_sessions_has_independent_receipts(code, monkeypatch):
     service, harness, _ = code
     first, second = await session_for(code), await session_for(code)
     original = service._store.get_run
@@ -1129,7 +1157,8 @@ async def idle_native(code):
 
 
 @pytest.mark.asyncio
-async def test_deletion_fences_commands_and_repeated_delete_has_one_native_call(code):
+async @pytest.mark.tier1
+def test_deletion_fences_commands_and_repeated_delete_has_one_native_call(code):
     service, harness, folder = code
     session = await idle_native(code)
     project = folder / "project.txt"
@@ -1152,7 +1181,8 @@ async def test_deletion_fences_commands_and_repeated_delete_has_one_native_call(
 
 
 @pytest.mark.asyncio
-async def test_lost_native_delete_ack_reconciles_without_repeating_delete(code):
+async @pytest.mark.tier1
+def test_lost_native_delete_ack_reconciles_without_repeating_delete(code):
     service, harness, _ = code
     session = await idle_native(code)
     harness.delete_before_error = True
@@ -1164,7 +1194,8 @@ async def test_lost_native_delete_ack_reconciles_without_repeating_delete(code):
 
 
 @pytest.mark.asyncio
-async def test_local_delete_commit_failure_keeps_fence_and_can_reconcile(
+async @pytest.mark.tier1
+def test_local_delete_commit_failure_keeps_fence_and_can_reconcile(
     code, monkeypatch
 ):
     service, harness, _ = code
@@ -1196,7 +1227,8 @@ async def test_local_delete_commit_failure_keeps_fence_and_can_reconcile(
 
 
 @pytest.mark.asyncio
-async def test_late_old_native_events_cannot_claim_a_new_turn_before_ack(code):
+async @pytest.mark.tier1
+def test_late_old_native_events_cannot_claim_a_new_turn_before_ack(code):
     service, harness, _ = code
     session = await idle_native(code)
     connection = harness.connections[0]
@@ -1226,7 +1258,8 @@ async def test_late_old_native_events_cannot_claim_a_new_turn_before_ack(code):
 
 
 @pytest.mark.asyncio
-async def test_creation_identity_received_during_cleanup_is_saved(code, monkeypatch):
+async @pytest.mark.tier1
+def test_creation_identity_received_during_cleanup_is_saved(code, monkeypatch):
     service, harness, _ = code
     session = await session_for(code)
     original_close = FakeConnection.close
@@ -1256,7 +1289,8 @@ async def test_creation_identity_received_during_cleanup_is_saved(code, monkeypa
 
 
 @pytest.mark.asyncio
-async def test_failed_stop_persistence_closes_work_without_waiting_for_more_output(
+async @pytest.mark.tier1
+def test_failed_stop_persistence_closes_work_without_waiting_for_more_output(
     code, monkeypatch
 ):
     service, harness, _ = code
@@ -1281,7 +1315,8 @@ async def test_failed_stop_persistence_closes_work_without_waiting_for_more_outp
 
 
 @pytest.mark.asyncio
-async def test_create_is_lazy_and_retry_does_not_duplicate(code):
+async @pytest.mark.tier1
+def test_create_is_lazy_and_retry_does_not_duplicate(code):
     service, harness, directory = code
     session = await session_for(code)
     repeated = await service.create_session(session.id, str(directory))
@@ -1291,7 +1326,8 @@ async def test_create_is_lazy_and_retry_does_not_duplicate(code):
 
 
 @pytest.mark.asyncio
-async def test_competing_sends_admit_only_one_and_repeat_returns_receipt(code):
+async @pytest.mark.tier1
+def test_competing_sends_admit_only_one_and_repeat_returns_receipt(code):
     service, harness, _ = code
     session = await session_for(code)
     command = new_id()
@@ -1328,7 +1364,8 @@ async def test_competing_sends_admit_only_one_and_repeat_returns_receipt(code):
 
 
 @pytest.mark.asyncio
-async def test_http_cancellation_does_not_cancel_native_creation(code):
+async @pytest.mark.tier1
+def test_http_cancellation_does_not_cancel_native_creation(code):
     service, harness, _ = code
     session = await session_for(code)
     harness.creation_gate.clear()
@@ -1348,7 +1385,8 @@ async def test_http_cancellation_does_not_cancel_native_creation(code):
 
 
 @pytest.mark.asyncio
-async def test_stop_before_native_ack_targets_that_run_only(code):
+async @pytest.mark.tier1
+def test_stop_before_native_ack_targets_that_run_only(code):
     service, harness, _ = code
     session = await session_for(code)
     harness.start_gate.clear()
@@ -1378,7 +1416,8 @@ async def test_stop_before_native_ack_targets_that_run_only(code):
 
 
 @pytest.mark.asyncio
-async def test_stop_during_creation_prevents_native_submission(code):
+async @pytest.mark.tier1
+def test_stop_during_creation_prevents_native_submission(code):
     service, harness, _ = code
     session = await session_for(code)
     harness.creation_gate.clear()
@@ -1400,7 +1439,8 @@ async def test_stop_during_creation_prevents_native_submission(code):
 
 
 @pytest.mark.asyncio
-async def test_browser_observers_are_independent_of_work(code):
+async @pytest.mark.tier1
+def test_browser_observers_are_independent_of_work(code):
     service, harness, _ = code
     session = await session_for(code)
     first, _ = await service.subscribe()
@@ -1425,7 +1465,8 @@ async def test_browser_observers_are_independent_of_work(code):
 
 
 @pytest.mark.asyncio
-async def test_idle_delete_removes_both_histories_and_blocks_late_create(code):
+async @pytest.mark.tier1
+def test_idle_delete_removes_both_histories_and_blocks_late_create(code):
     service, harness, directory = code
     session = await session_for(code)
     await service.send(
@@ -1446,7 +1487,8 @@ async def test_idle_delete_removes_both_histories_and_blocks_late_create(code):
 
 
 @pytest.mark.asyncio
-async def test_restart_preserves_receipt_and_does_not_replay_input(tmp_path):
+async @pytest.mark.tier1
+def test_restart_preserves_receipt_and_does_not_replay_input(tmp_path):
     harness = FakeHarness()
     database, lock = tmp_path / "code.db", tmp_path / "code.lock"
     first = CodeService(SQLiteCodeStore(database, lock), harness)
@@ -1472,7 +1514,8 @@ async def test_restart_preserves_receipt_and_does_not_replay_input(tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_two_answers_claim_one_native_prompt(code):
+async @pytest.mark.tier1
+def test_two_answers_claim_one_native_prompt(code):
     service, harness, _ = code
     session = await session_for(code)
     await service.send(
@@ -1497,7 +1540,8 @@ async def test_two_answers_claim_one_native_prompt(code):
 
 
 @pytest.mark.asyncio
-async def test_prompt_arrival_has_one_durable_position_despite_repeated_native_item(
+async @pytest.mark.tier1
+def test_prompt_arrival_has_one_durable_position_despite_repeated_native_item(
     code,
 ):
     service, harness, directory = code
@@ -1585,7 +1629,8 @@ async def test_prompt_arrival_has_one_durable_position_despite_repeated_native_i
 
 
 @pytest.mark.asyncio
-async def test_active_prompt_outside_page_keeps_its_entry_run_and_older_cursor(code):
+async @pytest.mark.tier1
+def test_active_prompt_outside_page_keeps_its_entry_run_and_older_cursor(code):
     service, harness, _ = code
     session = await session_for(code)
     run = await service.send(
@@ -1615,7 +1660,8 @@ async def test_active_prompt_outside_page_keeps_its_entry_run_and_older_cursor(c
 
 
 @pytest.mark.asyncio
-async def test_prompt_during_thread_creation_has_a_saved_run_without_native_ids(code):
+async @pytest.mark.tier1
+def test_prompt_during_thread_creation_has_a_saved_run_without_native_ids(code):
     service, harness, _ = code
     session = await session_for(code)
     harness.creation_gate.clear()
@@ -1638,7 +1684,8 @@ async def test_prompt_during_thread_creation_has_a_saved_run_without_native_ids(
 
 
 @pytest.mark.asyncio
-async def test_native_resolution_while_answer_is_waiting_never_resurrects_prompt(code):
+async @pytest.mark.tier1
+def test_native_resolution_while_answer_is_waiting_never_resurrects_prompt(code):
     service, harness, _ = code
     session = await session_for(code)
     await service.send(
@@ -1659,7 +1706,8 @@ async def test_native_resolution_while_answer_is_waiting_never_resurrects_prompt
 
 
 @pytest.mark.asyncio
-async def test_streaming_does_not_invalidate_rename_revision(code):
+async @pytest.mark.tier1
+def test_streaming_does_not_invalidate_rename_revision(code):
     service, harness, _ = code
     session = await session_for(code)
     await service.send(
@@ -1678,7 +1726,8 @@ async def test_streaming_does_not_invalidate_rename_revision(code):
 
 
 @pytest.mark.asyncio
-async def test_context_usage_is_an_absolute_deduplicated_session_snapshot(code):
+async @pytest.mark.tier1
+def test_context_usage_is_an_absolute_deduplicated_session_snapshot(code):
     service, harness, _ = code
     session = await session_for(code)
     await service.send(
@@ -1718,7 +1767,8 @@ async def test_context_usage_is_an_absolute_deduplicated_session_snapshot(code):
 
 
 @pytest.mark.asyncio
-async def test_context_usage_is_retained_across_model_changes(code):
+async @pytest.mark.tier1
+def test_context_usage_is_retained_across_model_changes(code):
     service, harness, _ = code
     harness.configurations["provider/other"] = "other"
     session = await session_for(code)
@@ -1756,7 +1806,8 @@ async def test_context_usage_is_retained_across_model_changes(code):
 
 
 @pytest.mark.asyncio
-async def test_resumed_context_usage_is_accepted_after_the_next_run_is_admitted(code):
+async @pytest.mark.tier1
+def test_resumed_context_usage_is_accepted_after_the_next_run_is_admitted(code):
     service, harness, _ = code
     session = await session_for(code)
     await service.send(
@@ -1796,7 +1847,8 @@ async def test_resumed_context_usage_is_accepted_after_the_next_run_is_admitted(
 
 
 @pytest.mark.asyncio
-async def test_catalog_replacement_is_limited_to_selected_entry_and_session(code):
+async @pytest.mark.tier1
+def test_catalog_replacement_is_limited_to_selected_entry_and_session(code):
     service, harness, _ = code
     harness.configurations["provider/other"] = "other-1"
     session = await session_for(code)
@@ -1838,7 +1890,8 @@ async def test_catalog_replacement_is_limited_to_selected_entry_and_session(code
 
 
 @pytest.mark.asyncio
-async def test_cancelled_http_admission_still_commits_and_executes_once(tmp_path):
+async @pytest.mark.tier1
+def test_cancelled_http_admission_still_commits_and_executes_once(tmp_path):
     committed = asyncio.Event()
     release = asyncio.Event()
 
@@ -1888,7 +1941,8 @@ async def test_cancelled_http_admission_still_commits_and_executes_once(tmp_path
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("trigger", ["timer", "size", "complete", "detail"])
-async def test_buffer_staging_and_each_flush_preserve_commit_and_observer_order(
+async @pytest.mark.tier1
+def test_buffer_staging_and_each_flush_preserve_commit_and_observer_order(
     code, monkeypatch, flush_timer, trigger
 ):
     service, harness, _ = code
@@ -1951,7 +2005,8 @@ async def test_buffer_staging_and_each_flush_preserve_commit_and_observer_order(
 
 
 @pytest.mark.asyncio
-async def test_failed_terminal_bundle_retains_committed_records_and_staged_output(
+async @pytest.mark.tier1
+def test_failed_terminal_bundle_retains_committed_records_and_staged_output(
     code, monkeypatch, flush_timer
 ):
     service, harness, _ = code
@@ -2008,7 +2063,8 @@ async def test_failed_terminal_bundle_retains_committed_records_and_staged_outpu
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("fail", [False, True])
-async def test_review_liveness_flush_includes_pending_output_and_keeps_staging_version(
+async @pytest.mark.tier1
+def test_review_liveness_flush_includes_pending_output_and_keeps_staging_version(
     code, monkeypatch, flush_timer, fail
 ):
     service, harness, _ = code
@@ -2080,7 +2136,8 @@ async def test_review_liveness_flush_includes_pending_output_and_keeps_staging_v
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("native_exists", [False, True])
-async def test_startup_reconciles_persisted_deletion_without_another_native_delete(
+async @pytest.mark.tier1
+def test_startup_reconciles_persisted_deletion_without_another_native_delete(
     code, native_exists
 ):
     service, harness, directory = code
@@ -2113,7 +2170,8 @@ async def test_startup_reconciles_persisted_deletion_without_another_native_dele
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("may_have_input", [False, True])
-async def test_missing_native_history_is_recreated_only_before_possible_input(
+async @pytest.mark.tier1
+def test_missing_native_history_is_recreated_only_before_possible_input(
     code, may_have_input
 ):
     service, harness, directory = code
@@ -2153,7 +2211,8 @@ async def test_missing_native_history_is_recreated_only_before_possible_input(
 
 
 @pytest.mark.asyncio
-async def test_cancelled_close_waiter_does_not_cancel_owned_shutdown(code, monkeypatch):
+async @pytest.mark.tier1
+def test_cancelled_close_waiter_does_not_cancel_owned_shutdown(code, monkeypatch):
     service, harness, _ = code
     session = await idle_native(code)
     connection = harness.connections[0]

@@ -1,5 +1,8 @@
 from luicode.core.reasoning import ReasoningEffort, ReasoningPolicy
 from luicode.providers.openai_chat.reasoning import (
+
+@pytest.mark.xdist_group("providers_openai_chat")
+
     ChatTemplateReasoning,
     LlamaCppReasoning,
     NamedEffortReasoning,

@@ -21,7 +21,8 @@ from luicode.runtime.code_sessions_sqlite import SQLiteCodeStore
 
 
 @pytest.mark.asyncio
-async def test_cancelled_initialization_drains_thread_before_releasing_owner_lock(
+async @pytest.mark.tier1
+def test_cancelled_initialization_drains_thread_before_releasing_owner_lock(
     tmp_path,
 ):
     entered = threading.Event()
@@ -56,7 +57,8 @@ async def test_cancelled_initialization_drains_thread_before_releasing_owner_loc
 
 
 @pytest.mark.asyncio
-async def test_store_has_one_process_owner_and_can_reopen_after_close(tmp_path):
+async @pytest.mark.tier1
+def test_store_has_one_process_owner_and_can_reopen_after_close(tmp_path):
     first = SQLiteCodeStore(tmp_path / "code.db", tmp_path / "code.lock")
     second = SQLiteCodeStore(tmp_path / "code.db", tmp_path / "code.lock")
     await first.start()
@@ -70,7 +72,8 @@ async def test_store_has_one_process_owner_and_can_reopen_after_close(tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_reused_item_id_cannot_overwrite_another_session(tmp_path):
+async @pytest.mark.tier1
+def test_reused_item_id_cannot_overwrite_another_session(tmp_path):
     store = SQLiteCodeStore(tmp_path / "code.db", tmp_path / "code.lock")
     await store.start()
     try:
@@ -136,7 +139,8 @@ async def _session(store):
 
 
 @pytest.mark.asyncio
-async def test_mode_and_original_defaults_survive_restart_and_cannot_be_rewritten(
+async @pytest.mark.tier1
+def test_mode_and_original_defaults_survive_restart_and_cannot_be_rewritten(
     store, tmp_path
 ):
     session = await _session(store)
@@ -171,7 +175,8 @@ async def test_mode_and_original_defaults_survive_restart_and_cannot_be_rewritte
 
 
 @pytest.mark.asyncio
-async def test_context_usage_progress_and_settings_use_existing_session_writes(
+async @pytest.mark.tier1
+def test_context_usage_progress_and_settings_use_existing_session_writes(
     store,
 ):
     session = await _session(store)
@@ -194,7 +199,8 @@ async def test_context_usage_progress_and_settings_use_existing_session_writes(
 
 
 @pytest.mark.asyncio
-async def test_mode_is_guarded_by_sqlite_busy_and_run_immutability(store):
+async @pytest.mark.tier1
+def test_mode_is_guarded_by_sqlite_busy_and_run_immutability(store):
     session, run = await _admit(store, await _session(store))
     with pytest.raises(CodeConflictError):
         await store.update_settings(
@@ -212,7 +218,8 @@ async def test_mode_is_guarded_by_sqlite_busy_and_run_immutability(store):
 
 
 @pytest.mark.asyncio
-async def test_version_one_database_gains_mode_without_losing_history(store, tmp_path):
+async @pytest.mark.tier1
+def test_version_one_database_gains_mode_without_losing_history(store, tmp_path):
     session, run = await _admit(store, await _session(store))
     items = await store.items(session.id, None, None)
     await store.close()
@@ -243,7 +250,8 @@ async def test_version_one_database_gains_mode_without_losing_history(store, tmp
 
 
 @pytest.mark.asyncio
-async def test_version_two_database_gains_nullable_context_usage(store, tmp_path):
+async @pytest.mark.tier1
+def test_version_two_database_gains_nullable_context_usage(store, tmp_path):
     session = await _session(store)
     await store.close()
     with closing(sqlite3.connect(tmp_path / "code.db")) as connection, connection:
@@ -269,7 +277,8 @@ async def test_version_two_database_gains_nullable_context_usage(store, tmp_path
 
 
 @pytest.mark.asyncio
-async def test_admission_is_atomic_and_idempotent(store):
+async @pytest.mark.tier1
+def test_admission_is_atomic_and_idempotent(store):
     session = await _session(store)
     results = await asyncio.gather(
         _admit(store, session), _admit(store, session), return_exceptions=True
@@ -303,7 +312,8 @@ async def test_admission_is_atomic_and_idempotent(store):
 
 
 @pytest.mark.asyncio
-async def test_schema_rejects_second_active_run_and_cross_session_item_link(
+async @pytest.mark.tier1
+def test_schema_rejects_second_active_run_and_cross_session_item_link(
     store, tmp_path
 ):
     session, run = await _admit(store, await _session(store))
@@ -336,7 +346,8 @@ async def test_schema_rejects_second_active_run_and_cross_session_item_link(
 
 
 @pytest.mark.asyncio
-async def test_prompt_claim_and_settings_are_guarded_in_storage(store):
+async @pytest.mark.tier1
+def test_prompt_claim_and_settings_are_guarded_in_storage(store):
     session, run = await _admit(store, await _session(store))
     await store.save_progress(
         session, session.revision, run=run.model_copy(update={"status": "completed"})
@@ -403,7 +414,8 @@ async def test_prompt_claim_and_settings_are_guarded_in_storage(store):
 
 
 @pytest.mark.asyncio
-async def test_recovered_old_output_pages_with_its_original_run_outcome(store):
+async @pytest.mark.tier1
+def test_recovered_old_output_pages_with_its_original_run_outcome(store):
     session, old = await _admit(store, await _session(store))
     old = old.model_copy(update={"status": "failed", "error": "first failed"})
     await store.save_progress(session, session.revision, run=old)
@@ -427,7 +439,8 @@ async def test_recovered_old_output_pages_with_its_original_run_outcome(store):
 
 
 @pytest.mark.asyncio
-async def test_prompt_entry_and_form_are_atomic_and_linked_in_storage(store, tmp_path):
+async @pytest.mark.tier1
+def test_prompt_entry_and_form_are_atomic_and_linked_in_storage(store, tmp_path):
     session, run = await _admit(store, await _session(store))
     prompt = CodePrompt(
         id=str(uuid.uuid4()),
@@ -579,7 +592,8 @@ async def _legacy_prompt_database(store, path):
 
 
 @pytest.mark.asyncio
-async def test_legacy_prompts_migrate_once_to_run_ends_without_resequencing(
+async @pytest.mark.tier1
+def test_legacy_prompts_migrate_once_to_run_ends_without_resequencing(
     store, tmp_path
 ):
     path = tmp_path / "code.db"
@@ -624,7 +638,8 @@ async def test_legacy_prompts_migrate_once_to_run_ends_without_resequencing(
 
 
 @pytest.mark.asyncio
-async def test_failed_prompt_migration_rolls_back_items_schema_and_version(
+async @pytest.mark.tier1
+def test_failed_prompt_migration_rolls_back_items_schema_and_version(
     store, tmp_path
 ):
     path = tmp_path / "code.db"

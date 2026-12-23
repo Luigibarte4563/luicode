@@ -9,6 +9,9 @@ from luicode.config.provider_catalog import GROQ_DEFAULT_BASE
 from luicode.providers.groq import GroqProvider
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
+
+@pytest.mark.xdist_group("providers_groq")
+
     SDKStreamDouble,
     immediate_admission,
     make_provider_config,

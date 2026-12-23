@@ -17,6 +17,9 @@ from luicode.core.openai_responses import OpenAIResponsesRequest
 from luicode.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
 from luicode.providers.endpoint_types import HttpEndpoint
 from luicode.providers.openai_chat import (
+
+@pytest.mark.xdist_group("providers_endpoint_context")
+
     NO_REASONING,
     NamedEffortReasoning,
     OpenAIChatProfile,

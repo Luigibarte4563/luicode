@@ -10,6 +10,9 @@ from unittest.mock import AsyncMock
 import pytest
 
 from luicode.application.connected_accounts import (
+
+@pytest.mark.xdist_group("providers_github_copilot")
+
     ConnectedAccountLoginMode,
     ConnectedAccountState,
 )

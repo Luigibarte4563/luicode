@@ -5,6 +5,9 @@ import pytest
 from luicode.application.model_metadata import ProviderModelInfo
 from luicode.core.model_capabilities import ModelInputModality
 from luicode.providers.model_listing import (
+
+@pytest.mark.xdist_group("providers_general")
+
     ModelListResponseError,
     RequiredPathValues,
     extract_openai_model_infos,

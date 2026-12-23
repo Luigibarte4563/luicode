@@ -2,8 +2,10 @@
 
 import subprocess
 import sys
+import pytest
 
 
+@pytest.mark.tier1
 def test_api_import_does_not_acquire_tiktoken_encoding() -> None:
     script = """
 import os

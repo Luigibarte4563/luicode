@@ -15,6 +15,9 @@ import pytest
 
 from luicode.core.failures import ExecutionFailure, FailureKind
 from luicode.providers.admission import (
+
+@pytest.mark.xdist_group("providers_provider_admission")
+
     UPSTREAM_TRANSIENT_TOTAL_ATTEMPTS,
     ProviderAdmissionController,
     ProviderAttempt,

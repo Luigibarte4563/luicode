@@ -10,6 +10,7 @@ import pytest
 
 @pytest.mark.skipif(os.name != "nt", reason="Windows PowerShell cache behavior")
 @pytest.mark.parametrize("shell_name", ["powershell", "pwsh"])
+@pytest.mark.tier1
 def test_powershell_module_cache_does_not_leak_into_working_directory(
     tmp_path: Path, shell_name: str, powershell_module_paths
 ) -> None:

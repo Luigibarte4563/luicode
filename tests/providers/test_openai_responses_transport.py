@@ -15,6 +15,9 @@ from luicode.application.errors import InvalidRequestError
 from luicode.core.anthropic import ReasoningReplayMode
 from luicode.core.anthropic.models import MessagesRequest
 from luicode.core.anthropic.stream_contracts import (
+
+@pytest.mark.xdist_group("providers_openai_responses")
+
     assert_anthropic_stream_contract,
     parse_sse_text,
     text_content,

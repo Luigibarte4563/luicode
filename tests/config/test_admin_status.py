@@ -1,4 +1,5 @@
 from luicode.config.admin.manifest import FIELD_BY_KEY
+import pytest
 from luicode.config.admin.state import ConfigValueState
 from luicode.config.admin.status import provider_config_status
 from luicode.config.provider_catalog import PROVIDER_CATALOG
@@ -20,6 +21,7 @@ def _provider_status(
     )
 
 
+@pytest.mark.tier1
 def test_remote_status_exposes_ordered_configuration_targets() -> None:
     missing = _provider_status(
         "nvidia_nim",
@@ -49,6 +51,7 @@ def test_remote_status_exposes_ordered_configuration_targets() -> None:
     assert "configuration" not in configured
 
 
+@pytest.mark.tier1
 def test_multi_field_status_preserves_catalog_order_and_first_missing_target() -> None:
     status = _provider_status(
         "cloudflare",
@@ -66,6 +69,7 @@ def test_multi_field_status_preserves_catalog_order_and_first_missing_target() -
     assert status["missing_configuration_keys"] == ["CLOUDFLARE_ACCOUNT_ID"]
 
 
+@pytest.mark.tier1
 def test_local_status_keeps_configuration_separate_from_reachability() -> None:
     missing = _provider_status(
         "lmstudio",
@@ -85,6 +89,7 @@ def test_local_status_keeps_configuration_separate_from_reachability() -> None:
     assert configured["missing_configuration_keys"] == []
 
 
+@pytest.mark.tier1
 def test_connected_accounts_have_no_configuration_navigation_contract() -> None:
     status = _provider_status("openai", {})
 
@@ -93,6 +98,7 @@ def test_connected_accounts_have_no_configuration_navigation_contract() -> None:
     assert "missing_configuration_keys" not in status
 
 
+@pytest.mark.tier1
 def test_openai_api_key_card_is_independent_of_chatgpt_connection() -> None:
     missing = _provider_status("openai_api", {})
     configured = _provider_status(
@@ -110,6 +116,7 @@ def test_openai_api_key_card_is_independent_of_chatgpt_connection() -> None:
     )
 
 
+@pytest.mark.tier1
 def test_every_catalog_configuration_attribute_has_an_admin_field() -> None:
     for descriptor in PROVIDER_CATALOG.values():
         for settings_attr in descriptor.configuration_attrs():
@@ -118,6 +125,7 @@ def test_every_catalog_configuration_attribute_has_an_admin_field() -> None:
             ), settings_attr
 
 
+@pytest.mark.tier1
 def test_provider_modals_include_optional_settings_and_shared_credentials() -> None:
     statuses = {status["provider_id"]: status for status in provider_config_status({})}
     assert statuses["azure_openai"]["settings_keys"] == [

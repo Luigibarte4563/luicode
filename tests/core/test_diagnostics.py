@@ -16,6 +16,7 @@ from luicode.core.diagnostics import (
 from luicode.core.failures import ExecutionFailure, FailureKind
 
 
+@pytest.mark.tier1
 def test_redaction_preserves_context_and_covers_recognizable_credentials() -> None:
     sanitized = redact_sensitive_error_text(
         '{"authorization":"Bearer AUTH_TOKEN","api_key":"sk-live-secret-key",'
@@ -29,6 +30,7 @@ def test_redaction_preserves_context_and_covers_recognizable_credentials() -> No
     )
 
 
+@pytest.mark.tier1
 def test_safe_exception_message_is_detailed_redacted_and_non_empty() -> None:
     assert (
         safe_exception_message(
@@ -42,6 +44,7 @@ def test_safe_exception_message_is_detailed_redacted_and_non_empty() -> None:
     assert format_user_error_preview(ValueError("x" * 500), max_len=20) == "x" * 20
 
 
+@pytest.mark.tier1
 def test_extract_upstream_error_detail_compacts_json_and_redacts_secrets() -> None:
     response = Response(
         status_code=400,
@@ -75,6 +78,7 @@ def test_extract_upstream_error_detail_compacts_json_and_redacts_secrets() -> No
     assert "TOKEN" not in repr(detail)
 
 
+@pytest.mark.tier1
 def test_attached_upstream_body_is_capped_after_redaction() -> None:
     assert ERROR_DETAIL_DISPLAY_CAP_BYTES == 16_384
     response = Response(
@@ -101,6 +105,7 @@ def test_attached_upstream_body_is_capped_after_redaction() -> None:
     assert f"truncated after {ERROR_DETAIL_DISPLAY_CAP_BYTES} bytes" in detail.body_text
 
 
+@pytest.mark.tier1
 def test_cause_chain_is_redacted_capped_and_has_safe_type_metadata() -> None:
     request = Request("POST", "https://provider.test/v1/messages")
     error = RuntimeError("provider connection failed")
@@ -123,6 +128,7 @@ def test_cause_chain_is_redacted_capped_and_has_safe_type_metadata() -> None:
     )
 
 
+@pytest.mark.tier1
 def test_execution_failure_format_uses_semantic_category_and_request_id() -> None:
     failure = ExecutionFailure(
         kind=FailureKind.INVALID_REQUEST,

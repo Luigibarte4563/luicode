@@ -14,6 +14,9 @@ from luicode.core.anthropic.models import Message, MessagesRequest
 from luicode.core.anthropic.stream_contracts import parse_sse_text
 from luicode.providers.base import ProviderConfig
 from luicode.providers.cloudflare import (
+
+@pytest.mark.xdist_group("providers_cloudflare")
+
     CloudflareProvider,
     cloudflare_ai_base_url,
 )

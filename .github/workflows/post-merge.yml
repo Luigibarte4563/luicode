@@ -30,6 +30,75 @@ concurrency:
   queue: max
 
 jobs:
+  # Determine test tier and changed files
+  determine-tier:
+    name: Determine test tier and changed files
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      tier: ${{ steps.tier.outputs.tier }}
+      is-release: ${{ steps.tier.outputs.is-release }}
+      changed-files: ${{ steps.changes.outputs.files }}
+      test-groups: ${{ steps.changes.outputs.test-groups }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2  # Need HEAD and HEAD~1 for diff
+
+      - name: Check if release commit
+        id: tier
+        run: |
+          SUBJECT=$(git log -1 --pretty=%s)
+          if echo "$SUBJECT" | grep -qE '^(patch|minor|major):'; then
+            echo "tier=full" >> $GITHUB_OUTPUT
+            echo "is-release=true" >> $GITHUB_OUTPUT
+          else
+            echo "tier=fast" >> $GITHUB_OUTPUT
+            echo "is-release=false" >> $GITHUB_OUTPUT
+          fi
+          echo "Commit subject: $SUBJECT"
+          echo "Test tier: ${{ steps.tier.outputs.tier }}"
+
+      - name: Detect changed files and map to test groups
+        id: changes
+        run: |
+          # Get list of changed files since last commit
+          CHANGED=$(git diff --name-only HEAD~1 HEAD)
+
+          # Map changed files to test groups
+          TEST_GROUPS=()
+
+          # Check each group
+          echo "$CHANGED" | grep -qE '^tests/providers/' && TEST_GROUPS+=("providers")
+          echo "$CHANGED" | grep -qE '^tests/(api|core)/' && TEST_GROUPS+=("core")
+          echo "$CHANGED" | grep -qE '^tests/(application|config|contracts|harnesses|installers|runtime|scripts)/' && TEST_GROUPS+=("rest")
+
+          # Also check source files that map to test groups
+          echo "$CHANGED" | grep -qE '^src/luicode/providers/' && TEST_GROUPS+=("providers")
+          echo "$CHANGED" | grep -qE '^src/luicode/(api|core)/' && TEST_GROUPS+=("core")
+          echo "$CHANGED" | grep -qE '^src/luicode/(application|config|contracts|harnesses|installers|runtime|scripts)/' && TEST_GROUPS+=("rest")
+
+          # Deduplicate
+          TEST_GROUPS=$(printf '%s\n' "${TEST_GROUPS[@]}" | sort -u | paste -sd "," -)
+
+          # If no specific groups changed (e.g., docs, CI), run all
+          if [ -z "$TEST_GROUPS" ]; then
+            TEST_GROUPS="providers,core,rest"
+          fi
+
+          echo "Changed files:"
+          echo "$CHANGED" | sed 's/^/  /'
+          echo "Test groups to run: $TEST_GROUPS"
+
+          echo "files<<EOF" >> $GITHUB_OUTPUT
+          echo "$CHANGED" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+          echo "test-groups=$TEST_GROUPS" >> $GITHUB_OUTPUT
+
   warm-dependency-cache:
     name: Warm dependency cache (${{ matrix.os }})
     if: github.ref == 'refs/heads/main'
@@ -94,15 +163,26 @@ jobs:
           path: ${{ steps.environment.outputs.dependencies-path }}
           key: ${{ steps.environment.outputs.dependencies-key }}
 
-  verify:
-    name: Verify the released commit
-    if: github.ref == 'refs/heads/main'
+      # Upload dependency cache as artifact for verify jobs to share
+      - name: Upload dependency artifact
+        if: steps.environment.outputs.dependencies-hit != 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: deps-cache-${{ matrix.runner }}-${{ github.sha }}
+          path: ${{ steps.environment.outputs.dependencies-path }}
+          retention-days: 1
+
+  verify-providers:
+    name: Verify providers tests (${{ needs.determine-tier.outputs.tier }})
+    needs: [determine-tier, warm-dependency-cache]
+    if: github.ref == 'refs/heads/main' && contains(needs.determine-tier.outputs.test-groups, 'providers')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
       contents: read
-    outputs:
-      publishable: ${{ steps.release.outputs.publishable }}
+    env:
+      TEST_TIER: ${{ needs.determine-tier.outputs.tier }}
+      IS_RELEASE: ${{ needs.determine-tier.outputs.is-release }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -122,13 +202,169 @@ jobs:
           version: ${{ env.CI_UV_VERSION }}
           enable-cache: false
 
+      # Download shared dependency cache
+      - name: Download dependency artifact
+        uses: actions/download-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: deps-cache-ubuntu-latest-${{ github.sha }}
+          path: ${{ runner.temp }}/luicode-uv-cache
+
       - name: Verify uv installation
         run: |
           uv --version
           command -v uv
 
-      - name: Run tests
-        run: uv run --locked pytest -q --tb=short
+      - name: Run providers tests
+        run: |
+          TIER_FLAG=""
+          if [ "$TEST_TIER" = "fast" ]; then
+            TIER_FLAG="-m tier1"
+          fi
+          uv run --locked pytest -n 2 --dist=loadgroup --durations=20 -q --tb=short $TIER_FLAG tests/providers
+
+      - name: Enforce duration budget (providers)
+        run: |
+          uv run --locked pytest -n 2 --dist=loadgroup --durations=0 -q --tb=short $TIER_FLAG tests/providers 2>&1 | \
+            tee pytest-output.txt | tail -30
+          uv run python scripts/duration_budget.py --group providers < pytest-output.txt
+
+  verify-core:
+    name: Verify core tests (${{ needs.determine-tier.outputs.tier }})
+    needs: [determine-tier, warm-dependency-cache]
+    if: github.ref == 'refs/heads/main' && contains(needs.determine-tier.outputs.test-groups, 'core')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      TEST_TIER: ${{ needs.determine-tier.outputs.tier }}
+      IS_RELEASE: ${{ needs.determine-tier.outputs.is-release }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Set up CI environment
+        uses: ./.github/actions/ci-environment
+        with:
+          uv-version: ${{ env.CI_UV_VERSION }}
+          runner-label: ubuntu-latest
+          prepare-node: "true"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
+        with:
+          version: ${{ env.CI_UV_VERSION }}
+          enable-cache: false
+
+      - name: Download dependency artifact
+        uses: actions/download-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: deps-cache-ubuntu-latest-${{ github.sha }}
+          path: ${{ runner.temp }}/luicode-uv-cache
+
+      - name: Verify uv installation
+        run: |
+          uv --version
+          command -v uv
+
+      - name: Run core tests
+        run: |
+          TIER_FLAG=""
+          if [ "$TEST_TIER" = "fast" ]; then
+            TIER_FLAG="-m tier1"
+          fi
+          uv run --locked pytest -n 2 --dist=loadgroup --durations=20 -q --tb=short $TIER_FLAG tests/api tests/core
+
+      - name: Enforce duration budget (core)
+        run: |
+          uv run --locked pytest -n 2 --dist=loadgroup --durations=0 -q --tb=short $TIER_FLAG tests/api tests/core 2>&1 | \
+            tee pytest-output.txt | tail -30
+          uv run python scripts/duration_budget.py --group core < pytest-output.txt
+
+  verify-rest:
+    name: Verify remaining tests (${{ needs.determine-tier.outputs.tier }})
+    needs: [determine-tier, warm-dependency-cache]
+    if: github.ref == 'refs/heads/main' && contains(needs.determine-tier.outputs.test-groups, 'rest')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      TEST_TIER: ${{ needs.determine-tier.outputs.tier }}
+      IS_RELEASE: ${{ needs.determine-tier.outputs.is-release }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Set up CI environment
+        uses: ./.github/actions/ci-environment
+        with:
+          uv-version: ${{ env.CI_UV_VERSION }}
+          runner-label: ubuntu-latest
+          prepare-node: "true"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
+        with:
+          version: ${{ env.CI_UV_VERSION }}
+          enable-cache: false
+
+      - name: Download dependency artifact
+        uses: actions/download-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: deps-cache-ubuntu-latest-${{ github.sha }}
+          path: ${{ runner.temp }}/luicode-uv-cache
+
+      - name: Verify uv installation
+        run: |
+          uv --version
+          command -v uv
+
+      - name: Run remaining tests
+        run: |
+          TIER_FLAG=""
+          if [ "$TEST_TIER" = "fast" ]; then
+            TIER_FLAG="-m tier1"
+          fi
+          uv run --locked pytest -n 2 --dist=loadgroup --durations=20 -q --tb=short $TIER_FLAG tests/application tests/config tests/contracts tests/harnesses tests/installers tests/runtime tests/scripts
+
+      - name: Enforce duration budget (rest)
+        run: |
+          uv run --locked pytest -n 2 --dist=loadgroup --durations=0 -q --tb=short $TIER_FLAG tests/application tests/config tests/contracts tests/harnesses tests/installers tests/runtime tests/scripts 2>&1 | \
+            tee pytest-output.txt | tail -30
+          uv run python scripts/duration_budget.py --group rest < pytest-output.txt
+
+  verify-release:
+    name: Decide whether commit is releasable
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      publishable: ${{ steps.release.outputs.publishable }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Set up CI environment
+        uses: ./.github/actions/ci-environment
+        with:
+          uv-version: ${{ env.CI_UV_VERSION }}
+          runner-label: ubuntu-latest
+          lookup-only: "true"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
+        with:
+          version: ${{ env.CI_UV_VERSION }}
+          enable-cache: false
 
       # Only a qualifying subject touching a release path publishes. Deciding it
       # here means an ordinary push never opens a pypi deployment to approve.
@@ -156,8 +392,8 @@ jobs:
 
   publish:
     name: Publish to PyPI
-    needs: verify
-    if: github.ref == 'refs/heads/main' && needs.verify.outputs.publishable == 'true'
+    needs: [verify-providers, verify-core, verify-rest, verify-release]
+    if: github.ref == 'refs/heads/main' && needs.verify-release.outputs.publishable == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: pypi
@@ -177,6 +413,12 @@ jobs:
           runner-label: ubuntu-latest
           lookup-only: "true"
           sync-dependencies: "false"
+
+      - name: Download dependency artifact
+        uses: actions/download-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: deps-cache-ubuntu-latest-${{ github.sha }}
+          path: ${{ runner.temp }}/luicode-uv-cache
 
       - name: Publish release
         env:

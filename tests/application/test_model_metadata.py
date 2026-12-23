@@ -4,6 +4,7 @@ from luicode.application.model_metadata import ProviderModelInfo
 from luicode.core.model_capabilities import ModelInputModality
 
 
+@pytest.mark.tier1
 def test_provider_model_info_preserves_capabilities_when_identity_is_replaced() -> None:
     info = ProviderModelInfo(
         model_id="vendor/model",

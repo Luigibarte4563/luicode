@@ -6,6 +6,7 @@ from luicode.application.usage.pricing import ModelPrice, PriceTable
 from luicode.config.paths import config_dir_path
 
 
+@pytest.mark.tier1
 def test_price_table_bundled():
     """Test that bundled prices are loaded."""
     table = PriceTable()
@@ -21,6 +22,7 @@ def test_price_table_bundled():
     assert price.source == "bundled"
 
 
+@pytest.mark.tier1
 def test_price_table_free_provider():
     """Test that free/local providers return $0 price."""
     table = PriceTable()
@@ -35,6 +37,7 @@ def test_price_table_free_provider():
     assert price.source == "bundled"
 
 
+@pytest.mark.tier1
 def test_price_table_missing_model():
     """Test that missing models return None."""
     table = PriceTable()
@@ -46,6 +49,7 @@ def test_price_table_missing_model():
     assert price is None
 
 
+@pytest.mark.tier1
 def test_price_calculation():
     """Test cost calculation."""
     table = PriceTable()
@@ -63,6 +67,8 @@ def test_price_calculation():
     assert source == "bundled"
 
 
+@pytest.mark.tier1
+@pytest.mark.tier1
 def test_price_calculation_free():
     """Test cost calculation for free provider."""
     table = PriceTable()
@@ -75,6 +81,8 @@ def test_price_calculation_free():
     assert source == "bundled"
 
 
+@pytest.mark.tier1
+@pytest.mark.tier1
 def test_price_calculation_unknown():
     """Test cost calculation for unknown model."""
     table = PriceTable()
@@ -87,6 +95,7 @@ def test_price_calculation_unknown():
     assert source == "unknown"
 
 
+@pytest.mark.tier1
 def test_override_persistence(tmp_path: Path):
     """Test that user overrides work in memory."""
     # Ensure clean state by removing override file
@@ -147,6 +156,7 @@ def test_override_persistence(tmp_path: Path):
         override_path.unlink()
 
 
+@pytest.mark.tier1
 def test_bundled_table_is_package_data():
     """Guard the wheel-packaging bug: pricing.toml must live inside the package."""
     from importlib import resources
@@ -160,6 +170,7 @@ def test_bundled_table_is_package_data():
     assert PRICE_TABLE.get_price("anthropic", "claude-3-5-sonnet-20241022") is not None
 
 
+@pytest.mark.tier1
 def test_wildcard_pricing():
     """Test wildcard (*) pricing for provider."""
     table = PriceTable()

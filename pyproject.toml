@@ -136,7 +136,9 @@ skip-magic-trailing-comma = false
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
-addopts = "-n auto --dist=worksteal"
+# Default: use 2 workers (matches GitHub ubuntu-latest 2 vCPUs), loadgroup for better balance
+# Workflow overrides with explicit -n 2 --dist=loadgroup
+addopts = "-n 2 --dist=loadgroup"
 filterwarnings = [
     "error",
     # Starlette's test client uses this deprecated alias, including in 1.6.0.
@@ -152,6 +154,11 @@ markers = [
     "contract: deterministic feature contract checks",
     "smoke_target(name): route a smoke test behind LUICODE_SMOKE_TARGETS",
     "xdist_group(name): group smoke provider items under pytest-xdist --dist=loadgroup",
+    "tier1: Fast unit tests (<1s each) - run on every push",
+    "tier2: Integration tests (1-10s) - run on PR/merge",
+    "tier3: Slow/E2E tests (>10s) - run nightly or on release",
+    "requires_network: Tests needing external services",
+    "requires_docker: Tests needing containers",
 ]
 
 [tool.ty.environment]

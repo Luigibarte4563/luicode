@@ -14,6 +14,7 @@ from luicode.runtime import native_folder_dialog as native
         (1, "", "Gtk-WARNING: optional theme is missing", None),
     ],
 )
+@pytest.mark.tier1
 def test_linux_selection_preserves_paths_and_normal_cancel(
     monkeypatch, status, output, diagnostic, expected
 ):
@@ -41,6 +42,7 @@ def test_linux_selection_preserves_paths_and_normal_cancel(
         "Could not connect to display",
     ],
 )
+@pytest.mark.tier1
 def test_linux_display_failure_is_not_user_cancellation(monkeypatch, diagnostic):
     monkeypatch.setattr(native.shutil, "which", lambda _tool: "/usr/bin/zenity")
     monkeypatch.setattr(
@@ -54,6 +56,7 @@ def test_linux_display_failure_is_not_user_cancellation(monkeypatch, diagnostic)
         native._linux(None)
 
 
+@pytest.mark.tier1
 def test_linux_uses_installed_kdialog_or_reports_missing_tools(monkeypatch):
     monkeypatch.setattr(
         native.shutil,
@@ -74,6 +77,7 @@ def test_linux_uses_installed_kdialog_or_reports_missing_tools(monkeypatch):
         native._linux(None)
 
 
+@pytest.mark.tier1
 def test_macos_passes_the_hint_as_data_and_preserves_path_characters(monkeypatch):
     hint = '/tmp/quotes " and spaces'
 
@@ -87,6 +91,7 @@ def test_macos_passes_the_hint_as_data_and_preserves_path_characters(monkeypatch
 
 
 @pytest.mark.parametrize("selection", ["", "C:/Projects/café"])
+@pytest.mark.tier1
 def test_windows_destroys_hidden_parent_after_selection(monkeypatch, selection):
     calls = []
     monkeypatch.setattr(native, "enable_dpi_awareness", lambda: calls.append("scaling"))
@@ -109,6 +114,7 @@ def test_windows_destroys_hidden_parent_after_selection(monkeypatch, selection):
     assert calls == ["scaling", "created", "hidden", "destroyed"]
 
 
+@pytest.mark.tier1
 def test_folder_hint_is_optional_and_checked_in_helper(tmp_path):
     assert native._initial_directory(str(tmp_path)) == str(tmp_path.resolve())
     assert native._initial_directory(str(tmp_path / "missing")) is None

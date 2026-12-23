@@ -19,6 +19,7 @@ from luicode.config.loader import ManagedConfigStore
 
 
 @pytest.mark.parametrize("schema", ["", "LUICODE_CONFIG_SCHEMA=1\n"])
+@pytest.mark.tier1
 def test_retired_models_repair_managed_config_once_preserving_unknowns(
     monkeypatch, tmp_path, schema
 ):
@@ -49,6 +50,7 @@ def test_retired_models_repair_managed_config_once_preserving_unknowns(
     assert (managed.read_bytes(), managed.stat().st_mtime_ns) == before
 
 
+@pytest.mark.tier1
 def test_retired_legacy_import_repairs_refs_without_importing_credentials(
     monkeypatch, tmp_path
 ):
@@ -62,6 +64,7 @@ def test_retired_legacy_import_repairs_refs_without_importing_credentials(
     assert legacy.read_text(encoding="utf-8") == original
 
 
+@pytest.mark.tier1
 def test_retirement_atomic_write_failure_preserves_managed_file(monkeypatch, tmp_path):
     managed, _ = _paths(monkeypatch, tmp_path)
     managed.parent.mkdir(parents=True)
@@ -87,6 +90,7 @@ def _paths(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> tuple[Path, Path]
     return managed, legacy
 
 
+@pytest.mark.tier1
 def test_pure_key_and_value_migrations_remain_available() -> None:
     migrated, changed = migrate_env_setting_in_text(
         "HF_TOKEN=legacy\n",
@@ -106,6 +110,7 @@ def test_pure_key_and_value_migrations_remain_available() -> None:
     assert migrated == "MODEL=opencode_zen/model\n"
 
 
+@pytest.mark.tier1
 def test_fresh_install_writes_only_schema_metadata(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -119,6 +124,7 @@ def test_fresh_install_writes_only_schema_metadata(
     }
 
 
+@pytest.mark.tier1
 def test_legacy_file_imports_only_recognized_values_and_is_untouched(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -138,6 +144,7 @@ def test_legacy_file_imports_only_recognized_values_and_is_untouched(
     assert legacy.read_text(encoding="utf-8") == original
 
 
+@pytest.mark.tier1
 def test_existing_managed_state_does_not_merge_legacy(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -154,6 +161,7 @@ def test_existing_managed_state_does_not_merge_legacy(
     assert "GROQ_API_KEY" not in values
 
 
+@pytest.mark.tier1
 def test_verified_checkout_imports_only_when_managed_and_legacy_are_absent(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -175,6 +183,7 @@ def test_verified_checkout_imports_only_when_managed_and_legacy_are_absent(
     assert checkout.read_text(encoding="utf-8") == original
 
 
+@pytest.mark.tier1
 def test_canonical_setting_wins_and_retired_key_is_removed(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -192,6 +201,7 @@ def test_canonical_setting_wins_and_retired_key_is_removed(
     assert "HF_TOKEN" not in values
 
 
+@pytest.mark.tier1
 def test_explicit_file_overlays_once_and_then_becomes_inert(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -215,6 +225,7 @@ def test_explicit_file_overlays_once_and_then_becomes_inert(
     assert explicit.read_text(encoding="utf-8") == "MODEL=groq/later\n"
 
 
+@pytest.mark.tier1
 def test_post_schema_invalid_explicit_path_is_never_dereferenced(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -229,6 +240,7 @@ def test_post_schema_invalid_explicit_path_is_never_dereferenced(
     assert result.changed is False
 
 
+@pytest.mark.tier1
 def test_pre_schema_invalid_explicit_path_fails_without_writing(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -240,6 +252,7 @@ def test_pre_schema_invalid_explicit_path_fails_without_writing(
     assert not managed.exists()
 
 
+@pytest.mark.tier1
 def test_pre_schema_malformed_explicit_file_fails_without_writing(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -255,6 +268,7 @@ def test_pre_schema_malformed_explicit_file_fails_without_writing(
     assert explicit.read_text(encoding="utf-8") == original
 
 
+@pytest.mark.tier1
 def test_explicit_managed_path_is_deduplicated(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -283,6 +297,7 @@ def test_explicit_managed_path_is_deduplicated(
         ),
     ],
 )
+@pytest.mark.tier1
 def test_auth_state_is_materialized_once(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
@@ -302,6 +317,7 @@ def test_auth_state_is_materialized_once(
     assert values.get("ANTHROPIC_AUTH_TOKEN") == token
 
 
+@pytest.mark.tier1
 def test_process_auth_flag_is_not_persisted(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -312,6 +328,7 @@ def test_process_auth_flag_is_not_persisted(
     assert "PROXY_AUTH_ENABLED" not in dotenv_values_from_file(managed)
 
 
+@pytest.mark.tier1
 def test_fresh_install_ignores_process_token(monkeypatch, tmp_path):
     managed, _ = _paths(monkeypatch, tmp_path)
     process = {"ANTHROPIC_AUTH_TOKEN": "process-secret"}
@@ -324,6 +341,7 @@ def test_fresh_install_ignores_process_token(monkeypatch, tmp_path):
     assert settings.proxy_auth_enabled is False
 
 
+@pytest.mark.tier1
 def test_only_managed_schema_marker_is_trusted(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -338,6 +356,7 @@ def test_only_managed_schema_marker_is_trusted(
     assert values["MODEL"] == "deepseek/imported"
 
 
+@pytest.mark.tier1
 def test_unknown_managed_assignments_survive_canonicalization(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -352,6 +371,7 @@ def test_unknown_managed_assignments_survive_canonicalization(
     assert values["MODEL"] == "deepseek/model"
 
 
+@pytest.mark.tier1
 def test_repeated_migration_is_byte_for_byte_idempotent(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -367,6 +387,7 @@ def test_repeated_migration_is_byte_for_byte_idempotent(
     assert managed.read_bytes() == first
 
 
+@pytest.mark.tier1
 def test_duplicate_recognized_assignments_collapse_to_last_value(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -383,6 +404,7 @@ def test_duplicate_recognized_assignments_collapse_to_last_value(
     assert managed.read_text(encoding="utf-8").count("MODEL=") == 1
 
 
+@pytest.mark.tier1
 def test_concurrent_loaders_produce_one_valid_managed_file(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -406,6 +428,7 @@ def test_concurrent_loaders_produce_one_valid_managed_file(
 
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX permissions")
+@pytest.mark.tier1
 def test_managed_config_is_owner_only_on_posix(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -416,6 +439,7 @@ def test_managed_config_is_owner_only_on_posix(
     assert managed.stat().st_mode & 0o777 == 0o600
 
 
+@pytest.mark.tier1
 def test_atomic_replace_failure_preserves_original(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -435,6 +459,7 @@ def test_atomic_replace_failure_preserves_original(
     assert list(managed.parent.glob("*.tmp")) == []
 
 
+@pytest.mark.tier1
 def test_newer_managed_schema_fails_closed(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

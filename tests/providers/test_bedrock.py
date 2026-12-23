@@ -10,6 +10,9 @@ from luicode.config.provider_catalog import BEDROCK_DEFAULT_BASE
 from luicode.providers.openai_chat import OpenAIChatProvider
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
+
+@pytest.mark.xdist_group("providers_bedrock")
+
     immediate_admission,
     make_provider_config,
     profiled_provider,

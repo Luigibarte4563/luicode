@@ -1,6 +1,9 @@
 import json
 
 from luicode.providers.openai_chat.stream_output import (
+
+@pytest.mark.xdist_group("providers_subagent")
+
     AnthropicChatStreamOutput,
 )
 from luicode.providers.openai_chat.tool_calls import (

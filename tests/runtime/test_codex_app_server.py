@@ -85,7 +85,8 @@ def factory_runtime():
 
 
 @pytest.mark.asyncio
-async def test_factory_open_preserves_setup_and_catalog_until_process_exit(
+async @pytest.mark.tier1
+def test_factory_open_preserves_setup_and_catalog_until_process_exit(
     tmp_path, factory_peer, factory_runtime
 ):
     env = dict(os.environ) | {
@@ -141,7 +142,8 @@ async def test_factory_open_preserves_setup_and_catalog_until_process_exit(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("failure", ["reject", "cancel"])
-async def test_factory_initialization_failure_reaps_before_catalog_cleanup(
+async @pytest.mark.tier1
+def test_factory_initialization_failure_reaps_before_catalog_cleanup(
     tmp_path, monkeypatch, factory_peer, factory_runtime, failure
 ):
     factory_peer.mode = "factory-fail" if failure == "reject" else "factory-wait"
@@ -174,7 +176,8 @@ async def test_factory_initialization_failure_reaps_before_catalog_cleanup(
 
 
 @pytest.mark.asyncio
-async def test_history_open_needs_no_luicode_setup_or_inventory(tmp_path, factory_peer):
+async @pytest.mark.tier1
+def test_history_open_needs_no_luicode_setup_or_inventory(tmp_path, factory_peer):
     runtime = MagicMock(spec=RequestRuntimePort)
     for name in (
         "current_settings",
@@ -199,7 +202,8 @@ async def test_history_open_needs_no_luicode_setup_or_inventory(tmp_path, factor
 
 
 @pytest.mark.asyncio
-async def test_child_warning_during_shutdown_allows_connection_replacement(
+async @pytest.mark.tier1
+def test_child_warning_during_shutdown_allows_connection_replacement(
     tmp_path, monkeypatch
 ):
     harness = FakeHarness()
@@ -290,7 +294,8 @@ async def test_child_warning_during_shutdown_allows_connection_replacement(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("profile", [None, {"id": "custom"}])
-async def test_complete_mode_overrides_restore_native_defaults(
+async @pytest.mark.tier1
+def test_complete_mode_overrides_restore_native_defaults(
     tmp_path, monkeypatch, profile
 ):
     defaults = {
@@ -359,7 +364,8 @@ async def test_complete_mode_overrides_restore_native_defaults(
 
 
 @pytest.mark.asyncio
-async def test_missing_native_permission_settings_rejects_thread_preparation(
+async @pytest.mark.tier1
+def test_missing_native_permission_settings_rejects_thread_preparation(
     tmp_path, monkeypatch
 ):
     native = CodexAppServer([], {}, str(tmp_path), AsyncMock())
@@ -395,7 +401,8 @@ async def connect(tmp_path, mode):
 
 
 @pytest.mark.asyncio
-async def test_jsonl_sink_preserves_usage_before_turn_completion(tmp_path):
+async @pytest.mark.tier1
+def test_jsonl_sink_preserves_usage_before_turn_completion(tmp_path):
     events = []
     usage_received = asyncio.Event()
     release_usage = asyncio.Event()
@@ -444,7 +451,8 @@ async def test_jsonl_sink_preserves_usage_before_turn_completion(tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_jsonl_large_unicode_events_can_precede_rpc_ack(tmp_path):
+async @pytest.mark.tier1
+def test_jsonl_large_unicode_events_can_precede_rpc_ack(tmp_path):
     native, events, completed, _ = await connect(tmp_path, "large")
     try:
         assert (await native.create_thread()).id == "native-1"
@@ -467,7 +475,8 @@ async def test_jsonl_large_unicode_events_can_precede_rpc_ack(tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_terminal_storage_failure_drains_the_native_dispatcher(
+async @pytest.mark.tier1
+def test_terminal_storage_failure_drains_the_native_dispatcher(
     tmp_path, monkeypatch
 ):
     harness = FakeHarness()
@@ -535,7 +544,8 @@ async def test_terminal_storage_failure_drains_the_native_dispatcher(
 
 
 @pytest.mark.asyncio
-async def test_server_rpc_during_start_preserves_numeric_zero_id(tmp_path):
+async @pytest.mark.tier1
+def test_server_rpc_during_start_preserves_numeric_zero_id(tmp_path):
     native, events, completed, prompted = await connect(tmp_path, "prompt")
     try:
         await native.create_thread()
@@ -558,7 +568,8 @@ async def test_server_rpc_during_start_preserves_numeric_zero_id(tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_cancelled_creation_waiter_retains_late_native_identity(tmp_path):
+async @pytest.mark.tier1
+def test_cancelled_creation_waiter_retains_late_native_identity(tmp_path):
     native, _, _, _ = await connect(tmp_path, "delayed-create")
     try:
         creation = asyncio.create_task(native.create_thread())
@@ -573,7 +584,8 @@ async def test_cancelled_creation_waiter_retains_late_native_identity(tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_eof_completes_pending_calls_and_cleanup(tmp_path):
+async @pytest.mark.tier1
+def test_eof_completes_pending_calls_and_cleanup(tmp_path):
     native, _, _, _ = await connect(tmp_path, "large")
     try:
         with pytest.raises(CodeUnavailableError):
@@ -585,7 +597,8 @@ async def test_eof_completes_pending_calls_and_cleanup(tmp_path):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("method", ["test/malformed", "test/malformed-flood"])
-async def test_malformed_frame_reports_closed_only_after_process_termination(
+async @pytest.mark.tier1
+def test_malformed_frame_reports_closed_only_after_process_termination(
     tmp_path, method
 ):
     closed = asyncio.Event()
@@ -620,7 +633,8 @@ async def test_malformed_frame_reports_closed_only_after_process_termination(
 
 
 @pytest.mark.asyncio
-async def test_spawned_agent_prompt_is_visible_in_its_registered_root_session(tmp_path):
+async @pytest.mark.tier1
+def test_spawned_agent_prompt_is_visible_in_its_registered_root_session(tmp_path):
     native, events, completed, prompted = await connect(tmp_path, "child-prompt")
     try:
         await native.create_thread()
@@ -643,7 +657,8 @@ async def test_spawned_agent_prompt_is_visible_in_its_registered_root_session(tm
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("reasoning", [True, False])
-async def test_turn_start_resets_sticky_effort_and_preserves_client_identity(
+async @pytest.mark.tier1
+def test_turn_start_resets_sticky_effort_and_preserves_client_identity(
     tmp_path, monkeypatch, reasoning
 ):
     async def receive(event):

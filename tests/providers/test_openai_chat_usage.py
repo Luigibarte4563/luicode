@@ -12,6 +12,9 @@ from openai.types.completion_usage import CompletionUsage, PromptTokensDetails
 from luicode.core.anthropic import ReasoningReplayMode
 from luicode.core.anthropic.models import MessagesRequest
 from luicode.core.anthropic.sse_aggregation import (
+
+@pytest.mark.xdist_group("providers_openai_chat")
+
     aggregate_anthropic_sse_to_message,
 )
 from luicode.core.anthropic.stream_contracts import parse_sse_text

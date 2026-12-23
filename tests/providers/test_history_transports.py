@@ -20,6 +20,9 @@ from luicode.core.openai_responses import OpenAIResponsesRequest
 from luicode.core.reasoning import ReasoningPolicy
 from luicode.providers.open_router import OpenRouterProvider
 from tests.application.test_execution import (
+
+@pytest.mark.xdist_group("providers_history")
+
     ControlledProvider,
     _routed_request,
     _target,

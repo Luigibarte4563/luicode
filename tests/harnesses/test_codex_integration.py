@@ -15,6 +15,7 @@ def operate(path, connected=None):
     )
 
 
+@pytest.mark.tier1
 def test_connect_disconnect_preserve_model_comments_and_other_providers(tmp_path):
     path = tmp_path / "config.toml"
     original = '# My preferences\nmodel = "my-choice" # Keep this\n\n[model_providers.other]\nname = "Other"\n'
@@ -41,6 +42,7 @@ def test_connect_disconnect_preserve_model_comments_and_other_providers(tmp_path
     assert '# My preferences\nmodel = "my-choice" # Keep this' in path.read_text()
 
 
+@pytest.mark.tier1
 def test_missing_file_noops_and_unset_model(tmp_path):
     path = tmp_path / "codex" / "config.toml"
     assert operate(path)["connected"] is False
@@ -58,6 +60,7 @@ def test_missing_file_noops_and_unset_model(tmp_path):
     assert path.stat().st_mtime_ns == before
 
 
+@pytest.mark.tier1
 def test_inline_tables_merge_without_losing_extra_values(tmp_path):
     path = tmp_path / "config.toml"
     path.write_text(
@@ -75,6 +78,7 @@ def test_inline_tables_merge_without_losing_extra_values(tmp_path):
     }
 
 
+@pytest.mark.tier1
 def test_manual_connection_ignores_model_and_display_name(tmp_path):
     path = tmp_path / "config.toml"
     path.write_text(
@@ -96,6 +100,7 @@ def test_manual_connection_ignores_model_and_display_name(tmp_path):
         '[model_providers.luicode]\nname = "Old"\n[other]\nkeep = true\n[model_providers.other]\nname = "Other"\n[model_providers.luicode.auth]\ncommand = "old"\n',
     ],
 )
+@pytest.mark.tier1
 def test_valid_table_layouts_can_be_updated(tmp_path, content):
     path = tmp_path / "config.toml"
     path.write_text(content)
@@ -127,6 +132,7 @@ def test_valid_table_layouts_can_be_updated(tmp_path, content):
         ("catalog.json", "another-catalog.json"),
     ],
 )
+@pytest.mark.tier1
 def test_changed_connection_fields_are_detected(tmp_path, old, new):
     path = tmp_path / "config.toml"
     operate(path, True)
@@ -136,6 +142,7 @@ def test_changed_connection_fields_are_detected(tmp_path, old, new):
     assert operate(path)["connected"] is False
 
 
+@pytest.mark.tier1
 def test_disconnect_keeps_global_selections_for_another_provider(tmp_path):
     path = tmp_path / "config.toml"
     operate(path, True)
@@ -161,6 +168,7 @@ def test_disconnect_keeps_global_selections_for_another_provider(tmp_path):
         '[model_providers.luicode]\nauth = "bad"',
     ],
 )
+@pytest.mark.tier1
 def test_invalid_documents_are_not_rewritten(tmp_path, content):
     path = tmp_path / "config.toml"
     path.write_text(content)
@@ -170,6 +178,7 @@ def test_invalid_documents_are_not_rewritten(tmp_path, content):
         assert path.read_text() == content
 
 
+@pytest.mark.tier1
 def test_atomic_failure_preserves_file_and_cleans_temp(tmp_path, monkeypatch):
     path = tmp_path / "config.toml"
     path.write_text('model = "keep"')
@@ -184,6 +193,7 @@ def test_atomic_failure_preserves_file_and_cleans_temp(tmp_path, monkeypatch):
     assert list(tmp_path.iterdir()) == [path]
 
 
+@pytest.mark.tier1
 def test_symlink_unicode_and_path_display(tmp_path):
     target = tmp_path / "actual.toml"
     target.write_text('model = "模型" # Keep 😀\n', encoding="utf-8")
@@ -202,6 +212,7 @@ def test_symlink_unicode_and_path_display(tmp_path):
     assert "# Keep 😀" in target.read_text(encoding="utf-8")
 
 
+@pytest.mark.tier1
 def test_native_config_path_honors_codex_home(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.delenv("CODEX_HOME", raising=False)

@@ -14,6 +14,9 @@ from luicode.core.anthropic.models import MessagesRequest
 from luicode.providers.model_listing import ModelListResponseError
 from luicode.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (
+
+@pytest.mark.xdist_group("providers_qwencloud")
+
     REASONING_OFF,
     REASONING_ON,
     immediate_admission,

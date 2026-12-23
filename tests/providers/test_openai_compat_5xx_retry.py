@@ -12,6 +12,9 @@ from luicode.core.failures import ExecutionFailure
 from luicode.providers.nvidia_nim import NvidiaNimProvider
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
+
+@pytest.mark.xdist_group("providers_general")
+
     SDKStreamDouble,
     immediate_admission,
     make_provider_config,

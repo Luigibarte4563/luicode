@@ -82,6 +82,7 @@ def validate(release, tmp_path):
     )
 
 
+@pytest.mark.tier1
 def test_complete_release_passes(release, tmp_path):
     result = validate(release, tmp_path)
     assert result.returncode == 0, result.stdout + result.stderr
@@ -92,6 +93,7 @@ def test_complete_release_passes(release, tmp_path):
     "suffix",
     ["assets/icon.png", "scripts/luicode-update.cmd", "entry_points.txt", "METADATA"],
 )
+@pytest.mark.tier1
 def test_missing_wheel_or_sdist_content_fails(release, tmp_path, archive, suffix):
     if archive == 2:
         suffix = {
@@ -107,6 +109,7 @@ def test_missing_wheel_or_sdist_content_fails(release, tmp_path, archive, suffix
     assert "missing" in result.stdout.lower()
 
 
+@pytest.mark.tier1
 def test_wrong_version_or_entrypoint_fails(release, tmp_path):
     release[1]["luicode-1.2.3.dist-info/entry_points.txt"] = (
         "[console_scripts]\nluicode-server=wrong:command\n"
@@ -116,6 +119,7 @@ def test_wrong_version_or_entrypoint_fails(release, tmp_path):
     assert "entry" in result.stdout.lower()
 
 
+@pytest.mark.tier1
 def test_mismatched_metadata_fails(release, tmp_path):
     release[2]["luicode-1.2.3/PKG-INFO"] = "Name: luicode\nVersion: 0.1.0\n"
     result = validate(release, tmp_path)

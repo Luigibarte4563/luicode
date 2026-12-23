@@ -1,4 +1,5 @@
 """Only effective edits, against saved settings, request credential validation."""
+import pytest
 
 from luicode.config.admin.persistence import (
     prepare_admin_update,
@@ -7,6 +8,7 @@ from luicode.config.admin.values import MASKED_SECRET
 from luicode.config.loader import ManagedConfigStore
 
 
+@pytest.mark.tier1
 def test_changed_keys_exclude_masks_noops_and_removals(monkeypatch):
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     store = ManagedConfigStore()
@@ -32,6 +34,7 @@ def test_changed_keys_exclude_masks_noops_and_removals(monkeypatch):
     assert changed.settings.groq_proxy == "http://localhost:8080"
 
 
+@pytest.mark.tier1
 def test_process_locked_key_is_not_a_change(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "process-key")
     store = ManagedConfigStore()

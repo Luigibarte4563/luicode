@@ -13,6 +13,9 @@ from luicode.core.failures import ExecutionFailure
 from luicode.core.openai_responses import OpenAIResponsesRequest
 from luicode.providers.admission import ProviderAdmissionController
 from luicode.providers.openai_chat import (
+
+@pytest.mark.xdist_group("providers_openai_chat")
+
     NO_REASONING,
     OpenAIChatBehavior,
     OpenAIChatProfile,

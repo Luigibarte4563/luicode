@@ -1,4 +1,5 @@
 """Tests for config/logging_config.py."""
+import pytest
 
 import json
 import logging
@@ -11,6 +12,7 @@ from luicode.config import logging_config
 from luicode.config.logging_config import configure_logging
 
 
+@pytest.mark.tier1
 def test_log_capture_does_not_feed_back_into_interception(caplog, capsys, monkeypatch):
     monkeypatch.setattr(logging.root, "handlers", [logging_config.InterceptHandler()])
     with caplog.at_level(logging.WARNING):
@@ -21,6 +23,7 @@ def test_log_capture_does_not_feed_back_into_interception(caplog, capsys, monkey
     assert "Logging error" not in capsys.readouterr().err
 
 
+@pytest.mark.tier1
 def test_configure_logging_creates_parent_directories(tmp_path) -> None:
     """Nested log path: parent directories are created before truncating."""
     log_file = tmp_path / "nested" / "dir" / "app.log"
@@ -28,6 +31,7 @@ def test_configure_logging_creates_parent_directories(tmp_path) -> None:
     assert log_file.is_file()
 
 
+@pytest.mark.tier1
 def test_configure_logging_writes_json_to_file(tmp_path):
     """configure_logging writes JSON lines to the specified file."""
     log_file = str(tmp_path / "test.log")
@@ -52,6 +56,7 @@ def test_configure_logging_writes_json_to_file(tmp_path):
         assert "text" in record or "message" in record or "record" in record
 
 
+@pytest.mark.tier1
 def test_configure_logging_idempotent(tmp_path):
     """configure_logging is idempotent - safe to call twice with force."""
     log_file = str(tmp_path / "test.log")
@@ -62,6 +67,7 @@ def test_configure_logging_idempotent(tmp_path):
     logger.info("After second configure")
 
 
+@pytest.mark.tier1
 def test_configure_logging_replaces_sink_when_path_changes(tmp_path):
     """A path-only restart switches destinations without truncating either file."""
     first_log = tmp_path / "first.log"
@@ -83,6 +89,7 @@ def test_configure_logging_replaces_sink_when_path_changes(tmp_path):
     assert "second destination" in second_text
 
 
+@pytest.mark.tier1
 def test_telegram_bot_token_redacted_in_message_field(tmp_path) -> None:
     log_file = str(tmp_path / "redact.log")
     configure_logging(log_file, force=True, verbose_third_party=False)
@@ -94,6 +101,7 @@ def test_telegram_bot_token_redacted_in_message_field(tmp_path) -> None:
     assert "bot<redacted>/" in text or "redacted" in text
 
 
+@pytest.mark.tier1
 def test_bearer_substring_redacted_in_log_file(tmp_path) -> None:
     log_file = str(tmp_path / "bearer.log")
     configure_logging(log_file, force=True, verbose_third_party=False)
@@ -105,6 +113,7 @@ def test_bearer_substring_redacted_in_log_file(tmp_path) -> None:
     assert "Bearer" in text
 
 
+@pytest.mark.tier1
 def test_noisy_third_party_loggers_quieted_when_not_verbose(tmp_path) -> None:
     log_file = str(tmp_path / "quiet.log")
     configure_logging(log_file, force=True, verbose_third_party=False)
@@ -116,6 +125,7 @@ def test_noisy_third_party_loggers_quieted_when_not_verbose(tmp_path) -> None:
     assert logging.getLogger("httpcore").level >= logging.WARNING
 
 
+@pytest.mark.tier1
 def test_noisy_third_party_loggers_reset_when_verbose(tmp_path) -> None:
     log_file = str(tmp_path / "verbose.log")
     configure_logging(log_file, force=True, verbose_third_party=True)
@@ -123,6 +133,7 @@ def test_noisy_third_party_loggers_reset_when_verbose(tmp_path) -> None:
     assert logging.getLogger("httpx").level == logging.NOTSET
 
 
+@pytest.mark.tier1
 def test_openai_request_payload_debug_requires_verbose_third_party(tmp_path) -> None:
     log_file = tmp_path / "openai.log"
     marker = "Request options: sensitive-prompt"
@@ -149,6 +160,7 @@ def test_openai_request_payload_debug_requires_verbose_third_party(tmp_path) -> 
     assert marker in log_file.read_text(encoding="utf-8")
 
 
+@pytest.mark.tier1
 def test_configure_logging_respects_level(tmp_path) -> None:
     """INFO level suppresses DEBUG messages from the file sink."""
     log_file = str(tmp_path / "level.log")
@@ -163,6 +175,7 @@ def test_configure_logging_respects_level(tmp_path) -> None:
     assert "should not appear" not in text
 
 
+@pytest.mark.tier1
 def test_configure_logging_defaults_to_info(tmp_path) -> None:
     """Customer default keeps lifecycle logs while suppressing debug diagnostics."""
     log_file = str(tmp_path / "default.log")
@@ -177,6 +190,7 @@ def test_configure_logging_defaults_to_info(tmp_path) -> None:
     assert "info message" in text
 
 
+@pytest.mark.tier1
 def test_file_sink_bounds_rotated_log_retention(tmp_path) -> None:
     """Five archives plus the active 50 MB file bound normal disk usage."""
     log_file = tmp_path / "bounded.log"
@@ -188,6 +202,7 @@ def test_file_sink_bounds_rotated_log_retention(tmp_path) -> None:
     assert add.call_args.kwargs["retention"] == 5
 
 
+@pytest.mark.tier1
 def test_configure_logging_handles_level_change_on_restart(tmp_path) -> None:
     """Restart with a different level replaces the sink without truncating."""
     log_file = str(tmp_path / "restart.log")
@@ -212,6 +227,7 @@ def test_configure_logging_handles_level_change_on_restart(tmp_path) -> None:
     assert "second info" in text
 
 
+@pytest.mark.tier1
 def test_configure_logging_skips_when_level_unchanged(tmp_path) -> None:
     """When level hasn't changed, the existing sink is reused."""
     log_file = str(tmp_path / "same.log")
@@ -229,6 +245,7 @@ def test_configure_logging_skips_when_level_unchanged(tmp_path) -> None:
     assert "second warning" in text
 
 
+@pytest.mark.tier1
 def test_configure_logging_updates_verbosity_on_same_level(tmp_path) -> None:
     """When verbose_third_party changes but level stays the same, third-party
     logger levels are updated without touching the file sink."""

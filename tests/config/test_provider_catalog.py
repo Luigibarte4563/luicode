@@ -9,6 +9,7 @@ from luicode.config.provider_catalog import (
 )
 
 
+@pytest.mark.tier1
 def test_provider_descriptors_are_immutable_values() -> None:
     descriptor = ProviderDescriptor(
         provider_id="local",
@@ -24,11 +25,13 @@ def test_provider_descriptors_are_immutable_values() -> None:
         descriptor.__setattr__("local", False)
 
 
+@pytest.mark.tier1
 def test_catalog_has_no_transport_metadata() -> None:
     assert "transport_type" not in ProviderDescriptor.__slots__
     assert "capabilities" not in ProviderDescriptor.__slots__
 
 
+@pytest.mark.tier1
 def test_catalog_local_assignments_are_exact() -> None:
     assert {
         provider_id
@@ -37,6 +40,7 @@ def test_catalog_local_assignments_are_exact() -> None:
     } == {"lmstudio", "llamacpp", "ollama"}
 
 
+@pytest.mark.tier1
 def test_ollama_cloud_is_remote_and_distinct_from_local_ollama() -> None:
     cloud = PROVIDER_CATALOG["ollama_cloud"]
     local = PROVIDER_CATALOG["ollama"]
@@ -47,6 +51,7 @@ def test_ollama_cloud_is_remote_and_distinct_from_local_ollama() -> None:
     assert local.credential_env is None
 
 
+@pytest.mark.tier1
 def test_provider_configuration_attrs_cover_multi_field_and_adc_providers() -> None:
     assert PROVIDER_CATALOG["azure_openai"].configuration_attrs() == (
         "azure_openai_api_key",
@@ -59,6 +64,7 @@ def test_provider_configuration_attrs_cover_multi_field_and_adc_providers() -> N
     assert PROVIDER_CATALOG["vertex"].configuration_attrs() == ("vertex_project_id",)
 
 
+@pytest.mark.tier1
 def test_every_provider_declares_its_configuration_boundary() -> None:
     assert all(
         descriptor.configuration_attrs()
@@ -68,6 +74,7 @@ def test_every_provider_declares_its_configuration_boundary() -> None:
     )
 
 
+@pytest.mark.tier1
 def test_openai_is_a_connected_account_without_api_key_configuration() -> None:
     descriptor = PROVIDER_CATALOG["openai"]
 
@@ -77,6 +84,7 @@ def test_openai_is_a_connected_account_without_api_key_configuration() -> None:
     assert descriptor.default_base_url == "https://chatgpt.com/backend-api/codex"
 
 
+@pytest.mark.tier1
 def test_openai_api_is_a_separate_key_configured_provider() -> None:
     api = PROVIDER_CATALOG["openai_api"]
     subscription = PROVIDER_CATALOG["openai"]
@@ -90,6 +98,7 @@ def test_openai_api_is_a_separate_key_configured_provider() -> None:
     assert subscription.credential_env is None
 
 
+@pytest.mark.tier1
 def test_copilot_is_connected_without_credential_configuration() -> None:
     descriptor = PROVIDER_CATALOG["github_copilot"]
     assert descriptor.auth_kind is ProviderAuthKind.CONNECTED_ACCOUNT

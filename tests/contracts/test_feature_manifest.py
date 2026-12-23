@@ -1,6 +1,8 @@
 import re
 from pathlib import Path
 
+import pytest
+
 from luicode.config.provider_catalog import PROVIDER_CATALOG
 from luicode.providers.base import BaseProvider
 from luicode.providers.cloudflare import CloudflareProvider
@@ -24,6 +26,7 @@ from luicode.providers.vertex import VertexProvider
 from smoke.features import FEATURE_INVENTORY
 
 
+@pytest.mark.tier1
 def test_feature_inventory_is_unique_and_decision_complete() -> None:
     ids = [feature.feature_id for feature in FEATURE_INVENTORY]
     assert len(ids) == len(set(ids))

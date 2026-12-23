@@ -14,6 +14,9 @@ from luicode.providers.runtime.runtime import create_provider
 from tests.core.openai_responses.test_client_tool_discovery import AGENTS, SEARCH
 from tests.providers.support import immediate_admission
 from tests.providers.test_opencode import (
+
+@pytest.mark.xdist_group("providers_provider_client")
+
     _catalog_payload,
     _provider_with_wire_transports,
     _responses_event_stream,

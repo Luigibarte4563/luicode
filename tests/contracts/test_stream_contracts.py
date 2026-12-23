@@ -3,6 +3,7 @@
 integration tests.
 """
 
+import pytest
 from collections.abc import Iterable
 
 from luicode.core.anthropic import (
@@ -21,6 +22,7 @@ from luicode.core.anthropic.stream_contracts import (
 from luicode.core.anthropic.streaming import format_sse_event
 
 
+@pytest.mark.tier1
 def test_interleaved_thinking_text_blocks_are_valid() -> None:
     events = _parse_builder_events(
         _interleaved_thinking_text_events(
@@ -33,6 +35,7 @@ def test_interleaved_thinking_text_blocks_are_valid() -> None:
     assert text_content(events) == "first answerfinal answer"
 
 
+@pytest.mark.tier1
 def test_split_think_tags_preserve_text_and_thinking() -> None:
     events = _parse_builder_events(
         _events_from_text_chunks(["before <thi", "nk>hidden", "</think> after"])
@@ -42,6 +45,7 @@ def test_split_think_tags_preserve_text_and_thinking() -> None:
     assert text_content(events) == "before  after"
 
 
+@pytest.mark.tier1
 def test_mixed_reasoning_content_and_think_tags_keep_order() -> None:
     builder = AnthropicStreamLedger("msg_contract", "contract-model")
     chunks = [builder.message_start()]
@@ -60,6 +64,7 @@ def test_mixed_reasoning_content_and_think_tags_keep_order() -> None:
     assert text_content(events) == " visible  done"
 
 
+@pytest.mark.tier1
 def test_redacted_thinking_block_start_stop_is_valid() -> None:
     """Native redacted_thinking uses start/stop only (no deltas)."""
     chunks = [
@@ -105,6 +110,7 @@ def test_redacted_thinking_block_start_stop_is_valid() -> None:
     assert_anthropic_stream_contract(events)
 
 
+@pytest.mark.tier1
 def test_enable_thinking_false_suppresses_reasoning_only() -> None:
     events = _parse_builder_events(
         _events_from_text_chunks(
@@ -116,6 +122,7 @@ def test_enable_thinking_false_suppresses_reasoning_only() -> None:
     assert text_content(events) == "hello  world"
 
 
+@pytest.mark.tier1
 def test_task_tool_arguments_force_foreground_execution() -> None:
     parser = HeuristicToolParser()
     filtered, detected = parser.feed(

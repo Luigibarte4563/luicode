@@ -21,6 +21,7 @@ ARTIFACT_PATTERN = r'^(?!__.*__$)[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}"\\./[\]]{1,200}$'
 @pytest.mark.parametrize(
     "pattern", [r"^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]{1,200}$", ARTIFACT_PATTERN]
 )
+@pytest.mark.tier1
 def test_claude_converters_preserve_artifact_rules_in_portable_pattern(
     wire_format, pattern
 ):
@@ -69,6 +70,7 @@ def translated_pattern(pattern):
     [r"^[^\p{Cc}]{4294967296}$", "(" * 500 + r"[^\p{Cc}]" + ")" * 500],
     ids=["repeat-overflow", "group-recursion"],
 )
+@pytest.mark.tier1
 def test_compiler_limits_preserve_original_schema_in_both_converters(
     wire_format, pattern
 ):
@@ -95,6 +97,7 @@ def test_compiler_limits_preserve_original_schema_in_both_converters(
 
 
 @pytest.mark.parametrize("category", ["Cc", "Cf", "Zl", "Zp"])
+@pytest.mark.tier1
 def test_category_expansion_preserves_every_unicode_scalar(category):
     regex = re.compile(translated_pattern(r"[^\p{" + category + "}]+"))
     for point in range(0x110000):
@@ -138,6 +141,7 @@ def test_category_expansion_preserves_every_unicode_scalar(category):
         ],
     ],
 )
+@pytest.mark.tier1
 def test_artifact_restrictions_survive_translation(name, accepted):
     assert bool(re.fullmatch(translated_pattern(ARTIFACT_PATTERN), name)) == accepted
 
@@ -171,6 +175,7 @@ def test_artifact_restrictions_survive_translation(name, accepted):
         r"\[^\p{Cc}]",
     ],
 )
+@pytest.mark.tier1
 def test_unsupported_or_literal_patterns_remain_unchanged(pattern):
     schema = {"type": "string", "pattern": pattern}
     assert translate_tool_schema_patterns(schema) is schema
@@ -186,6 +191,7 @@ def test_unsupported_or_literal_patterns_remain_unchanged(pattern):
         (r"[^\p{Zl}][^\p{Zp}]", "\u2028x", "ab"),
     ],
 )
+@pytest.mark.tier1
 def test_class_escaping_is_preserved(pattern, excluded, accepted):
     translated = translated_pattern(pattern)
     assert translated != pattern
@@ -209,6 +215,7 @@ def test_class_escaping_is_preserved(pattern, excluded, accepted):
         "dependencies",
     ],
 )
+@pytest.mark.tier1
 def test_schema_maps_visit_values_and_preserve_names(container):
     child = {"type": "string", "pattern": r"[^\p{Cc}]"}
     schema = {container: {"pattern": child, r"\p{Cc}": True, "required": ["name"]}}
@@ -237,6 +244,7 @@ def test_schema_maps_visit_values_and_preserve_names(container):
         "contentSchema",
     ],
 )
+@pytest.mark.tier1
 def test_single_schema_keywords_are_translated(keyword):
     schema = {keyword: {"pattern": r"[^\p{Cf}]"}}
     converted = translate_tool_schema_patterns(schema)
@@ -244,6 +252,7 @@ def test_single_schema_keywords_are_translated(keyword):
 
 
 @pytest.mark.parametrize("keyword", ["allOf", "anyOf", "oneOf", "prefixItems", "items"])
+@pytest.mark.tier1
 def test_schema_arrays_preserve_boolean_and_unchanged_children(keyword):
     child = {"type": "string", "pattern": r"[a-z]"}
     schema = {keyword: [child, False, {"pattern": r"[^\p{Cf}]"}]}
@@ -253,6 +262,7 @@ def test_schema_arrays_preserve_boolean_and_unchanged_children(keyword):
     assert converted[keyword][2]["pattern"] != r"[^\p{Cf}]"
 
 
+@pytest.mark.tier1
 def test_instance_data_is_untouched_and_translation_is_idempotent():
     literal = {"pattern": r"[^\p{Cc}]"}
     schema = {
@@ -276,5 +286,6 @@ def test_instance_data_is_untouched_and_translation_is_idempotent():
 @pytest.mark.parametrize(
     "schema", [True, False, {}, {"pattern": 123}, {"type": "string"}]
 )
+@pytest.mark.tier1
 def test_non_patterns_remain_unchanged(schema):
     assert translate_tool_schema_patterns(schema) is schema

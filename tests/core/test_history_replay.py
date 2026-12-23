@@ -34,6 +34,7 @@ def _native():
     }
 
 
+@pytest.mark.tier1
 def test_response_history_roundtrip_across_providers_and_restart():
     native = _native()
     item = responses_replay_item(native, _origin())
@@ -59,6 +60,7 @@ def test_response_history_roundtrip_across_providers_and_restart():
 
 
 @pytest.mark.parametrize("protocol", ["responses", "messages", "chat"])
+@pytest.mark.tier1
 def test_foreign_readable_reasoning_keeps_context_without_ciphertext(protocol):
     native = {
         **_native(),
@@ -124,6 +126,7 @@ def test_foreign_readable_reasoning_keeps_context_without_ciphertext(protocol):
         {"type": "redacted_thinking", "data": "hidden"},
     ],
 )
+@pytest.mark.tier1
 def test_messages_native_blocks_are_exact_after_carrier_replay(block):
     origin = _origin(protocol="messages")
     carrier = encode_replay(ReplayRecord(origin, block))
@@ -137,6 +140,7 @@ def test_messages_native_blocks_are_exact_after_carrier_replay(block):
     assert result["messages"][0]["content"] == [block]
 
 
+@pytest.mark.tier1
 def test_native_replay_connection_is_scoped_but_model_name_is_not_a_rule():
     item = responses_replay_item(_native(), _origin())
     assert (
@@ -147,6 +151,7 @@ def test_native_replay_connection_is_scoped_but_model_name_is_not_a_rule():
     ]
 
 
+@pytest.mark.tier1
 def test_codec_rejects_malformed_and_nonfinite_payloads():
     with pytest.raises(HistoryReplayError):
         decode_replay("luicode:history:v1:broken")
@@ -156,12 +161,14 @@ def test_codec_rejects_malformed_and_nonfinite_payloads():
         )
 
 
+@pytest.mark.tier1
 def test_legacy_naked_opaque_history_is_tried_unchanged():
     saved = {"input": [_native()]}
     assert prepare_history(saved, _origin("other")) == saved
 
 
 @pytest.mark.parametrize("native_text", ["Full reasoning.", "Short summary."])
+@pytest.mark.tier1
 def test_chat_replay_keeps_full_text_and_summary_meaning(native_text):
     native = {
         "reasoning_content": native_text,

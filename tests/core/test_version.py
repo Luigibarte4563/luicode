@@ -6,10 +6,12 @@ import pytest
 import luicode.core.version as version_module
 
 
+@pytest.mark.tier1
 def test_package_version_uses_installed_distribution_metadata() -> None:
     assert version_module.package_version() == distribution_version("luicode")
 
 
+@pytest.mark.tier1
 def test_package_version_has_explicit_uninstalled_source_fallback(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -21,6 +23,7 @@ def test_package_version_has_explicit_uninstalled_source_fallback(
     assert version_module.package_version() == "0+unknown"
 
 
+@pytest.mark.tier1
 def test_package_version_does_not_hide_invalid_installed_metadata(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

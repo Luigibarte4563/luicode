@@ -19,6 +19,7 @@ import pytest
         ),
     ],
 )
+@pytest.mark.tier1
 def test_entrypoint_import_does_not_load_optional_runtime(module, forbidden):
     script = f"""
 import importlib
@@ -32,6 +33,7 @@ assert not set({forbidden!r}).intersection(sys.modules), sorted(set({forbidden!r
     assert result.returncode == 0, result.stderr
 
 
+@pytest.mark.tier1
 def test_sdk_preparation_runs_in_worker_and_provider_construction_runs_on_owner_loop():
     script = """
 import asyncio
@@ -65,6 +67,7 @@ asyncio.run(main())
     assert result.returncode == 0, result.stderr
 
 
+@pytest.mark.tier1
 def test_tokenizer_initializes_offline_with_an_empty_cache():
     script = """
 import os

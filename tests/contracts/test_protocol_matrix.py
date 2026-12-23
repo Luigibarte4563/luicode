@@ -252,6 +252,7 @@ async def _collect(stream: AsyncIterator[str]) -> str:
     return "".join([chunk async for chunk in stream])
 
 
+@pytest.mark.tier1
 @pytest.mark.asyncio
 async def test_chat_upstream_accepts_both_ingress_protocols_directly() -> None:
     requests: list[httpx2.Request] = []
@@ -321,6 +322,7 @@ async def test_chat_upstream_accepts_both_ingress_protocols_directly() -> None:
     )
 
 
+@pytest.mark.tier1
 @pytest.mark.asyncio
 async def test_responses_upstream_accepts_both_ingress_protocols_directly() -> None:
     requests: list[httpx2.Request] = []
@@ -384,6 +386,7 @@ async def test_responses_upstream_accepts_both_ingress_protocols_directly() -> N
     )
 
 
+@pytest.mark.tier1
 @pytest.mark.asyncio
 async def test_image_tool_output_remains_visual_across_all_protocol_cells() -> None:
     chat_requests: list[httpx2.Request] = []

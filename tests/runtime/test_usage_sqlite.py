@@ -61,7 +61,8 @@ async def initialized_database(database):
 
 
 @pytest.mark.asyncio
-async def test_each_committed_batch_announces_exactly_once(initialized_database):
+async @pytest.mark.tier1
+def test_each_committed_batch_announces_exactly_once(initialized_database):
     counter = CommitCounter()
     initialized_database.on_committed = counter
 
@@ -76,7 +77,8 @@ async def test_each_committed_batch_announces_exactly_once(initialized_database)
 
 
 @pytest.mark.asyncio
-async def test_notification_lands_after_the_rows_are_visible(initialized_database):
+async @pytest.mark.tier1
+def test_notification_lands_after_the_rows_are_visible(initialized_database):
     """A reader reacting to the event must never refetch stale state."""
     visible_at_notify: list[int] = []
     counter = CommitCounter()
@@ -96,7 +98,8 @@ async def test_notification_lands_after_the_rows_are_visible(initialized_databas
 
 
 @pytest.mark.asyncio
-async def test_empty_batch_announces_nothing(initialized_database):
+async @pytest.mark.tier1
+def test_empty_batch_announces_nothing(initialized_database):
     counter = CommitCounter()
     initialized_database.on_committed = counter
 
@@ -107,7 +110,8 @@ async def test_empty_batch_announces_nothing(initialized_database):
 
 
 @pytest.mark.asyncio
-async def test_raising_observer_does_not_stop_the_writer(initialized_database):
+async @pytest.mark.tier1
+def test_raising_observer_does_not_stop_the_writer(initialized_database):
     def explode() -> None:
         raise RuntimeError("observer failed")
 
@@ -127,7 +131,8 @@ async def test_raising_observer_does_not_stop_the_writer(initialized_database):
 
 
 @pytest.mark.asyncio
-async def test_no_observer_registered_is_not_an_error(database):
+async @pytest.mark.tier1
+def test_no_observer_registered_is_not_an_error(database):
     await database.initialize()
     now = int(time.time() * 1000)
     await database.write_batch([_request_row("a", now)], [])
@@ -142,7 +147,8 @@ async def test_no_observer_registered_is_not_an_error(database):
 
 @pytest.mark.asyncio
 @pytest.mark.asyncio
-async def test_request_payload_keeps_the_fallback_chain_as_a_list(
+async @pytest.mark.tier1
+def test_request_payload_keeps_the_fallback_chain_as_a_list(
     initialized_database,
 ):
     """Storage text must not leak into the Admin API as a JSON string."""
@@ -163,7 +169,8 @@ async def test_request_payload_keeps_the_fallback_chain_as_a_list(
 
 
 @pytest.mark.asyncio
-async def test_concurrent_readers_never_see_an_unmigrated_store(monkeypatch, tmp_path):
+async @pytest.mark.tier1
+def test_concurrent_readers_never_see_an_unmigrated_store(monkeypatch, tmp_path):
     """Two Admin reads arriving together must not race the migration."""
     import luicode.runtime.usage_sqlite as usage_sqlite
 
@@ -199,7 +206,8 @@ async def test_concurrent_readers_never_see_an_unmigrated_store(monkeypatch, tmp
 
 
 @pytest.mark.asyncio
-async def test_timeseries_and_totals_share_the_requested_window(initialized_database):
+async @pytest.mark.tier1
+def test_timeseries_and_totals_share_the_requested_window(initialized_database):
     now = int(time.time() * 1000)
     recent = _request_row("recent", now - 60_000)
     old = _request_row("old", now - 10 * 24 * 3600_000)
@@ -216,6 +224,7 @@ async def test_timeseries_and_totals_share_the_requested_window(initialized_data
     assert len(summary["timeseries"]) == 1
 
 
+@pytest.mark.tier1
 def test_bucket_width_scales_with_the_window():
     """Each offered range lands on the finest bucket within its point budget."""
     now = int(time.time() * 1000)
@@ -231,6 +240,7 @@ def test_bucket_width_scales_with_the_window():
     assert _timeseries_bucket_ms(now - 30 * 24 * 3600_000) == 6 * 3600_000
 
 
+@pytest.mark.tier1
 def test_bucket_keeps_the_point_budget_for_every_offered_range():
     now = int(time.time() * 1000)
     for hours in (1, 6, 24, 168, 720):
@@ -239,6 +249,7 @@ def test_bucket_keeps_the_point_budget_for_every_offered_range():
         assert 0 < points <= 120, hours
 
 
+@pytest.mark.tier1
 def test_absent_window_defaults_to_the_last_day():
     now = int(time.time() * 1000)
     assert _timeseries_bucket_ms(None) == _timeseries_bucket_ms(now - 24 * 3600_000)

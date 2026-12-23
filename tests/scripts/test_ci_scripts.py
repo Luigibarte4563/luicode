@@ -57,6 +57,7 @@ def _powershell_interpreter() -> str:
     return pwsh
 
 
+@pytest.mark.tier1
 def test_ci_sh_runs_ci_checks_in_order() -> None:
     text = _script_text("ci.sh")
     legacy_future_import = "from __future__ import " + "annotations"
@@ -86,6 +87,7 @@ def test_ci_sh_runs_ci_checks_in_order() -> None:
     assert "uv self update" not in text
 
 
+@pytest.mark.tier1
 def test_ci_sh_dry_run_does_not_require_uv() -> None:
     result = subprocess.run(
         [
@@ -107,6 +109,7 @@ def test_ci_sh_dry_run_does_not_require_uv() -> None:
     assert "uv is required" not in result.stderr
 
 
+@pytest.mark.tier1
 def test_ci_sh_playwright_dry_run_prints_browser_and_test_commands() -> None:
     result = subprocess.run(
         [
@@ -136,6 +139,7 @@ def test_ci_sh_playwright_dry_run_prints_browser_and_test_commands() -> None:
         ("ruff-check", "+ uv run ruff check --fix"),
     ],
 )
+@pytest.mark.tier1
 def test_ci_sh_dry_run_prints_local_ruff_repair_commands(
     check_id: str, command: str
 ) -> None:
@@ -159,6 +163,7 @@ def test_ci_sh_dry_run_prints_local_ruff_repair_commands(
     assert "uv is required" not in result.stderr
 
 
+@pytest.mark.tier1
 def test_ci_sh_suppression_only_does_not_require_uv() -> None:
     result = subprocess.run(
         [
@@ -179,6 +184,7 @@ def test_ci_sh_suppression_only_does_not_require_uv() -> None:
     assert "uv is required" not in result.stderr
 
 
+@pytest.mark.tier1
 def test_ci_sh_is_tracked_executable() -> None:
     result = subprocess.run(
         ["git", "ls-files", "--stage", "scripts/ci.sh"],
@@ -191,6 +197,7 @@ def test_ci_sh_is_tracked_executable() -> None:
     assert result.stdout.startswith("100755 ")
 
 
+@pytest.mark.tier1
 def test_ci_sh_fail_fast_runs_checks_sequentially() -> None:
     text = _script_text("ci.sh")
     main = text[text.index('parse_args "$@"') :]
@@ -213,6 +220,7 @@ def test_ci_sh_fail_fast_runs_checks_sequentially() -> None:
     assert "for check_id in $CHECK_ORDER" in main
 
 
+@pytest.mark.tier1
 def test_ci_ps1_runs_ci_checks_in_order() -> None:
     text = _script_text("ci.ps1")
     legacy_future_import = "from __future__ import " + "annotations"
@@ -244,6 +252,7 @@ def test_ci_ps1_runs_ci_checks_in_order() -> None:
     assert "uv self update" not in text
 
 
+@pytest.mark.tier1
 def test_ci_ps1_dry_run_does_not_require_uv() -> None:
     result = subprocess.run(
         [
@@ -267,6 +276,7 @@ def test_ci_ps1_dry_run_does_not_require_uv() -> None:
     assert "uv is required" not in result.stderr
 
 
+@pytest.mark.tier1
 def test_ci_ps1_playwright_dry_run_prints_browser_and_test_commands() -> None:
     result = subprocess.run(
         [
@@ -298,6 +308,7 @@ def test_ci_ps1_playwright_dry_run_prints_browser_and_test_commands() -> None:
         ("ruff-check", "+ uv run ruff check --fix"),
     ],
 )
+@pytest.mark.tier1
 def test_ci_ps1_dry_run_prints_local_ruff_repair_commands(
     check_id: str, command: str
 ) -> None:
@@ -323,6 +334,7 @@ def test_ci_ps1_dry_run_prints_local_ruff_repair_commands(
     assert "uv is required" not in result.stderr
 
 
+@pytest.mark.tier1
 def test_ci_ps1_suppression_only_does_not_require_uv() -> None:
     result = subprocess.run(
         [
@@ -345,6 +357,7 @@ def test_ci_ps1_suppression_only_does_not_require_uv() -> None:
     assert "uv is required" not in result.stderr
 
 
+@pytest.mark.tier1
 def test_ci_ps1_fail_fast_runs_checks_sequentially() -> None:
     text = _script_text("ci.ps1")
 

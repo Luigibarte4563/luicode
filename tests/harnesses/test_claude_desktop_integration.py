@@ -16,6 +16,7 @@ URL = "http://127.0.0.1:8000"
 TOKEN = "desktop-test-token"
 
 
+@pytest.mark.tier1
 def test_connect_preserves_pending_windows_migration(tmp_path, monkeypatch):
     root = tmp_path / "Local/Claude-3p"
     legacy = tmp_path / "Roaming/Claude-3p"
@@ -56,6 +57,7 @@ def test_connect_preserves_pending_windows_migration(tmp_path, monkeypatch):
     "platform,existing_root,existing_legacy",
     [("win32", False, False), ("win32", True, True), ("darwin", False, True)],
 )
+@pytest.mark.tier1
 def test_connect_allowed_without_pending_migration(
     tmp_path, monkeypatch, platform, existing_root, existing_legacy
 ):
@@ -82,6 +84,7 @@ def test_connect_allowed_without_pending_migration(
         ("linux", "XDG_CONFIG_HOME", "local/Claude-3p"),
     ],
 )
+@pytest.mark.tier1
 def test_platform_config_root(monkeypatch, tmp_path, platform, variable, suffix):
     monkeypatch.setattr(desktop.sys, "platform", platform)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
@@ -91,6 +94,7 @@ def test_platform_config_root(monkeypatch, tmp_path, platform, variable, suffix)
 
 
 @pytest.mark.parametrize("state", ["absent", "empty", "policy", "unreadable"])
+@pytest.mark.tier1
 def test_windows_policy_boundary(monkeypatch, state):
     opened = []
 
@@ -145,6 +149,7 @@ def mode(root):
     return root / "claude_desktop_config.json"
 
 
+@pytest.mark.tier1
 def test_fresh_connection_and_disconnect_preserve_native_library(tmp_path):
     root = tmp_path / "desktop"
     assert (
@@ -200,6 +205,7 @@ def test_fresh_connection_and_disconnect_preserve_native_library(tmp_path):
     assert {p: p.read_bytes() for p in root.rglob("*.json")} == after
 
 
+@pytest.mark.tier1
 def test_refresh_rotates_credentials_without_reactivating(tmp_path):
     desktop.configure(
         tmp_path, URL, TOKEN, True, disconnect_path=claude_desktop_disconnect_path()
@@ -225,6 +231,7 @@ def test_refresh_rotates_credentials_without_reactivating(tmp_path):
     assert read(mode(tmp_path))["unrelated"] is True
 
 
+@pytest.mark.tier1
 def test_refresh_repairs_registered_profile_header_without_changing_selection(tmp_path):
     desktop.configure(
         tmp_path, URL, TOKEN, True, disconnect_path=claude_desktop_disconnect_path()
@@ -253,6 +260,7 @@ def test_refresh_repairs_registered_profile_header_without_changing_selection(tm
     "failure",
     ["intent", "default", "selection", "mode", "profile", "metadata", "record"],
 )
+@pytest.mark.tier1
 def test_disconnect_recovers_every_failure_boundary(tmp_path, monkeypatch, failure):
     record = claude_desktop_disconnect_path()
     desktop.configure(tmp_path, URL, TOKEN, True, disconnect_path=record)
@@ -322,6 +330,7 @@ def test_disconnect_recovers_every_failure_boundary(tmp_path, monkeypatch, failu
     assert {p: p.read_bytes() for p in tmp_path.rglob("*.json")} == before
 
 
+@pytest.mark.tier1
 def test_other_profiles_and_unknown_settings_are_preserved(tmp_path):
     other = "11111111-1111-4111-8111-111111111111"
     other_path = tmp_path / "configLibrary" / f"{other}.json"
@@ -364,6 +373,7 @@ def test_other_profiles_and_unknown_settings_are_preserved(tmp_path):
 
 
 @pytest.mark.parametrize("failed_write", [1, 2, 3, 4])
+@pytest.mark.tier1
 def test_connect_partial_write_is_retryable(tmp_path, monkeypatch, failed_write):
     atomic = desktop.atomic_write_text
     calls = 0
@@ -388,6 +398,7 @@ def test_connect_partial_write_is_retryable(tmp_path, monkeypatch, failed_write)
 
 
 @pytest.mark.parametrize("missing_header", [False, True])
+@pytest.mark.tier1
 def test_disconnect_recovers_orphan_after_delete_failure(
     tmp_path, monkeypatch, missing_header
 ):
@@ -423,6 +434,7 @@ def test_disconnect_recovers_orphan_after_delete_failure(
     assert not profile(tmp_path).exists()
 
 
+@pytest.mark.tier1
 def test_disconnect_last_entry_creates_default(tmp_path):
     desktop.configure(
         tmp_path, URL, TOKEN, True, disconnect_path=claude_desktop_disconnect_path()
@@ -461,6 +473,7 @@ def test_disconnect_last_entry_creates_default(tmp_path):
         },
     ],
 )
+@pytest.mark.tier1
 def test_invalid_metadata_is_never_overwritten(tmp_path, metadata):
     write(meta(tmp_path), metadata)
     before = meta(tmp_path).read_bytes()
@@ -472,6 +485,7 @@ def test_invalid_metadata_is_never_overwritten(tmp_path, metadata):
     assert not profile(tmp_path).exists()
 
 
+@pytest.mark.tier1
 def test_reserved_profile_collision_is_not_overwritten(tmp_path):
     write(profile(tmp_path), {"inferenceProvider": "bedrock"})
     with pytest.raises(ValueError):
@@ -482,6 +496,7 @@ def test_reserved_profile_collision_is_not_overwritten(tmp_path):
 
 
 @pytest.mark.parametrize("url,token", [("http://192.0.2.1:8000", TOKEN), (URL, "")])
+@pytest.mark.tier1
 def test_invalid_gateway_does_not_write(tmp_path, url, token):
     with pytest.raises(ValueError):
         desktop.configure(
@@ -490,6 +505,7 @@ def test_invalid_gateway_does_not_write(tmp_path, url, token):
     assert not list(tmp_path.rglob("*.json"))
 
 
+@pytest.mark.tier1
 def test_disconnect_selects_empty_profile_not_other_forced_gateway(tmp_path):
     other = "11111111-1111-4111-8111-111111111111"
     other_path = tmp_path / "configLibrary" / f"{other}.json"
@@ -514,6 +530,7 @@ def test_disconnect_selects_empty_profile_not_other_forced_gateway(tmp_path):
     assert other_path.read_bytes() == before
 
 
+@pytest.mark.tier1
 def test_unlink_failure_remains_retryable_after_status_reload(tmp_path, monkeypatch):
     desktop.configure(
         tmp_path, URL, TOKEN, True, disconnect_path=claude_desktop_disconnect_path()
@@ -545,6 +562,7 @@ def test_unlink_failure_remains_retryable_after_status_reload(tmp_path, monkeypa
 
 
 @pytest.mark.parametrize("change", ["selection", "hybrid", "default"])
+@pytest.mark.tier1
 def test_retry_preserves_a_later_external_choice(tmp_path, monkeypatch, change):
     record = claude_desktop_disconnect_path()
     desktop.configure(tmp_path, URL, TOKEN, True, disconnect_path=record)
@@ -601,6 +619,7 @@ def test_retry_preserves_a_later_external_choice(tmp_path, monkeypatch, change):
         {"root": "ROOT", "return_to_sign_in": 1},
     ],
 )
+@pytest.mark.tier1
 def test_invalid_disconnect_record_never_mutates_native_files(tmp_path, record_value):
     record = claude_desktop_disconnect_path()
     desktop.configure(tmp_path, URL, TOKEN, True, disconnect_path=record)
@@ -616,6 +635,7 @@ def test_invalid_disconnect_record_never_mutates_native_files(tmp_path, record_v
     assert {p: p.read_bytes() for p in tmp_path.rglob("*.json")} == before
 
 
+@pytest.mark.tier1
 def test_default_collision_fails_before_record_or_native_mutation(tmp_path):
     record = claude_desktop_disconnect_path()
     desktop.configure(tmp_path, URL, TOKEN, True, disconnect_path=record)
@@ -629,6 +649,7 @@ def test_default_collision_fails_before_record_or_native_mutation(tmp_path):
     assert {p: p.read_bytes() for p in tmp_path.rglob("*.json")} == before
 
 
+@pytest.mark.tier1
 def test_unrelated_invalid_profile_is_not_read_on_disconnect(tmp_path):
     record = claude_desktop_disconnect_path()
     desktop.configure(tmp_path, URL, TOKEN, True, disconnect_path=record)
@@ -642,6 +663,7 @@ def test_unrelated_invalid_profile_is_not_read_on_disconnect(tmp_path):
     assert other_path.read_text(encoding="utf-8") == "not json"
 
 
+@pytest.mark.tier1
 def test_pending_removal_handles_missing_profile_and_later_luicode_selection(tmp_path):
     record = claude_desktop_disconnect_path()
     desktop.configure(tmp_path, URL, TOKEN, True, disconnect_path=record)

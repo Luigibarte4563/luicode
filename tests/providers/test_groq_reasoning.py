@@ -11,6 +11,9 @@ import pytest
 from luicode.application.model_metadata import ProviderModelInfo
 from luicode.config.provider_catalog import GROQ_DEFAULT_BASE
 from luicode.core.anthropic.stream_contracts import (
+
+@pytest.mark.xdist_group("providers_groq")
+
     parse_sse_text,
     text_content,
 )

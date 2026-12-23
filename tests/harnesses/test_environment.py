@@ -1,6 +1,7 @@
 from luicode.harnesses.environment import with_local_proxy_bypass
 
 
+@pytest.mark.tier1
 def test_child_proxy_bypass_preserves_existing_proxy_policy() -> None:
     base_env = {
         "HTTP_PROXY": "http://proxy.example:3128",
@@ -24,6 +25,7 @@ def test_child_proxy_bypass_preserves_existing_proxy_policy() -> None:
     assert base_env["no_proxy"] == "10.0.0.0/8,EXAMPLE.COM"
 
 
+@pytest.mark.tier1
 def test_child_proxy_bypass_uses_all_loopback_spellings_without_duplicates() -> None:
     env = with_local_proxy_bypass(
         {"NO_PROXY": "127.0.0.1"},

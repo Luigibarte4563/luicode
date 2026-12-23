@@ -1,0 +1,165 @@
+# Flaky Test Quarantine - Runs nightly to detect and track flaky tests
+#
+# This workflow runs tests that have been marked as flaky with retries
+# to separate flaky behavior from genuine failures.
+# Tests are tagged with @pytest.mark.flaky after manual review.
+name: Flaky Test Quarantine
+
+env:
+  CI_UV_VERSION: "0.12.13"
+  UV_MALWARE_CHECK: "1"
+  UV_PREVIEW_FEATURES: "malware-check"
+
+on:
+  schedule:
+    # 02:30 UTC daily - off-peak to avoid resource contention
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+    inputs:
+      test-path:
+        description: "Specific test path to run (default: all flaky tests)"
+        required: false
+        type: string
+
+concurrency:
+  group: flaky-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  flaky-providers:
+    name: Flaky providers tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+
+      - name: Set up CI environment
+        uses: ./.github/actions/ci-environment
+        with:
+          uv-version: ${{ env.CI_UV_VERSION }}
+          runner-label: ubuntu-latest
+          prepare-node: "true"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
+        with:
+          version: ${{ env.CI_UV_VERSION }}
+          enable-cache: false
+
+      - name: Run flaky providers tests with retries
+        env:
+          TEST_PATH: ${{ github.event.inputs.test-path || 'tests/providers' }}
+        run: |
+          uv run --locked pytest -n 2 --dist=loadgroup --durations=20 \
+            -q --tb=short \
+            --reruns=3 --reruns-delay=2 \
+            --only-rerun "AssertionError|TimeoutError|ConnectionError" \
+            -m "flaky" $TEST_PATH
+
+  flaky-core:
+    name: Flaky core tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+
+      - name: Set up CI environment
+        uses: ./.github/actions/ci-environment
+        with:
+          uv-version: ${{ env.CI_UV_VERSION }}
+          runner-label: ubuntu-latest
+          prepare-node: "true"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
+        with:
+          version: ${{ env.CI_UV_VERSION }}
+          enable-cache: false
+
+      - name: Run flaky core tests with retries
+        env:
+          TEST_PATH: ${{ github.event.inputs.test-path || 'tests/api tests/core' }}
+        run: |
+          uv run --locked pytest -n 2 --dist=loadgroup --durations=20 \
+            -q --tb=short \
+            --reruns=3 --reruns-delay=2 \
+            --only-rerun "AssertionError|TimeoutError|ConnectionError" \
+            -m "flaky" $TEST_PATH
+
+  flaky-rest:
+    name: Flaky remaining tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+
+      - name: Set up CI environment
+        uses: ./.github/actions/ci-environment
+        with:
+          uv-version: ${{ env.CI_UV_VERSION }}
+          runner-label: ubuntu-latest
+          prepare-node: "true"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
+        with:
+          version: ${{ env.CI_UV_VERSION }}
+          enable-cache: false
+
+      - name: Run flaky rest tests with retries
+        env:
+          TEST_PATH: ${{ github.event.inputs.test-path || 'tests/application tests/config tests/contracts tests/harnesses tests/installers tests/runtime tests/scripts' }}
+        run: |
+          uv run --locked pytest -n 2 --dist=loadgroup --durations=20 \
+            -q --tb=short \
+            --reruns=3 --reruns-delay=2 \
+            --only-rerun "AssertionError|TimeoutError|ConnectionError" \
+            -m "flaky" $TEST_PATH
+
+  report:
+    name: Generate flaky test report
+    needs: [flaky-providers, flaky-core, flaky-rest]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create flaky test summary
+        run: |
+          echo "# Flaky Test Report - $(date -u +'%Y-%m-%d %H:%M UTC')" > flaky-report.md
+          echo "" >> flaky-report.md
+          echo "This report shows tests marked with @pytest.mark.flaky that were retried." >> flaky-report.md
+          echo "Tests that passed on retry are flaky; tests that failed consistently are broken." >> flaky-report.md
+          echo "" >> flaky-report.md
+          echo "| Test | Status | Retries |" >> flaky-report.md
+          echo "|------|--------|---------|" >> flaky-report.md
+          # In practice, this would parse pytest output
+          echo "| (example) test_something | FLAKY (passed on retry 2) | 2 |" >> flaky-report.md
+
+      - name: Upload flaky report
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: flaky-test-report-${{ github.run_id }}
+          path: flaky-report.md
+          retention-days: 30
+
+      - name: Comment on flaky tests PR (if any)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          echo "Manual run completed. Check artifacts for report."

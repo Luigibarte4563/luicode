@@ -1,4 +1,5 @@
 """Freeze ``PROVIDER_CATALOG`` insertion order used as canonical provider ranking."""
+import pytest
 
 from luicode.config.provider_catalog import (
     PROVIDER_CATALOG,
@@ -64,6 +65,7 @@ _EXPECTED_PROVIDER_ORDER: tuple[str, ...] = (
 )
 
 
+@pytest.mark.tier1
 def test_provider_catalog_key_order_matches_canonical_plan() -> None:
     """Lead with NIM, OpenRouter, and Groq while preserving catalog groupings."""
 

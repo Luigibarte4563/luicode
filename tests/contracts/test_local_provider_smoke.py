@@ -16,6 +16,7 @@ class FakeResponse:
         return self.payload
 
 
+@pytest.mark.tier1
 def test_local_provider_openai_models_returns_first_id(monkeypatch) -> None:
     calls: list[tuple[str, float]] = []
 
@@ -42,6 +43,7 @@ def test_local_provider_openai_models_returns_first_id(monkeypatch) -> None:
         ("ollama", 11434, "llama3.1"),
     ],
 )
+@pytest.mark.tier1
 def test_local_provider_root_url_targets_openai_v1_models(
     monkeypatch, provider: str, port: int, model_id: str
 ) -> None:
@@ -62,6 +64,7 @@ def test_local_provider_root_url_targets_openai_v1_models(
     )
 
 
+@pytest.mark.tier1
 def test_local_provider_not_running_is_missing_env_skip(monkeypatch) -> None:
     def fake_get(url: str, *, timeout: float) -> FakeResponse:
         raise httpx.ConnectError("refused")
@@ -78,6 +81,7 @@ def test_local_provider_not_running_is_missing_env_skip(monkeypatch) -> None:
     assert "missing_env: llamacpp local server is not running" in str(excinfo.value)
 
 
+@pytest.mark.tier1
 def test_local_provider_empty_model_list_is_missing_env_skip(monkeypatch) -> None:
     def fake_get(url: str, *, timeout: float) -> FakeResponse:
         return FakeResponse(200, {"data": []})

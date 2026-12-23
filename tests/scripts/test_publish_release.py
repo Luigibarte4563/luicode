@@ -16,6 +16,7 @@ from tests.scripts.test_version_policy import commit, git, write
 @pytest.mark.parametrize(
     "kind,expected", [("patch", "6.2.67"), ("minor", "6.3.0"), ("major", "7.0.0")]
 )
+@pytest.mark.tier1
 def test_one_increment(kind, expected):
     assert next_version("6.2.66", kind) == expected
 
@@ -168,6 +169,7 @@ class FakeRemote:
         return publishing.Publisher("owner/repo")
 
 
+@pytest.mark.tier1
 def test_nonrelease_never_allocates_or_builds(releases):
     _, remote = releases
     head = remote.advance("Explain usage", "README.md")
@@ -177,6 +179,7 @@ def test_nonrelease_never_allocates_or_builds(releases):
 
 
 @pytest.mark.parametrize("existing_draft", [False, True])
+@pytest.mark.tier1
 def test_stale_release_list_does_not_block_staging(
     releases, monkeypatch, existing_draft
 ):
@@ -202,6 +205,7 @@ def test_stale_release_list_does_not_block_staging(
 
 
 @pytest.mark.parametrize("failure", ["stage", "publish", "finalize"])
+@pytest.mark.tier1
 def test_retries_keep_version_and_published_bytes(releases, failure):
     repo, remote = releases
     head = remote.advance()
@@ -220,6 +224,7 @@ def test_retries_keep_version_and_published_bytes(releases, failure):
     assert remote.builds == builds
 
 
+@pytest.mark.tier1
 def test_later_commit_waits_even_if_previous_failed_before_tag(releases):
     _, remote = releases
     first = remote.advance()
@@ -231,6 +236,7 @@ def test_later_commit_waits_even_if_previous_failed_before_tag(releases):
     assert not remote.releases["v1.3.0"]["draft"]
 
 
+@pytest.mark.tier1
 def test_later_commit_waits_for_draft_and_old_retry_is_noop(releases):
     _, remote = releases
     first = remote.advance()
@@ -247,6 +253,7 @@ def test_later_commit_waits_for_draft_and_old_retry_is_noop(releases):
     assert not any(c[:3] == ["gh", "release", "edit"] for c in remote.calls[calls:])
 
 
+@pytest.mark.tier1
 def test_tag_collision_and_extra_target_tag_are_rejected(releases):
     repo, remote = releases
     head = remote.advance()
@@ -259,6 +266,7 @@ def test_tag_collision_and_extra_target_tag_are_rejected(releases):
         remote.publisher().publish(head)
 
 
+@pytest.mark.tier1
 def test_target_must_be_main_ancestor(releases):
     repo, remote = releases
     git(repo, "checkout", "-b", "other")
@@ -268,6 +276,7 @@ def test_target_must_be_main_ancestor(releases):
         remote.publisher().publish(head)
 
 
+@pytest.mark.tier1
 def test_malformed_or_bypassed_title_cannot_publish(releases):
     _, remote = releases
     head = remote.advance("Oops")
@@ -275,6 +284,7 @@ def test_malformed_or_bypassed_title_cannot_publish(releases):
         remote.publisher().publish(head)
 
 
+@pytest.mark.tier1
 def test_reserved_tag_and_missing_draft_can_resume(releases):
     repo, remote = releases
     head = remote.advance()
@@ -284,6 +294,7 @@ def test_reserved_tag_and_missing_draft_can_resume(releases):
     assert not remote.releases["v1.2.4"]["draft"]
 
 
+@pytest.mark.tier1
 def test_staged_bytes_are_verified_before_any_retry_upload(releases):
     _, remote = releases
     head = remote.advance()
@@ -298,6 +309,7 @@ def test_staged_bytes_are_verified_before_any_retry_upload(releases):
     assert not any(c[:2] == ["uv", "publish"] for c in remote.calls[before:])
 
 
+@pytest.mark.tier1
 def test_no_release_does_not_wait_for_an_unfinished_release(releases):
     _, remote = releases
     first = remote.advance()

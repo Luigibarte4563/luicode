@@ -10,6 +10,9 @@ import openai
 import pytest
 
 from luicode.core.diagnostics import (
+
+@pytest.mark.xdist_group("providers_failure")
+
     ERROR_DETAIL_DISPLAY_CAP_BYTES,
     attach_upstream_error_body,
 )

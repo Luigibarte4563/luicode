@@ -15,6 +15,9 @@ import pytest
 
 from luicode.core.anthropic.models import MessagesRequest
 from luicode.core.anthropic.stream_contracts import (
+
+@pytest.mark.xdist_group("providers_github_copilot")
+
     assert_anthropic_stream_contract,
     parse_sse_text,
 )

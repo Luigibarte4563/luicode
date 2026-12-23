@@ -3,6 +3,7 @@ from luicode.core.model_capabilities import ModelInputModality
 from luicode.providers.runtime.model_cache import ProviderModelCache
 
 
+@pytest.mark.tier1
 def test_model_cache_returns_and_prefixes_complete_model_metadata() -> None:
     cache = ProviderModelCache(("open_router",))
     info = ProviderModelInfo(

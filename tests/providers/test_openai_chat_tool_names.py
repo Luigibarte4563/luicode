@@ -5,6 +5,9 @@ from luicode.core.anthropic import ReasoningReplayMode
 from luicode.core.anthropic.models import MessagesRequest
 from luicode.core.reasoning import ReasoningPolicy
 from luicode.providers.openai_chat.request_policy import (
+
+@pytest.mark.xdist_group("providers_openai_chat")
+
     OpenAIChatRequestPolicy,
     build_openai_chat_request_body,
 )

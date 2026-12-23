@@ -17,6 +17,7 @@ from luicode.core.openai_responses import (
 from luicode.core.openai_responses.models import OpenAIResponsesRequest
 
 
+@pytest.mark.tier1
 def test_anthropic_request_model_is_core_owned_and_permissive() -> None:
     request = MessagesRequest.model_validate(
         {
@@ -31,6 +32,7 @@ def test_anthropic_request_model_is_core_owned_and_permissive() -> None:
     assert request.model_extra == {"provider_extension": {"enabled": True}}
 
 
+@pytest.mark.tier1
 def test_responses_request_model_is_core_owned_and_permissive() -> None:
     request = OpenAIResponsesRequest.model_validate(
         {
@@ -45,11 +47,13 @@ def test_responses_request_model_is_core_owned_and_permissive() -> None:
     assert request.model_extra == {"provider_extension": {"enabled": True}}
 
 
+@pytest.mark.tier1
 def test_anthropic_response_models_are_protocol_owned() -> None:
     assert MessagesResponse.__module__ == "luicode.core.anthropic.models"
     assert TokenCountResponse.__module__ == "luicode.core.anthropic.models"
 
 
+@pytest.mark.tier1
 def test_protocol_facades_are_import_order_independent() -> None:
     import_orders = (
         (

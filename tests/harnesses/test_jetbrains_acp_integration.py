@@ -83,6 +83,7 @@ def files(tmp_path, monkeypatch):
     return config, registry, systems
 
 
+@pytest.mark.tier1
 def test_lifecycle_preserves_other_agents_and_refreshes_owned_settings(files):
     config, registry, systems = files
     node, script = install(registry, systems)
@@ -131,6 +132,7 @@ def test_lifecycle_preserves_other_agents_and_refreshes_owned_settings(files):
     ]
 
 
+@pytest.mark.tier1
 def test_missing_installation_never_creates_config(files):
     config, _, _ = files
     assert not jb.refresh_connected(config, "http://localhost:8082", "token")
@@ -149,6 +151,7 @@ def test_missing_installation_never_creates_config(files):
         '{"agent_servers":{},"agent_servers":{}}',
     ],
 )
+@pytest.mark.tier1
 def test_invalid_or_unowned_configuration_is_never_overwritten(files, source):
     config, _, _ = files
     config.write_text(source)
@@ -158,6 +161,7 @@ def test_invalid_or_unowned_configuration_is_never_overwritten(files, source):
         assert config.read_text() == source
 
 
+@pytest.mark.tier1
 def test_status_and_disconnect_do_not_discover_or_run_programs(files, monkeypatch):
     config, registry, systems = files
     install(registry, systems)
@@ -171,6 +175,7 @@ def test_status_and_disconnect_do_not_discover_or_run_programs(files, monkeypatc
 
 
 @pytest.mark.parametrize("fault", ["marker", "version", "escape", "engine", "node"])
+@pytest.mark.tier1
 def test_unusable_installation_preserves_connected_entry(files, monkeypatch, fault):
     config, registry, systems = files
     _, script = install(registry, systems)
@@ -207,6 +212,7 @@ def test_unusable_installation_preserves_connected_entry(files, monkeypatch, fau
         ("linux", ".local/share", ".cache"),
     ],
 )
+@pytest.mark.tier1
 def test_platform_layout_and_launch(
     files, monkeypatch, tmp_path, platform, data, cache
 ):
@@ -225,6 +231,7 @@ def test_platform_layout_and_launch(
     assert entry["args"][0] == str(script)
 
 
+@pytest.mark.tier1
 def test_previous_ide_is_preferred_and_system_node_is_fallback(files, monkeypatch):
     config, registry, systems = files
     node, script = install(registry, systems, ide="Z IDE")
@@ -241,6 +248,7 @@ def test_previous_ide_is_preferred_and_system_node_is_fallback(files, monkeypatc
     assert entry["args"][0] == str(script)
 
 
+@pytest.mark.tier1
 def test_timed_out_node_leaves_config_unchanged(files, monkeypatch):
     config, registry, systems = files
     install(registry, systems)
@@ -257,6 +265,7 @@ def test_timed_out_node_leaves_config_unchanged(files, monkeypatch):
     assert config.read_bytes() == before
 
 
+@pytest.mark.tier1
 def test_failed_atomic_replace_preserves_existing_config(files, monkeypatch):
     from luicode.harnesses import config_file
 

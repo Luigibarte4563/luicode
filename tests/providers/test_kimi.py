@@ -12,6 +12,9 @@ from luicode.config.provider_catalog import KIMI_DEFAULT_BASE
 from luicode.core.anthropic.models import Message, MessagesRequest
 from luicode.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (
+
+@pytest.mark.xdist_group("providers_kimi")
+
     immediate_admission,
     make_provider_config,
     profiled_provider,

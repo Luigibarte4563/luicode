@@ -25,6 +25,7 @@ def _get(client: TestClient, path: str) -> dict:
     return body
 
 
+@pytest.mark.tier1
 def test_status_payload_shape(client: TestClient) -> None:
     body = _get(client, "/admin/api/status")
 
@@ -59,6 +60,7 @@ def test_status_payload_shape(client: TestClient) -> None:
         assert sorted(integration) == ["changed", "message", "state"]
 
 
+@pytest.mark.tier1
 def test_config_payload_shape(client: TestClient) -> None:
     body = _get(client, "/admin/api/config")
 
@@ -84,6 +86,7 @@ def test_config_payload_shape(client: TestClient) -> None:
     ]
 
 
+@pytest.mark.tier1
 def test_models_payload_shape(client: TestClient) -> None:
     body = _get(client, "/admin/api/models")
 
@@ -92,6 +95,7 @@ def test_models_payload_shape(client: TestClient) -> None:
     assert isinstance(body["failed_providers"], list)
 
 
+@pytest.mark.tier1
 def test_usage_payload_shapes(client: TestClient) -> None:
     summary = _get(client, "/admin/api/usage/summary")
     requests = _get(client, "/admin/api/usage/requests")
@@ -116,6 +120,7 @@ def test_usage_payload_shapes(client: TestClient) -> None:
     assert sorted(optimizations) == ["limit", "optimizations"]
 
 
+@pytest.mark.tier1
 def test_rejected_apply_payload_shape(client: TestClient) -> None:
     """The form reads these keys to render inline validation errors."""
 

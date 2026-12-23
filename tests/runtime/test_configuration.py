@@ -17,6 +17,7 @@ from luicode.core.interprocess_lock import InterprocessFileLock
 from luicode.runtime.configuration import ConfigurationService
 
 
+@pytest.mark.tier1
 def test_reads_are_fresh_read_only_snapshots():
     store = ManagedConfigStore()
     store.initialize()
@@ -33,6 +34,7 @@ def test_reads_are_fresh_read_only_snapshots():
         assert snapshot.managed["PORT"] == str(port)
 
 
+@pytest.mark.tier1
 def test_read_does_not_recreate_missing_storage():
     store = ManagedConfigStore()
     with pytest.raises(ValueError, match="initializ"):
@@ -40,6 +42,7 @@ def test_read_does_not_recreate_missing_storage():
     assert not store.path.exists()
 
 
+@pytest.mark.tier1
 def test_preparation_uses_captured_disk_and_process_state(monkeypatch):
     store = ManagedConfigStore()
     store.initialize()
@@ -52,6 +55,7 @@ def test_preparation_uses_captured_disk_and_process_state(monkeypatch):
     assert "PORT" not in prepared.target_values
 
 
+@pytest.mark.tier1
 def test_commit_refuses_to_overwrite_a_write_that_landed_first():
     """A prepared update must not clobber a change written after it was read."""
 
@@ -73,6 +77,7 @@ def test_commit_refuses_to_overwrite_a_write_that_landed_first():
     assert store.read().managed["PORT"] == "8125"
 
 
+@pytest.mark.tier1
 def test_commit_with_a_matching_before_image_succeeds():
     store = ManagedConfigStore()
     store.initialize()
@@ -85,7 +90,8 @@ def test_commit_with_a_matching_before_image_succeeds():
 
 
 @pytest.mark.asyncio
-async def test_configuration_service_reports_a_conflict_as_an_application_error():
+async @pytest.mark.tier1
+def test_configuration_service_reports_a_conflict_as_an_application_error():
     """The API needs a deterministic status code, not a raw runtime error."""
 
     store = ManagedConfigStore()
@@ -104,7 +110,8 @@ async def test_configuration_service_reports_a_conflict_as_an_application_error(
 
 
 @pytest.mark.asyncio
-async def test_read_waits_for_storage_lock_without_blocking_event_loop():
+async @pytest.mark.tier1
+def test_read_waits_for_storage_lock_without_blocking_event_loop():
     store = ManagedConfigStore()
     store.initialize()
     service = ConfigurationService(store)
@@ -118,6 +125,7 @@ async def test_read_waits_for_storage_lock_without_blocking_event_loop():
 
 
 @pytest.mark.parametrize("schema", ["", "999"])
+@pytest.mark.tier1
 def test_reads_and_commits_fail_closed_on_uninitialized_or_newer_schema(schema):
     store = ManagedConfigStore()
     store.initialize()
@@ -130,6 +138,7 @@ def test_reads_and_commits_fail_closed_on_uninitialized_or_newer_schema(schema):
     assert store.path.read_text() == text
 
 
+@pytest.mark.tier1
 def test_cooperative_commits_are_serialized_and_leave_complete_files():
     store = ManagedConfigStore()
     store.initialize()
@@ -163,6 +172,7 @@ def test_cooperative_commits_are_serialized_and_leave_complete_files():
     assert not list(store.path.parent.glob("*.tmp"))
 
 
+@pytest.mark.tier1
 def test_atomic_commit_waits_for_an_open_snapshot_reader(monkeypatch):
     store = ManagedConfigStore()
     store.initialize()
@@ -208,7 +218,8 @@ def test_atomic_commit_waits_for_an_open_snapshot_reader(monkeypatch):
 @pytest.mark.parametrize(
     "operation", ["initialize", "admin_config", "admin_values", "prepare", "commit"]
 )
-async def test_storage_work_does_not_block_event_loop(operation):
+async @pytest.mark.tier1
+def test_storage_work_does_not_block_event_loop(operation):
     store = ManagedConfigStore()
     store.initialize()
     service = ConfigurationService(store)

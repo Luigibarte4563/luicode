@@ -1,4 +1,5 @@
 """Ensure admin UI manifest exposes every catalog credential/proxy binding."""
+import pytest
 
 from luicode.config.admin.manifest import FIELD_BY_KEY, FIELDS
 from luicode.config.admin.state import ConfigValueState
@@ -14,6 +15,7 @@ def _test_value(value: str) -> ConfigValueState:
     return ConfigValueState(value=value, source="test")
 
 
+@pytest.mark.tier1
 def test_provider_catalog_remote_credentials_in_admin_manifest() -> None:
     missing: list[str] = []
     wrong_attr: list[str] = []
@@ -42,6 +44,7 @@ def test_provider_catalog_remote_credentials_in_admin_manifest() -> None:
     assert not missing and not wrong_attr, "\n".join(missing + wrong_attr)
 
 
+@pytest.mark.tier1
 def test_provider_catalog_base_urls_in_admin_manifest() -> None:
     missing_key: list[str] = []
     wrong_attr: list[str] = []
@@ -73,6 +76,7 @@ def test_provider_catalog_base_urls_in_admin_manifest() -> None:
     assert not missing_key and not wrong_attr, "\n".join(missing_key + wrong_attr)
 
 
+@pytest.mark.tier1
 def test_provider_catalog_proxy_attrs_in_admin_manifest() -> None:
     missing_key: list[str] = []
     wrong_attr: list[str] = []
@@ -104,6 +108,7 @@ def test_provider_catalog_proxy_attrs_in_admin_manifest() -> None:
     assert not missing_key and not wrong_attr, "\n".join(missing_key + wrong_attr)
 
 
+@pytest.mark.tier1
 def test_openai_proxy_override_applies_to_catalog_proxy_field() -> None:
     entry = FIELD_BY_KEY["OPENAI_PROXY"]
 
@@ -112,6 +117,7 @@ def test_openai_proxy_override_applies_to_catalog_proxy_field() -> None:
     assert "restarts LUICODE" in entry.description
 
 
+@pytest.mark.tier1
 def test_provider_catalog_display_names_are_admin_status_source() -> None:
     from luicode.config.admin.status import provider_config_status
     from luicode.config.admin.values import load_value_state
@@ -137,6 +143,7 @@ def test_provider_catalog_display_names_are_admin_status_source() -> None:
         assert status_by_provider[provider_id]["kind"] == expected_kind
 
 
+@pytest.mark.tier1
 def test_cloudflare_account_id_is_admin_provider_field() -> None:
     entry = FIELD_BY_KEY["CLOUDFLARE_ACCOUNT_ID"]
 
@@ -145,6 +152,7 @@ def test_cloudflare_account_id_is_admin_provider_field() -> None:
     assert entry.secret is False
 
 
+@pytest.mark.tier1
 def test_vertex_project_and_location_are_admin_provider_fields() -> None:
     project = FIELD_BY_KEY["VERTEX_PROJECT_ID"]
     location = FIELD_BY_KEY["VERTEX_LOCATION"]
@@ -156,6 +164,7 @@ def test_vertex_project_and_location_are_admin_provider_fields() -> None:
     assert location.resolved_default() == "global"
 
 
+@pytest.mark.tier1
 def test_qwencloud_coding_key_is_a_distinct_admin_provider_field() -> None:
     entry = FIELD_BY_KEY["QWENCLOUD_CODING_API_KEY"]
 
@@ -166,6 +175,7 @@ def test_qwencloud_coding_key_is_a_distinct_admin_provider_field() -> None:
     assert "separate endpoints" in entry.description
 
 
+@pytest.mark.tier1
 def test_cline_pass_admin_fields_use_programmatic_key_and_fixed_endpoint() -> None:
     from luicode.config.admin.status import provider_config_status
 
@@ -193,6 +203,7 @@ def test_cline_pass_admin_fields_use_programmatic_key_and_fixed_endpoint() -> No
     assert status["status"] == "configured"
 
 
+@pytest.mark.tier1
 def test_zai_shared_key_configures_both_distinct_provider_surfaces() -> None:
     from luicode.config.admin.status import provider_config_status
 
@@ -215,6 +226,7 @@ def test_zai_shared_key_configures_both_distinct_provider_surfaces() -> None:
     assert FIELD_BY_KEY["ZAI_API_PROXY"].settings_attr == "zai_api_proxy"
 
 
+@pytest.mark.tier1
 def test_vertex_admin_status_uses_project_configuration_not_an_api_key() -> None:
     from luicode.config.admin.status import provider_config_status
 
@@ -234,6 +246,7 @@ def test_vertex_admin_status_uses_project_configuration_not_an_api_key() -> None
     assert vertex_status("vertex-project")["status"] == "configured"
 
 
+@pytest.mark.tier1
 def test_azure_openai_admin_status_distinguishes_key_and_url() -> None:
     from luicode.config.admin.status import provider_config_status
 

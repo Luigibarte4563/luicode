@@ -11,6 +11,9 @@ from luicode.core.anthropic.models import Message, MessagesRequest
 from luicode.core.reasoning import ReasoningPolicy
 from luicode.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (
+
+@pytest.mark.xdist_group("providers_novita")
+
     REASONING_OFF,
     REASONING_ON,
     immediate_admission,

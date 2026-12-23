@@ -54,6 +54,7 @@ def _json_log_rows(log_file: str) -> list[dict]:
     return [json.loads(line) for line in text.split("\n")]
 
 
+@pytest.mark.tier1
 def test_trace_payload_merged_into_json_line(tmp_path) -> None:
     log_file = str(tmp_path / "t.log")
     configure_logging(log_file, force=True, level="DEBUG")
@@ -69,6 +70,7 @@ def test_trace_payload_merged_into_json_line(tmp_path) -> None:
     assert TRACE_PAYLOAD_BINDING == "trace_payload"
 
 
+@pytest.mark.tier1
 def test_trace_payload_excluded_from_default_info_logs(tmp_path) -> None:
     log_file = str(tmp_path / "default.log")
     configure_logging(log_file, force=True)
@@ -80,6 +82,7 @@ def test_trace_payload_excluded_from_default_info_logs(tmp_path) -> None:
     assert [row["message"] for row in rows] == ["visible lifecycle event"]
 
 
+@pytest.mark.tier1
 def test_sanitize_masks_nested_api_key_strings() -> None:
     """Credential-shaped keys redact without touching normal message text."""
     from luicode.core.trace import sanitize_trace_value
@@ -92,7 +95,8 @@ def test_sanitize_masks_nested_api_key_strings() -> None:
 
 
 @pytest.mark.asyncio
-async def test_traced_async_stream_logs_completion(tmp_path) -> None:
+async @pytest.mark.tier1
+def test_traced_async_stream_logs_completion(tmp_path) -> None:
     log_file = str(tmp_path / "complete.log")
     configure_logging(log_file, force=True, level="DEBUG")
 
@@ -121,7 +125,8 @@ async def test_traced_async_stream_logs_completion(tmp_path) -> None:
 
 
 @pytest.mark.asyncio
-async def test_traced_async_stream_logs_real_exception(tmp_path) -> None:
+async @pytest.mark.tier1
+def test_traced_async_stream_logs_real_exception(tmp_path) -> None:
     log_file = str(tmp_path / "error.log")
     configure_logging(log_file, force=True, level="DEBUG")
 
@@ -161,7 +166,8 @@ async def test_traced_async_stream_logs_real_exception(tmp_path) -> None:
 
 
 @pytest.mark.asyncio
-async def test_traced_async_stream_closes_quietly_on_generator_exit(tmp_path) -> None:
+async @pytest.mark.tier1
+def test_traced_async_stream_closes_quietly_on_generator_exit(tmp_path) -> None:
     log_file = str(tmp_path / "generator_exit.log")
     configure_logging(log_file, force=True, level="DEBUG")
 

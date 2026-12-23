@@ -4,6 +4,7 @@ from smoke.capabilities import (
     contracted_feature_ids,
 )
 from smoke.features import FEATURE_INVENTORY, feature_ids
+import pytest
 
 EXPECTED_CAPABILITIES = {
     "api_compatibility",
@@ -21,14 +22,17 @@ EXPECTED_CAPABILITIES = {
 }
 
 
+@pytest.mark.tier1
 def test_capability_map_covers_every_public_feature() -> None:
     assert contracted_feature_ids() == feature_ids()
 
 
+@pytest.mark.tier1
 def test_capability_map_has_expected_top_level_groups() -> None:
     assert capability_names() == EXPECTED_CAPABILITIES
 
 
+@pytest.mark.tier1
 def test_capability_contracts_are_decision_complete() -> None:
     known_features = {feature.feature_id: feature for feature in FEATURE_INVENTORY}
 
@@ -44,6 +48,7 @@ def test_capability_contracts_are_decision_complete() -> None:
         assert contract.pytest_tests or contract.smoke_tests, contract
 
 
+@pytest.mark.tier1
 def test_capability_contract_owners_do_not_reference_removed_request_pipeline() -> None:
     stale = [
         contract

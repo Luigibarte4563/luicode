@@ -745,7 +745,9 @@ class TestAgentDetectionStateMachine:
             timeout=120,
         )
 
-    def test_missing_command_is_not_installed(
+    @pytest.mark.tier1
+@pytest.mark.tier1
+def test_missing_command_is_not_installed(
         self, posix_harness: PosixHarness
     ) -> None:
         (posix_harness.bin_dir / "aider").unlink(missing_ok=True)
@@ -759,7 +761,8 @@ class TestAgentDetectionStateMachine:
         assert "state:NotInstalled" in result.stdout
         assert "aider:--version" not in posix_harness.calls()
 
-    def test_working_command_reports_its_version(
+    @pytest.mark.tier1
+def test_working_command_reports_its_version(
         self, posix_harness: PosixHarness
     ) -> None:
         posix_harness.add_client("aider")
@@ -776,7 +779,8 @@ class TestAgentDetectionStateMachine:
         assert "version:aider 1.0.0" in result.stdout
         assert "aider:--version" in posix_harness.calls()
 
-    def test_failing_version_command_is_broken(
+    @pytest.mark.tier1
+def test_failing_version_command_is_broken(
         self, posix_harness: PosixHarness
     ) -> None:
         posix_harness.add_broken_client("aider")
@@ -792,7 +796,8 @@ class TestAgentDetectionStateMachine:
         assert "state:Broken" in result.stdout
         assert "reason:exit code 1" in result.stdout
 
-    def test_missing_node_module_launcher_is_broken(
+    @pytest.mark.tier1
+def test_missing_node_module_launcher_is_broken(
         self, posix_harness: PosixHarness
     ) -> None:
         # The reported real-world failure: the .cmd/npm shim outlives its package.
@@ -812,7 +817,8 @@ class TestAgentDetectionStateMachine:
         assert "state:Broken" in result.stdout
         assert "Cannot find module" in result.stdout
 
-    def test_hanging_command_times_out(self, posix_harness: PosixHarness) -> None:
+    @pytest.mark.tier1
+def test_hanging_command_times_out(self, posix_harness: PosixHarness) -> None:
         posix_harness.add_hanging_client("aider")
 
         result = self._run_detection(
@@ -823,7 +829,8 @@ class TestAgentDetectionStateMachine:
         assert result.returncode == 0, result.stdout + result.stderr
         assert "state:VersionCheckFailed" in result.stdout
 
-    def test_wrong_program_is_unrecognized(self, posix_harness: PosixHarness) -> None:
+    @pytest.mark.tier1
+def test_wrong_program_is_unrecognized(self, posix_harness: PosixHarness) -> None:
         # A different `pi` answers --version but is not a Pi Coding Agent.
         posix_harness.add_unrelated_pi()
 
@@ -835,7 +842,8 @@ class TestAgentDetectionStateMachine:
         assert result.returncode == 0, result.stdout + result.stderr
         assert "state:Unrecognized" in result.stdout
 
-    def test_dry_run_never_executes_the_agent(
+    @pytest.mark.tier1
+def test_dry_run_never_executes_the_agent(
         self, posix_harness: PosixHarness
     ) -> None:
         posix_harness.add_client("aider")
@@ -849,7 +857,8 @@ class TestAgentDetectionStateMachine:
         assert "state:Unknown" in result.stdout
         assert posix_harness.calls() == []
 
-    def test_dangling_symlink_is_never_reported_as_working(
+    @pytest.mark.tier1
+def test_dangling_symlink_is_never_reported_as_working(
         self, posix_harness: PosixHarness
     ) -> None:
         # A stale symlink whose target was removed. Whether the shell resolves it
@@ -872,7 +881,8 @@ class TestAgentDetectionStateMachine:
         assert result.returncode == 0, result.stdout + result.stderr
         assert "state:Working" not in result.stdout
 
-    def test_symlinked_failing_launcher_is_broken(
+    @pytest.mark.tier1
+def test_symlinked_failing_launcher_is_broken(
         self, posix_harness: PosixHarness
     ) -> None:
         # A resolvable symlink whose target is a stale launcher: this is the
@@ -896,7 +906,8 @@ class TestAgentDetectionStateMachine:
         assert result.returncode == 0, result.stdout + result.stderr
         assert "state:Broken" in result.stdout
 
-    def test_probe_does_not_wait_for_its_timeout_when_the_command_is_fast(
+    @pytest.mark.tier1
+def test_probe_does_not_wait_for_its_timeout_when_the_command_is_fast(
         self, posix_harness: PosixHarness
     ) -> None:
         # A leaked watchdog holds the caller's stdout pipe open, so the command
@@ -919,7 +930,9 @@ class TestAgentDetectionStateMachine:
         assert elapsed is not None, result.stdout
         assert int(elapsed.group(1)) < 10, result.stdout
 
-    def test_agents_can_hold_different_states_at_once(
+    @pytest.mark.tier1
+@pytest.mark.tier1
+def test_agents_can_hold_different_states_at_once(
         self, posix_harness: PosixHarness
     ) -> None:
         posix_harness.add_client("claude")
@@ -943,7 +956,9 @@ printf 'aider:%s\\n' "$agent_state"
         assert "codex:Broken" in result.stdout
         assert "aider:NotInstalled" in result.stdout
 
-    def test_detection_does_not_leak_path_changes(
+    @pytest.mark.tier1
+@pytest.mark.tier1
+def test_detection_does_not_leak_path_changes(
         self, posix_harness: PosixHarness
     ) -> None:
         path_before = posix_harness.env["PATH"]
@@ -963,6 +978,7 @@ done
 
 
 @pytest.mark.parametrize("rtk", (False, True, None))
+@pytest.mark.tier1
 def test_install_sh_auto_selects_installed_harnesses(
     posix_harness: PosixHarness, rtk: bool | None
 ) -> None:
@@ -989,6 +1005,7 @@ def test_install_sh_auto_selects_installed_harnesses(
 
 @pytest.mark.parametrize("install_codex", (False, True))
 @pytest.mark.parametrize("rtk", (False, True))
+@pytest.mark.tier1
 def test_install_sh_asks_only_about_missing_harnesses(
     posix_harness: PosixHarness, install_codex: bool, rtk: bool
 ) -> None:
@@ -1025,6 +1042,7 @@ def test_install_sh_asks_only_about_missing_harnesses(
         )
 
 
+@pytest.mark.tier1
 def test_install_sh_discovers_installed_npm_harnesses_before_questions(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1055,6 +1073,7 @@ def test_install_sh_discovers_installed_npm_harnesses_before_questions(
 @pytest.mark.parametrize(
     "location", ("UV_TOOL_BIN_DIR", "XDG_BIN_HOME", "XDG_DATA_HOME", "home")
 )
+@pytest.mark.tier1
 def test_install_sh_discovers_installed_aider_without_uv(
     posix_harness: PosixHarness, location: str
 ) -> None:
@@ -1074,6 +1093,7 @@ def test_install_sh_discovers_installed_aider_without_uv(
     assert "uv-install" in calls
 
 
+@pytest.mark.tier1
 def test_install_sh_asks_about_unrelated_pi(posix_harness: PosixHarness) -> None:
     posix_harness.add_unrelated_pi()
 
@@ -1088,6 +1108,7 @@ def test_install_sh_asks_about_unrelated_pi(posix_harness: PosixHarness) -> None
     assert "pi-install" not in calls
 
 
+@pytest.mark.tier1
 def test_install_sh_reports_working_existing_agents_with_versions(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1116,6 +1137,7 @@ def test_install_sh_reports_working_existing_agents_with_versions(
     assert not any(call.startswith("npm:install") for call in calls)
 
 
+@pytest.mark.tier1
 def test_install_sh_continues_when_broken_launcher_is_declined(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1144,6 +1166,7 @@ def test_install_sh_continues_when_broken_launcher_is_declined(
     assert not any(call.startswith("npm:install -g cline") for call in calls)
 
 
+@pytest.mark.tier1
 def test_install_sh_broken_launcher_does_not_abort_the_installation(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1159,6 +1182,7 @@ def test_install_sh_broken_launcher_does_not_abort_the_installation(
     assert not any("chatgpt.com" in call for call in calls)
 
 
+@pytest.mark.tier1
 def test_install_sh_terminates_after_reporting_working_agents(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1180,6 +1204,7 @@ def test_install_sh_terminates_after_reporting_working_agents(
     assert "luicode is installed and verified." in result.stdout
 
 
+@pytest.mark.tier1
 def test_install_sh_report_lists_each_agent_in_its_own_state(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1198,6 +1223,7 @@ def test_install_sh_report_lists_each_agent_in_its_own_state(
     assert "Not installed: 8" in result.stdout
 
 
+@pytest.mark.tier1
 def test_install_sh_dry_run_does_not_probe_broken_launchers(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1210,6 +1236,7 @@ def test_install_sh_dry_run_does_not_probe_broken_launchers(
     assert "cline:--version" not in posix_harness.calls()
 
 
+@pytest.mark.tier1
 def test_install_sh_interactive_dry_run_does_not_execute_probes(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1223,6 +1250,7 @@ def test_install_sh_interactive_dry_run_does_not_execute_probes(
     assert posix_harness.calls() == []
 
 
+@pytest.mark.tier1
 def test_install_sh_failed_npm_discovery_does_not_block_selection(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1239,6 +1267,7 @@ def test_install_sh_failed_npm_discovery_does_not_block_selection(
 
 
 @pytest.mark.parametrize("variable", ("UV_INSTALL_DIR", "UV_UNMANAGED_INSTALL"))
+@pytest.mark.tier1
 def test_install_sh_does_not_use_uv_install_directory_for_aider(
     posix_harness: PosixHarness, variable: str
 ) -> None:
@@ -1253,6 +1282,7 @@ def test_install_sh_does_not_use_uv_install_directory_for_aider(
     assert "aider:--version" not in posix_harness.calls()
 
 
+@pytest.mark.tier1
 def test_install_sh_fresh_install_is_verified(posix_harness: PosixHarness) -> None:
     (posix_harness.bin_dir / "opencode").unlink()
     result = posix_harness.run()
@@ -1300,6 +1330,7 @@ def test_install_sh_fresh_install_is_verified(posix_harness: PosixHarness) -> No
     assert not (home / ".local" / "bin" / "grok").exists()
 
 
+@pytest.mark.tier1
 def test_install_sh_discovers_grok_in_custom_bin_directory(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1315,6 +1346,7 @@ def test_install_sh_discovers_grok_in_custom_bin_directory(
     assert calls.index("grok-install") < calls.index("grok:--version")
 
 
+@pytest.mark.tier1
 def test_install_sh_installs_selected_hermes_without_setup(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1334,6 +1366,7 @@ def test_install_sh_installs_selected_hermes_without_setup(
 
 
 @pytest.mark.parametrize("failure", ["hermes-download", "hermes-install"])
+@pytest.mark.tier1
 def test_install_sh_stops_when_selected_hermes_install_fails(
     posix_harness: PosixHarness,
     failure: str,
@@ -1348,6 +1381,7 @@ def test_install_sh_stops_when_selected_hermes_install_fails(
     _assert_uv_ready_without_luicode_install(posix_harness.calls())
 
 
+@pytest.mark.tier1
 def test_install_sh_rejects_unsupported_hermes_platform_before_download(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1377,6 +1411,7 @@ def test_install_sh_rejects_unsupported_hermes_platform_before_download(
         ),
     ],
 )
+@pytest.mark.tier1
 def test_install_sh_preserves_upstream_managed_harness_without_parsing_version(
     posix_harness: PosixHarness,
     client: str,
@@ -1396,6 +1431,7 @@ def test_install_sh_preserves_upstream_managed_harness_without_parsing_version(
 
 
 @pytest.mark.parametrize("failure", ["grok-download", "grok-install"])
+@pytest.mark.tier1
 def test_install_sh_stops_when_grok_install_fails(
     posix_harness: PosixHarness,
     failure: str,
@@ -1411,6 +1447,7 @@ def test_install_sh_stops_when_grok_install_fails(
 
 
 @pytest.mark.parametrize("failure", ["muse-download", "muse-install"])
+@pytest.mark.tier1
 def test_install_sh_stops_when_muse_install_fails(
     posix_harness: PosixHarness,
     failure: str,
@@ -1425,6 +1462,7 @@ def test_install_sh_stops_when_muse_install_fails(
     _assert_uv_ready_without_luicode_install(posix_harness.calls())
 
 
+@pytest.mark.tier1
 def test_install_sh_stops_when_aider_install_fails(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1444,6 +1482,7 @@ def test_install_sh_stops_when_aider_install_fails(
     assert not any("--refresh-package luicode" in call for call in calls)
 
 
+@pytest.mark.tier1
 def test_install_sh_accepts_aider_as_the_only_selected_agent(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1462,6 +1501,7 @@ def test_install_sh_accepts_aider_as_the_only_selected_agent(
     assert "Select at least one coding agent." not in result.stdout
 
 
+@pytest.mark.tier1
 def test_install_sh_discovers_aider_in_custom_uv_tool_bin(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1478,6 +1518,7 @@ def test_install_sh_discovers_aider_in_custom_uv_tool_bin(
     assert "aider:--version" in calls
 
 
+@pytest.mark.tier1
 def test_install_sh_checks_existing_aider_in_custom_uv_tool_bin_before_installing(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1501,6 +1542,7 @@ def test_install_sh_checks_existing_aider_in_custom_uv_tool_bin_before_installin
     assert existing_aider.read_bytes() == original
 
 
+@pytest.mark.tier1
 def test_install_sh_continues_when_broken_custom_tool_bin_aider_is_declined(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1525,6 +1567,7 @@ def test_install_sh_continues_when_broken_custom_tool_bin_aider_is_declined(
     assert existing_aider.read_bytes() == original
 
 
+@pytest.mark.tier1
 def test_install_sh_rejects_broken_selected_aider_without_replacing_it(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1544,6 +1587,7 @@ def test_install_sh_rejects_broken_selected_aider_without_replacing_it(
     assert not any("aider.chat" in call for call in calls)
 
 
+@pytest.mark.tier1
 def test_install_sh_installs_selected_dsh_at_exact_preview(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1561,6 +1605,7 @@ def test_install_sh_installs_selected_dsh_at_exact_preview(
 
 
 @pytest.mark.parametrize("interactive", (False, True))
+@pytest.mark.tier1
 def test_install_sh_replaces_mismatched_dsh_preview(
     posix_harness: PosixHarness,
     interactive: bool,
@@ -1581,6 +1626,7 @@ def test_install_sh_replaces_mismatched_dsh_preview(
     assert "npm:install -g @deepseek-ai/dsh@0.1.0-rc.8" in posix_harness.calls()
 
 
+@pytest.mark.tier1
 def test_install_sh_rejects_exact_dsh_on_unsupported_node(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1598,6 +1644,7 @@ def test_install_sh_rejects_exact_dsh_on_unsupported_node(
 
 
 @pytest.mark.parametrize("node_version", ["22.18.0", "23.9.0", "not-a-version"])
+@pytest.mark.tier1
 def test_install_sh_rejects_incompatible_node_for_selected_dsh(
     posix_harness: PosixHarness,
     node_version: str,
@@ -1615,6 +1662,7 @@ def test_install_sh_rejects_incompatible_node_for_selected_dsh(
     _assert_uv_ready_without_luicode_install(posix_harness.calls())
 
 
+@pytest.mark.tier1
 def test_install_sh_noninteractive_skips_dsh_without_node(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1631,6 +1679,7 @@ def test_install_sh_noninteractive_skips_dsh_without_node(
     assert not any("@deepseek-ai/dsh" in call for call in posix_harness.calls())
 
 
+@pytest.mark.tier1
 def test_install_sh_stops_when_selected_dsh_install_fails(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1644,6 +1693,7 @@ def test_install_sh_stops_when_selected_dsh_install_fails(
     _assert_uv_ready_without_luicode_install(posix_harness.calls())
 
 
+@pytest.mark.tier1
 def test_install_sh_installs_and_configures_rtk_for_selected_agents(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1673,6 +1723,7 @@ def test_install_sh_installs_and_configures_rtk_for_selected_agents(
     assert (Path(posix_harness.env["HOME"]) / ".claude").is_dir()
 
 
+@pytest.mark.tier1
 def test_install_sh_prepares_custom_claude_config_directory_for_rtk(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1696,6 +1747,7 @@ def test_install_sh_prepares_custom_claude_config_directory_for_rtk(
         ("Darwin", "arm64", "rtk-aarch64-apple-darwin.tar.gz"),
     ],
 )
+@pytest.mark.tier1
 def test_install_sh_selects_pinned_rtk_release_for_platform(
     posix_harness: PosixHarness,
     system: str,
@@ -1712,6 +1764,7 @@ def test_install_sh_selects_pinned_rtk_release_for_platform(
     assert "raw.githubusercontent.com/rtk-ai/rtk" not in result.stdout
 
 
+@pytest.mark.tier1
 def test_install_sh_rejects_unsupported_rtk_platform(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1725,6 +1778,7 @@ def test_install_sh_rejects_unsupported_rtk_platform(
     assert "does not provide a release for FreeBSD riscv64" in result.stderr
 
 
+@pytest.mark.tier1
 def test_install_sh_preserves_existing_rtk_and_configures_only_selected_agent(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1741,6 +1795,7 @@ def test_install_sh_preserves_existing_rtk_and_configures_only_selected_agent(
     ]
 
 
+@pytest.mark.tier1
 def test_install_sh_rejects_conflicting_rtk_command(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1764,6 +1819,7 @@ def test_install_sh_rejects_conflicting_rtk_command(
         "rtk-init-claude",
     ],
 )
+@pytest.mark.tier1
 def test_install_sh_stops_when_rtk_setup_fails(
     posix_harness: PosixHarness,
     failure: str,
@@ -1775,6 +1831,7 @@ def test_install_sh_stops_when_rtk_setup_fails(
     _assert_uv_ready_without_luicode_install(posix_harness.calls())
 
 
+@pytest.mark.tier1
 def test_install_sh_reprompts_then_installs_only_selected_agent(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1795,6 +1852,7 @@ def test_install_sh_reprompts_then_installs_only_selected_agent(
     assert not any("rtk-ai/rtk" in call for call in calls)
 
 
+@pytest.mark.tier1
 def test_install_sh_rejects_uninstalled_only_selection(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1808,6 +1866,7 @@ def test_install_sh_rejects_uninstalled_only_selection(
     _assert_uv_ready_without_luicode_install(posix_harness.calls())
 
 
+@pytest.mark.tier1
 def test_install_sh_creates_native_macos_app_and_desktop_link(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1842,6 +1901,7 @@ def test_install_sh_creates_native_macos_app_and_desktop_link(
     )
 
 
+@pytest.mark.tier1
 def test_install_sh_stops_if_macos_icon_export_fails(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1854,6 +1914,7 @@ def test_install_sh_stops_if_macos_icon_export_fails(
     assert not (posix_harness.root / "home" / "Desktop" / "luicode.app").exists()
 
 
+@pytest.mark.tier1
 def test_install_sh_rejects_unowned_macos_app_bundle(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1872,6 +1933,7 @@ def test_install_sh_rejects_unowned_macos_app_bundle(
     assert not (contents / ".luicode-owner").exists()
 
 
+@pytest.mark.tier1
 def test_install_sh_preserves_unrelated_macos_desktop_link(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1891,6 +1953,7 @@ def test_install_sh_preserves_unrelated_macos_desktop_link(
 
 
 @pytest.mark.parametrize("uv_version", ("0.12.13", "0.12.13+build.1", "0.12.14"))
+@pytest.mark.tier1
 def test_install_sh_preserves_valid_existing_tools(
     posix_harness: PosixHarness,
     uv_version: str,
@@ -1913,6 +1976,7 @@ def test_install_sh_preserves_valid_existing_tools(
 
 
 @pytest.mark.parametrize("interactive", (False, True))
+@pytest.mark.tier1
 def test_install_sh_replaces_unrelated_pi_command(
     posix_harness: PosixHarness,
     interactive: bool,
@@ -1934,6 +1998,7 @@ def test_install_sh_replaces_unrelated_pi_command(
     assert "pi:--version" in posix_harness.calls()
 
 
+@pytest.mark.tier1
 def test_install_sh_discovers_custom_pi_npm_prefix(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1951,6 +2016,7 @@ def test_install_sh_discovers_custom_pi_npm_prefix(
     assert "pi:--version" in calls
 
 
+@pytest.mark.tier1
 def test_install_sh_continues_when_pi_is_not_installed(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1967,6 +2033,7 @@ def test_install_sh_continues_when_pi_is_not_installed(
     assert "luicode-server:--version" in calls
 
 
+@pytest.mark.tier1
 def test_install_sh_continues_when_unrelated_pi_is_unchanged(
     posix_harness: PosixHarness,
 ) -> None:
@@ -1983,6 +2050,7 @@ def test_install_sh_continues_when_unrelated_pi_is_unchanged(
     assert "luicode-server:--version" in calls
 
 
+@pytest.mark.tier1
 def test_install_sh_continues_when_pi_resolution_changes_to_unrelated_command(
     posix_harness: PosixHarness,
 ) -> None:
@@ -2006,6 +2074,7 @@ def test_install_sh_continues_when_pi_resolution_changes_to_unrelated_command(
 
 
 @pytest.mark.parametrize("uv_version", ("0.5.9", "0.11.16", "0.12.9", "0.12.12"))
+@pytest.mark.tier1
 def test_install_sh_replaces_obsolete_uv(
     posix_harness: PosixHarness,
     uv_version: str,
@@ -2022,6 +2091,7 @@ def test_install_sh_replaces_obsolete_uv(
     assert f"uv {uv_version} does not satisfy stable >=0.12.13" in result.stdout
 
 
+@pytest.mark.tier1
 def test_install_sh_prioritizes_replacement_uv_over_obsolete_cargo_uv(
     posix_harness: PosixHarness,
 ) -> None:
@@ -2040,6 +2110,7 @@ def test_install_sh_prioritizes_replacement_uv_over_obsolete_cargo_uv(
 
 
 @pytest.mark.parametrize("install_variable", ("UV_INSTALL_DIR", "UV_UNMANAGED_INSTALL"))
+@pytest.mark.tier1
 def test_install_sh_prioritizes_forced_cargo_home_uv_install_layout(
     posix_harness: PosixHarness,
     install_variable: str,
@@ -2059,6 +2130,7 @@ def test_install_sh_prioritizes_forced_cargo_home_uv_install_layout(
     assert "uv-install" in posix_harness.calls()
 
 
+@pytest.mark.tier1
 def test_install_sh_uv_install_dir_takes_precedence_over_unmanaged_install(
     posix_harness: PosixHarness,
 ) -> None:
@@ -2075,6 +2147,7 @@ def test_install_sh_uv_install_dir_takes_precedence_over_unmanaged_install(
     assert not (unmanaged_bin / "uv").exists()
 
 
+@pytest.mark.tier1
 def test_install_sh_prioritizes_replacement_uv_from_unmanaged_install_directory(
     posix_harness: PosixHarness,
 ) -> None:
@@ -2090,6 +2163,7 @@ def test_install_sh_prioritizes_replacement_uv_from_unmanaged_install_directory(
 
 
 @pytest.mark.parametrize("cargo_layout", (False, True), ids=("default", "cargo-home"))
+@pytest.mark.tier1
 def test_install_sh_infers_home_for_replacement_uv(
     posix_harness: PosixHarness,
     cargo_layout: bool,
@@ -2110,6 +2184,7 @@ def test_install_sh_infers_home_for_replacement_uv(
 
 
 @pytest.mark.parametrize("version", ("0.12.13-alpha.1", "0.13.0-rc.1"))
+@pytest.mark.tier1
 def test_install_sh_replaces_prerelease_uv(
     posix_harness: PosixHarness,
     version: str,
@@ -2152,6 +2227,7 @@ def test_install_sh_replaces_prerelease_uv(
         "luicode-verify",
     ],
 )
+@pytest.mark.tier1
 def test_install_sh_stops_without_success_on_each_failure(
     posix_harness: PosixHarness,
     failure: str,
@@ -2194,6 +2270,7 @@ def test_install_sh_stops_without_success_on_each_failure(
         assert not any(forbidden in call for call in calls)
 
 
+@pytest.mark.tier1
 def test_install_sh_dry_run_never_executes_commands(
     posix_harness: PosixHarness,
 ) -> None:
@@ -2205,6 +2282,7 @@ def test_install_sh_dry_run_never_executes_commands(
     assert "luicode is installed and verified." not in result.stdout
 
 
+@pytest.mark.tier1
 def test_install_sh_rejects_broken_existing_client_without_replacing_it(
     posix_harness: PosixHarness,
 ) -> None:
@@ -2218,6 +2296,7 @@ def test_install_sh_rejects_broken_existing_client_without_replacing_it(
     assert not any("claude.ai" in call for call in calls)
 
 
+@pytest.mark.tier1
 def test_install_sh_rejects_unparseable_existing_uv(
     posix_harness: PosixHarness,
 ) -> None:
@@ -2243,6 +2322,7 @@ def test_install_sh_rejects_unparseable_existing_uv(
         ),
     ],
 )
+@pytest.mark.tier1
 def test_install_sh_voice_flags_only_change_luicode_spec(
     posix_harness: PosixHarness,
     args: tuple[str, ...],
@@ -2262,6 +2342,7 @@ def test_install_sh_voice_flags_only_change_luicode_spec(
 
 
 @pytest.mark.parametrize("flag", ("--voice-nim", "--voice-all"))
+@pytest.mark.tier1
 def test_install_sh_rejects_retired_voice_flags_before_mutation(
     posix_harness: PosixHarness,
     flag: str,
@@ -2272,6 +2353,7 @@ def test_install_sh_rejects_retired_voice_flags_before_mutation(
     assert posix_harness.calls() == []
 
 
+@pytest.mark.tier1
 def test_install_sh_rejects_invalid_options_before_mutation(
     posix_harness: PosixHarness,
 ) -> None:
@@ -2282,6 +2364,7 @@ def test_install_sh_rejects_invalid_options_before_mutation(
 
 
 @pytest.mark.parametrize("command_name", LUICODE_COMMANDS)
+@pytest.mark.tier1
 def test_install_sh_rejects_running_luicode_before_mutation(
     posix_harness: PosixHarness,
     command_name: str,
@@ -2295,6 +2378,7 @@ def test_install_sh_rejects_running_luicode_before_mutation(
     assert f"{command_name} (PID 4242)" in result.stderr
 
 
+@pytest.mark.tier1
 def test_install_sh_rechecks_for_luicode_process_before_tool_replacement(
     posix_harness: PosixHarness,
 ) -> None:
@@ -2314,6 +2398,7 @@ def test_install_sh_rechecks_for_luicode_process_before_tool_replacement(
     )
 
 
+@pytest.mark.tier1
 def test_install_sh_ignores_similarly_named_process(
     posix_harness: PosixHarness,
 ) -> None:
@@ -2331,6 +2416,7 @@ def test_install_sh_ignores_similarly_named_process(
         ("luicode-server", "/usr/bin/python3 /home/user/.local/bin/luicode-server"),
     ),
 )
+@pytest.mark.tier1
 def test_install_sh_process_fallback_reads_full_command_line(
     posix_harness: PosixHarness,
     command_name: str,
@@ -2350,6 +2436,7 @@ def _powershells() -> tuple[str, ...]:
     return tuple(dict.fromkeys(path for path in candidates if path is not None))
 
 
+@pytest.mark.tier1
 def test_install_ps1_waits_for_gui_icon_export() -> None:
     installer = (_repo_root() / "scripts" / "install.ps1").read_text(encoding="utf-8")
     body = _braced_body(installer, "function Export-LuicodeDesktopIcon")
@@ -2366,6 +2453,7 @@ def test_install_ps1_waits_for_gui_icon_export() -> None:
     _powershells() or (None,),
     ids=lambda path: Path(path).name if path is not None else "unavailable",
 )
+@pytest.mark.tier1
 def test_install_ps1_gui_icon_export_completes_before_returning(
     powershell: str | None,
     tmp_path: Path,
@@ -3164,7 +3252,8 @@ class TestPowerShellModuleIsolation:
             str(modules) + os.pathsep + os.environ.get("PSMODULEPATH", ""),
         )
 
-    def test_missing_commands_do_not_load_host_modules(self, powershell_harness):
+    @pytest.mark.tier1
+def test_missing_commands_do_not_load_host_modules(self, powershell_harness):
         result = powershell_harness.run_functions(
             """$null = Get-ApplicationCommand 'LuicodeUnrelatedProbe'
 $child = Get-PowerShellExecutable
@@ -3179,7 +3268,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Child command lookup failed' }
 class TestPowerShellAgentDetection:
     """The Windows path must validate .cmd launchers, not trust their presence."""
 
-    def test_missing_command_is_not_installed(
+    @pytest.mark.tier1
+@pytest.mark.tier1
+def test_missing_command_is_not_installed(
         self, powershell_harness: PowerShellHarness
     ) -> None:
         (powershell_harness.bin_dir / "aider.cmd").unlink(missing_ok=True)
@@ -3193,7 +3284,8 @@ class TestPowerShellAgentDetection:
         assert result.returncode == 0, result.stdout + result.stderr
         assert "state:NotInstalled" in result.stdout
 
-    def test_working_cmd_launcher_reports_its_version(
+    @pytest.mark.tier1
+def test_working_cmd_launcher_reports_its_version(
         self, powershell_harness: PowerShellHarness
     ) -> None:
         powershell_harness.add_client("aider")
@@ -3209,7 +3301,8 @@ class TestPowerShellAgentDetection:
         assert "version:aider 1.0.0" in result.stdout
         assert "aider:--version" in powershell_harness.calls()
 
-    def test_failing_cmd_launcher_is_broken(
+    @pytest.mark.tier1
+def test_failing_cmd_launcher_is_broken(
         self, powershell_harness: PowerShellHarness
     ) -> None:
         powershell_harness.add_broken_client("aider")
@@ -3224,7 +3317,8 @@ class TestPowerShellAgentDetection:
         assert "state:Broken" in result.stdout
         assert "exit code 1" in result.stdout
 
-    def test_missing_node_module_cmd_launcher_is_broken(
+    @pytest.mark.tier1
+def test_missing_node_module_cmd_launcher_is_broken(
         self, powershell_harness: PowerShellHarness
     ) -> None:
         powershell_harness.add_broken_client(
@@ -3242,7 +3336,8 @@ class TestPowerShellAgentDetection:
         assert "state:Broken" in result.stdout
         assert "Cannot find module" in result.stdout
 
-    def test_hanging_cmd_launcher_times_out(
+    @pytest.mark.tier1
+def test_hanging_cmd_launcher_times_out(
         self, powershell_harness: PowerShellHarness
     ) -> None:
         powershell_harness.add_hanging_client("aider")
@@ -3257,7 +3352,8 @@ class TestPowerShellAgentDetection:
         assert result.returncode == 0, result.stdout + result.stderr
         assert "state:VersionCheckFailed" in result.stdout
 
-    def test_wrong_cmd_program_is_unrecognized(
+    @pytest.mark.tier1
+def test_wrong_cmd_program_is_unrecognized(
         self, powershell_harness: PowerShellHarness
     ) -> None:
         powershell_harness.add_unrelated_pi()
@@ -3271,7 +3367,8 @@ class TestPowerShellAgentDetection:
         assert result.returncode == 0, result.stdout + result.stderr
         assert "state:Unrecognized" in result.stdout
 
-    def test_dry_run_never_executes_the_launcher(
+    @pytest.mark.tier1
+def test_dry_run_never_executes_the_launcher(
         self, powershell_harness: PowerShellHarness
     ) -> None:
         powershell_harness.add_client("aider")
@@ -3287,7 +3384,9 @@ class TestPowerShellAgentDetection:
         assert "state:Unknown" in result.stdout
         assert powershell_harness.calls() == []
 
-    def test_agents_can_hold_different_states_at_once(
+    @pytest.mark.tier1
+@pytest.mark.tier1
+def test_agents_can_hold_different_states_at_once(
         self, powershell_harness: PowerShellHarness
     ) -> None:
         powershell_harness.add_client("claude")
@@ -3310,7 +3409,9 @@ Write-Output "aider:$($aider.State)"
         assert "codex:Broken" in result.stdout
         assert "aider:NotInstalled" in result.stdout
 
-    def test_detection_does_not_leak_path_changes(
+    @pytest.mark.tier1
+@pytest.mark.tier1
+def test_detection_does_not_leak_path_changes(
         self, powershell_harness: PowerShellHarness
     ) -> None:
         powershell_harness.add_npm_prefix(powershell_harness.root / "prefix")
@@ -3333,6 +3434,7 @@ Write-Output "detection isolated"
 
 
 @pytest.mark.parametrize("rtk", (False, True, None))
+@pytest.mark.tier1
 def test_install_ps1_auto_selects_installed_harnesses(
     powershell_harness: PowerShellHarness,
     rtk: bool | None,
@@ -3361,6 +3463,7 @@ def test_install_ps1_auto_selects_installed_harnesses(
     )
 
 
+@pytest.mark.tier1
 def test_install_ps1_reports_working_existing_agents_with_versions(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -3383,6 +3486,7 @@ def test_install_ps1_reports_working_existing_agents_with_versions(
     )
 
 
+@pytest.mark.tier1
 def test_install_ps1_continues_when_broken_cmd_launcher_is_declined(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -3407,6 +3511,7 @@ def test_install_ps1_continues_when_broken_cmd_launcher_is_declined(
     assert not any(call.startswith("npm:install") for call in calls)
 
 
+@pytest.mark.tier1
 def test_install_ps1_broken_cmd_launcher_does_not_abort_the_installation(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -3422,6 +3527,7 @@ def test_install_ps1_broken_cmd_launcher_does_not_abort_the_installation(
     assert not any("chatgpt.com" in call for call in calls)
 
 
+@pytest.mark.tier1
 def test_install_ps1_report_lists_each_agent_in_its_own_state(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -3439,6 +3545,7 @@ def test_install_ps1_report_lists_each_agent_in_its_own_state(
 
 @pytest.mark.parametrize("install_codex", (False, True))
 @pytest.mark.parametrize("rtk", (False, True))
+@pytest.mark.tier1
 def test_install_ps1_asks_only_about_missing_harnesses(
     powershell_harness: PowerShellHarness, install_codex: bool, rtk: bool
 ) -> None:
@@ -3475,6 +3582,7 @@ def test_install_ps1_asks_only_about_missing_harnesses(
         )
 
 
+@pytest.mark.tier1
 def test_install_ps1_discovers_installed_npm_harnesses_before_questions(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -3532,6 +3640,7 @@ def _prepare_discovery_collision(
 
 @pytest.mark.parametrize("discovery", ("npm", "uv"))
 @pytest.mark.parametrize("command", ("claude", "codex"))
+@pytest.mark.tier1
 def test_install_sh_discovery_preserves_existing_command_priority(
     posix_harness: PosixHarness, discovery: str, command: str
 ) -> None:
@@ -3553,6 +3662,7 @@ def test_install_sh_discovery_preserves_existing_command_priority(
 
 @pytest.mark.parametrize("discovery", ("npm", "uv"))
 @pytest.mark.parametrize("command", ("claude", "codex"))
+@pytest.mark.tier1
 def test_install_ps1_discovery_preserves_existing_command_priority(
     powershell_harness: PowerShellHarness, discovery: str, command: str
 ) -> None:
@@ -3632,6 +3742,7 @@ def _assert_setup_preserves_other_commands(
     ("installing", "other"),
     (("pi", "cline"), ("dsh", "grok"), ("pi", "uv"), ("dsh", "uv")),
 )
+@pytest.mark.tier1
 def test_install_sh_setup_preserves_other_commands(
     posix_harness: PosixHarness, installing: str, other: str
 ) -> None:
@@ -3642,12 +3753,14 @@ def test_install_sh_setup_preserves_other_commands(
     ("installing", "other"),
     (("pi", "cline"), ("dsh", "grok"), ("pi", "uv"), ("dsh", "uv")),
 )
+@pytest.mark.tier1
 def test_install_ps1_setup_preserves_other_commands(
     powershell_harness: PowerShellHarness, installing: str, other: str
 ) -> None:
     _assert_setup_preserves_other_commands(powershell_harness, installing, other)
 
 
+@pytest.mark.tier1
 def test_install_ps1_verifies_new_luicode_after_custom_tool_discovery(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -3744,6 +3857,7 @@ printf 'lookup isolated\\n'
 
 @pytest.mark.parametrize("command", (*CODING_AGENTS, "rtk"))
 @pytest.mark.parametrize("present", (False, True))
+@pytest.mark.tier1
 def test_install_sh_lookup_is_isolated(
     posix_harness: PosixHarness, command: str, present: bool
 ) -> None:
@@ -3752,12 +3866,14 @@ def test_install_sh_lookup_is_isolated(
 
 @pytest.mark.parametrize("command", (*CODING_AGENTS, "rtk"))
 @pytest.mark.parametrize("present", (False, True))
+@pytest.mark.tier1
 def test_install_ps1_lookup_is_isolated(
     powershell_harness: PowerShellHarness, command: str, present: bool
 ) -> None:
     _assert_lookup_is_isolated(powershell_harness, command, present)
 
 
+@pytest.mark.tier1
 def test_install_ps1_lookup_restores_path_after_exception(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -3810,6 +3926,7 @@ def _aider_discovery_location(root: Path, env: dict[str, str], location: str) ->
 @pytest.mark.parametrize(
     "location", ("UV_TOOL_BIN_DIR", "XDG_BIN_HOME", "XDG_DATA_HOME", "home")
 )
+@pytest.mark.tier1
 def test_install_ps1_discovers_installed_aider_without_uv(
     powershell_harness: PowerShellHarness, location: str
 ) -> None:
@@ -3829,6 +3946,7 @@ def test_install_ps1_discovers_installed_aider_without_uv(
     assert "uv-install" in calls
 
 
+@pytest.mark.tier1
 def test_install_ps1_asks_about_unrelated_pi(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -3845,6 +3963,7 @@ def test_install_ps1_asks_about_unrelated_pi(
     assert "pi-install" not in calls
 
 
+@pytest.mark.tier1
 def test_install_ps1_discovers_muse_from_user_path(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -3865,6 +3984,7 @@ def test_install_ps1_discovers_muse_from_user_path(
     assert "wrong-codex:--version" not in calls
 
 
+@pytest.mark.tier1
 def test_install_ps1_interactive_dry_run_does_not_execute_probes(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -3878,6 +3998,7 @@ def test_install_ps1_interactive_dry_run_does_not_execute_probes(
     assert powershell_harness.calls() == []
 
 
+@pytest.mark.tier1
 def test_install_ps1_failed_npm_discovery_does_not_block_selection(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -3894,6 +4015,7 @@ def test_install_ps1_failed_npm_discovery_does_not_block_selection(
 
 
 @pytest.mark.parametrize("variable", ("UV_INSTALL_DIR", "UV_UNMANAGED_INSTALL"))
+@pytest.mark.tier1
 def test_install_ps1_does_not_use_uv_install_directory_for_aider(
     powershell_harness: PowerShellHarness, variable: str
 ) -> None:
@@ -3908,6 +4030,7 @@ def test_install_ps1_does_not_use_uv_install_directory_for_aider(
     assert "aider:--version" not in powershell_harness.calls()
 
 
+@pytest.mark.tier1
 def test_install_ps1_fresh_install_is_verified(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -3977,6 +4100,7 @@ def test_install_ps1_fresh_install_is_verified(
     ).is_file()
 
 
+@pytest.mark.tier1
 def test_install_ps1_discovers_grok_in_custom_bin_directory(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4009,6 +4133,7 @@ def test_install_ps1_discovers_grok_in_custom_bin_directory(
         ),
     ],
 )
+@pytest.mark.tier1
 def test_install_ps1_preserves_upstream_managed_harness_without_parsing_version(
     powershell_harness: PowerShellHarness,
     client: str,
@@ -4030,6 +4155,7 @@ def test_install_ps1_preserves_upstream_managed_harness_without_parsing_version(
     assert not any(install_call in call for call in calls)
 
 
+@pytest.mark.tier1
 def test_install_ps1_delegates_compatible_external_muse_without_adopting_it(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4051,6 +4177,7 @@ def test_install_ps1_delegates_compatible_external_muse_without_adopting_it(
 
 
 @pytest.mark.parametrize("failure", ["muse-download", "muse-install"])
+@pytest.mark.tier1
 def test_install_ps1_stops_when_muse_install_fails(
     powershell_harness: PowerShellHarness,
     failure: str,
@@ -4066,6 +4193,7 @@ def test_install_ps1_stops_when_muse_install_fails(
 
 
 @pytest.mark.parametrize("failure", ["grok-download", "grok-install"])
+@pytest.mark.tier1
 def test_install_ps1_stops_when_grok_install_fails(
     powershell_harness: PowerShellHarness,
     failure: str,
@@ -4080,6 +4208,7 @@ def test_install_ps1_stops_when_grok_install_fails(
     _assert_uv_ready_without_luicode_install(powershell_harness.calls())
 
 
+@pytest.mark.tier1
 def test_install_ps1_stops_when_aider_install_fails(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4099,6 +4228,7 @@ def test_install_ps1_stops_when_aider_install_fails(
     assert not any("--refresh-package luicode" in call for call in calls)
 
 
+@pytest.mark.tier1
 def test_install_ps1_discovers_aider_in_custom_uv_tool_bin(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4118,6 +4248,7 @@ def test_install_ps1_discovers_aider_in_custom_uv_tool_bin(
 
 @pytest.mark.parametrize("fail_step", ("", "aider-verify"), ids=("valid", "broken"))
 @pytest.mark.parametrize("interactive", (False, True))
+@pytest.mark.tier1
 def test_install_ps1_checks_existing_aider_in_custom_uv_tool_bin_before_installing(
     powershell_harness: PowerShellHarness,
     fail_step: str,
@@ -4155,6 +4286,7 @@ def test_install_ps1_checks_existing_aider_in_custom_uv_tool_bin_before_installi
     assert existing_aider.read_bytes() == original
 
 
+@pytest.mark.tier1
 def test_install_ps1_rejects_broken_existing_aider_without_replacing_it(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4172,6 +4304,7 @@ def test_install_ps1_rejects_broken_existing_aider_without_replacing_it(
     assert not any("aider.chat" in call for call in calls)
 
 
+@pytest.mark.tier1
 def test_install_ps1_preserves_exact_dsh_preview(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4190,6 +4323,7 @@ def test_install_ps1_preserves_exact_dsh_preview(
 
 
 @pytest.mark.parametrize("interactive", (False, True))
+@pytest.mark.tier1
 def test_install_ps1_replaces_mismatched_dsh_preview(
     powershell_harness: PowerShellHarness,
     interactive: bool,
@@ -4213,6 +4347,7 @@ def test_install_ps1_replaces_mismatched_dsh_preview(
     assert "npm:install -g @deepseek-ai/dsh@0.1.0-rc.8" in (powershell_harness.calls())
 
 
+@pytest.mark.tier1
 def test_install_ps1_rejects_exact_dsh_on_unsupported_node(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4235,6 +4370,7 @@ def test_install_ps1_rejects_exact_dsh_on_unsupported_node(
 
 
 @pytest.mark.parametrize("node_version", ["22.18.0", "23.9.0", "not-a-version"])
+@pytest.mark.tier1
 def test_install_ps1_rejects_incompatible_node_for_selected_dsh(
     powershell_harness: PowerShellHarness,
     node_version: str,
@@ -4258,6 +4394,7 @@ def test_install_ps1_rejects_incompatible_node_for_selected_dsh(
     _assert_uv_ready_without_luicode_install(powershell_harness.calls())
 
 
+@pytest.mark.tier1
 def test_install_ps1_noninteractive_skips_dsh_without_node(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4276,6 +4413,7 @@ def test_install_ps1_noninteractive_skips_dsh_without_node(
     assert not any("@deepseek-ai/dsh" in call for call in powershell_harness.calls())
 
 
+@pytest.mark.tier1
 def test_install_ps1_stops_when_selected_dsh_install_fails(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4289,6 +4427,7 @@ def test_install_ps1_stops_when_selected_dsh_install_fails(
     _assert_uv_ready_without_luicode_install(powershell_harness.calls())
 
 
+@pytest.mark.tier1
 def test_install_ps1_rejects_unsupported_hermes_architecture_before_download(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4307,6 +4446,7 @@ def test_install_ps1_rejects_unsupported_hermes_architecture_before_download(
     )
 
 
+@pytest.mark.tier1
 def test_install_ps1_selects_official_opencode_arm64_archive(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4324,6 +4464,7 @@ def test_install_ps1_selects_official_opencode_arm64_archive(
     )
 
 
+@pytest.mark.tier1
 def test_install_ps1_rejects_unsupported_opencode_architecture(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4341,6 +4482,7 @@ def test_install_ps1_rejects_unsupported_opencode_architecture(
     )
 
 
+@pytest.mark.tier1
 def test_install_ps1_preserves_existing_rtk_and_configures_selected_agents(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4362,6 +4504,7 @@ def test_install_ps1_preserves_existing_rtk_and_configures_selected_agents(
     assert (Path(powershell_harness.env["USERPROFILE"]) / ".claude").is_dir()
 
 
+@pytest.mark.tier1
 def test_install_ps1_prepares_custom_claude_config_directory_for_rtk(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4379,6 +4522,7 @@ def test_install_ps1_prepares_custom_claude_config_directory_for_rtk(
     assert not (Path(powershell_harness.env["USERPROFILE"]) / ".claude").exists()
 
 
+@pytest.mark.tier1
 def test_install_ps1_rejects_conflicting_rtk_command(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4395,6 +4539,7 @@ def test_install_ps1_rejects_conflicting_rtk_command(
     _assert_uv_ready_without_luicode_install(powershell_harness.calls())
 
 
+@pytest.mark.tier1
 def test_install_ps1_rtk_dry_run_prints_install_and_agent_setup(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4409,6 +4554,7 @@ def test_install_ps1_rtk_dry_run_prints_install_and_agent_setup(
 
 
 @pytest.mark.parametrize("valid_checksum", [True, False])
+@pytest.mark.tier1
 def test_install_ps1_installs_only_checksum_verified_rtk_archive(
     powershell_harness: PowerShellHarness,
     valid_checksum: bool,
@@ -4449,6 +4595,7 @@ Install-Rtk
         assert not installed.exists()
 
 
+@pytest.mark.tier1
 def test_install_ps1_stops_if_windows_icon_export_fails(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4462,6 +4609,7 @@ def test_install_ps1_stops_if_windows_icon_export_fails(
     assert not (home / "Desktop" / "luicode.lnk").exists()
 
 
+@pytest.mark.tier1
 def test_install_ps1_preserves_unowned_desktop_shortcut(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4488,6 +4636,7 @@ def test_install_ps1_preserves_unowned_desktop_shortcut(
 
 
 @pytest.mark.parametrize("uv_version", ("0.12.13", "0.12.13+build.1", "0.12.14"))
+@pytest.mark.tier1
 def test_install_ps1_preserves_valid_existing_tools(
     powershell_harness: PowerShellHarness,
     uv_version: str,
@@ -4517,6 +4666,7 @@ def test_install_ps1_preserves_valid_existing_tools(
 
 
 @pytest.mark.parametrize("interactive", (False, True))
+@pytest.mark.tier1
 def test_install_ps1_replaces_unrelated_pi_command(
     powershell_harness: PowerShellHarness,
     interactive: bool,
@@ -4539,6 +4689,7 @@ def test_install_ps1_replaces_unrelated_pi_command(
     assert "pi:--version" in powershell_harness.calls()
 
 
+@pytest.mark.tier1
 def test_install_ps1_discovers_custom_pi_npm_prefix(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4558,6 +4709,7 @@ def test_install_ps1_discovers_custom_pi_npm_prefix(
     assert "pi:--version" in calls
 
 
+@pytest.mark.tier1
 def test_install_ps1_continues_when_pi_is_not_installed(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4575,6 +4727,7 @@ def test_install_ps1_continues_when_pi_is_not_installed(
     assert "luicode-server:--version" in calls
 
 
+@pytest.mark.tier1
 def test_install_ps1_continues_when_unrelated_pi_is_unchanged(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4592,6 +4745,7 @@ def test_install_ps1_continues_when_unrelated_pi_is_unchanged(
     assert "luicode-server:--version" in calls
 
 
+@pytest.mark.tier1
 def test_install_ps1_continues_when_pi_resolution_changes_to_unrelated_command(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4616,6 +4770,7 @@ def test_install_ps1_continues_when_pi_resolution_changes_to_unrelated_command(
 
 
 @pytest.mark.parametrize("uv_version", ("0.5.9", "0.11.16", "0.12.9", "0.12.12"))
+@pytest.mark.tier1
 def test_install_ps1_replaces_obsolete_uv(
     powershell_harness: PowerShellHarness,
     uv_version: str,
@@ -4637,6 +4792,7 @@ def test_install_ps1_replaces_obsolete_uv(
     assert f"uv {uv_version} does not satisfy stable >=0.12.13" in result.stdout
 
 
+@pytest.mark.tier1
 def test_install_ps1_prioritizes_replacement_uv_from_custom_install_directory(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4652,6 +4808,7 @@ def test_install_ps1_prioritizes_replacement_uv_from_custom_install_directory(
 
 
 @pytest.mark.parametrize("install_variable", ("UV_INSTALL_DIR", "UV_UNMANAGED_INSTALL"))
+@pytest.mark.tier1
 def test_install_ps1_prioritizes_forced_cargo_home_uv_install_layout(
     powershell_harness: PowerShellHarness,
     install_variable: str,
@@ -4672,6 +4829,7 @@ def test_install_ps1_prioritizes_forced_cargo_home_uv_install_layout(
     assert "uv-install" in powershell_harness.calls()
 
 
+@pytest.mark.tier1
 def test_install_ps1_uv_install_dir_takes_precedence_over_unmanaged_install(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4688,6 +4846,7 @@ def test_install_ps1_uv_install_dir_takes_precedence_over_unmanaged_install(
     assert not (unmanaged_bin / "uv.cmd").exists()
 
 
+@pytest.mark.tier1
 def test_install_ps1_prioritizes_replacement_uv_from_unmanaged_install_directory(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4703,6 +4862,7 @@ def test_install_ps1_prioritizes_replacement_uv_from_unmanaged_install_directory
 
 
 @pytest.mark.parametrize("version", ("0.12.13-alpha.1", "0.13.0-rc.1"))
+@pytest.mark.tier1
 def test_install_ps1_replaces_prerelease_uv(
     powershell_harness: PowerShellHarness,
     version: str,
@@ -4745,6 +4905,7 @@ def test_install_ps1_replaces_prerelease_uv(
         "luicode-verify",
     ],
 )
+@pytest.mark.tier1
 def test_install_ps1_stops_without_success_on_each_failure(
     powershell_harness: PowerShellHarness,
     failure: str,
@@ -4819,6 +4980,7 @@ def test_install_ps1_stops_without_success_on_each_failure(
         assert not any(forbidden in call for call in calls)
 
 
+@pytest.mark.tier1
 def test_install_ps1_dry_run_never_executes_commands(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4830,6 +4992,7 @@ def test_install_ps1_dry_run_never_executes_commands(
     assert "luicode is installed and verified." not in result.stdout
 
 
+@pytest.mark.tier1
 def test_install_ps1_rejects_broken_existing_client_without_replacing_it(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4847,6 +5010,7 @@ def test_install_ps1_rejects_broken_existing_client_without_replacing_it(
     assert not any("claude.ai" in call for call in calls)
 
 
+@pytest.mark.tier1
 def test_install_ps1_rejects_unparseable_existing_uv(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4872,6 +5036,7 @@ def test_install_ps1_rejects_unparseable_existing_uv(
         ),
     ],
 )
+@pytest.mark.tier1
 def test_install_ps1_voice_flags_only_change_luicode_spec(
     powershell_harness: PowerShellHarness,
     args: tuple[str, ...],
@@ -4894,6 +5059,7 @@ def test_install_ps1_voice_flags_only_change_luicode_spec(
 
 
 @pytest.mark.parametrize("flag", ("-VoiceNim", "-VoiceAll"))
+@pytest.mark.tier1
 def test_install_ps1_rejects_retired_voice_flags_before_mutation(
     powershell_harness: PowerShellHarness,
     flag: str,
@@ -4904,6 +5070,7 @@ def test_install_ps1_rejects_retired_voice_flags_before_mutation(
     assert powershell_harness.calls() == []
 
 
+@pytest.mark.tier1
 def test_install_ps1_rejects_torch_backend_without_local_voice(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4914,6 +5081,7 @@ def test_install_ps1_rejects_torch_backend_without_local_voice(
 
 
 @pytest.mark.parametrize("command_name", LUICODE_COMMANDS)
+@pytest.mark.tier1
 def test_install_ps1_rejects_running_luicode_before_mutation(
     powershell_harness: PowerShellHarness,
     command_name: str,
@@ -4933,6 +5101,7 @@ def test_install_ps1_rejects_running_luicode_before_mutation(
     assert f"{command_name} (PID 4242)" in result.stderr
 
 
+@pytest.mark.tier1
 def test_install_ps1_rechecks_for_luicode_process_before_tool_replacement(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4952,6 +5121,7 @@ def test_install_ps1_rechecks_for_luicode_process_before_tool_replacement(
     )
 
 
+@pytest.mark.tier1
 def test_install_ps1_ignores_similarly_named_process(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -4962,6 +5132,7 @@ def test_install_ps1_ignores_similarly_named_process(
     assert result.returncode == 0, result.stderr
 
 
+@pytest.mark.tier1
 def test_installers_use_native_clients_and_single_python_selection() -> None:
     shell = (_repo_root() / "scripts" / "install.sh").read_text(encoding="utf-8")
     powershell = (_repo_root() / "scripts" / "install.ps1").read_text(encoding="utf-8")
@@ -4995,6 +5166,7 @@ def test_installers_use_native_clients_and_single_python_selection() -> None:
     ) in powershell
 
 
+@pytest.mark.tier1
 def test_install_ps1_uses_x64_python_for_windows_arm_compatibility() -> None:
     powershell = (_repo_root() / "scripts" / "install.ps1").read_text(encoding="utf-8")
 
@@ -5002,6 +5174,7 @@ def test_install_ps1_uses_x64_python_for_windows_arm_compatibility() -> None:
 
 
 @pytest.mark.parametrize("powershell", _powershells())
+@pytest.mark.tier1
 def test_install_ps1_rejects_invalid_download_before_execution(
     powershell: str,
 ) -> None:
@@ -5078,6 +5251,7 @@ Invoke-DownloadedPowerShellInstaller `
         ),
     ],
 )
+@pytest.mark.tier1
 def test_install_ps1_selects_at_least_one_coding_agent(
     powershell: str,
     answers: tuple[str, ...],
@@ -5169,6 +5343,7 @@ Write-Output "selection:$($script:InstallClaudeCode),$($script:InstallCodex),$($
 
 
 @pytest.mark.parametrize("powershell", _powershells())
+@pytest.mark.tier1
 def test_install_ps1_runs_only_selected_coding_agents(powershell: str) -> None:
     text = (_repo_root() / "scripts" / "install.ps1").read_text(encoding="utf-8")
     body = _braced_body(text, "function Ensure-SelectedCodingAgents")
@@ -5216,6 +5391,7 @@ Write-Output "calls:$($script:Calls -join ',')"
 
 
 @pytest.mark.parametrize("powershell", _powershells())
+@pytest.mark.tier1
 def test_install_ps1_configures_rtk_only_for_available_selected_agents(
     powershell: str,
 ) -> None:
@@ -5261,6 +5437,7 @@ Write-Output "calls:$($script:Calls -join ',')"
 
 
 @pytest.mark.parametrize("powershell", _powershells())
+@pytest.mark.tier1
 def test_install_ps1_rejects_uninstalled_only_selection(powershell: str) -> None:
     text = (_repo_root() / "scripts" / "install.ps1").read_text(encoding="utf-8")
     body = _braced_body(text, "function Ensure-SelectedCodingAgents")
@@ -5350,10 +5527,12 @@ def _assert_native_opencode_migration(
     assert not any("opencode.ai" in call for call in harness.calls())
 
 
+@pytest.mark.tier1
 def test_install_sh_opencode_v2_migrates_native_v1(posix_harness: PosixHarness) -> None:
     _assert_native_opencode_migration(posix_harness)
 
 
+@pytest.mark.tier1
 def test_install_ps1_opencode_v2_migrates_native_v1(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -5364,6 +5543,7 @@ def test_install_ps1_opencode_v2_migrates_native_v1(
     "version",
     ["opencode v1.18.31", "opencode v2.0.10-beta", "opencode v3.0.0", "opaque output"],
 )
+@pytest.mark.tier1
 def test_install_sh_opencode_rejects_external_incompatible_version(
     posix_harness: PosixHarness, version: str
 ) -> None:
@@ -5381,6 +5561,7 @@ def test_install_sh_opencode_rejects_external_incompatible_version(
     "version",
     ["opencode v1.18.31", "opencode v2.0.10-beta", "opencode v3.0.0", "opaque output"],
 )
+@pytest.mark.tier1
 def test_install_ps1_opencode_rejects_external_incompatible_version(
     powershell_harness: PowerShellHarness, version: str
 ) -> None:
@@ -5448,6 +5629,7 @@ def _assert_opencode_rtk_cleanup(
 
 
 @pytest.mark.parametrize("modified", [False, True])
+@pytest.mark.tier1
 def test_install_sh_opencode_rtk_cleanup_without_rtk_option(
     posix_harness: PosixHarness, modified: bool
 ) -> None:
@@ -5455,6 +5637,7 @@ def test_install_sh_opencode_rtk_cleanup_without_rtk_option(
 
 
 @pytest.mark.parametrize("modified", [False, True])
+@pytest.mark.tier1
 def test_install_ps1_opencode_rtk_cleanup_without_rtk_option(
     powershell_harness: PowerShellHarness, modified: bool
 ) -> None:
@@ -5516,6 +5699,7 @@ def _assert_opencode_linked_rtk_parent_is_preserved(
 @pytest.mark.parametrize(
     "parent", [".config", ".config/opencode", ".config/opencode/plugins"]
 )
+@pytest.mark.tier1
 def test_install_sh_opencode_linked_rtk_parent_is_preserved(
     posix_harness: PosixHarness, parent: str
 ) -> None:
@@ -5525,6 +5709,7 @@ def test_install_sh_opencode_linked_rtk_parent_is_preserved(
 @pytest.mark.parametrize(
     "parent", [".config", ".config/opencode", ".config/opencode/plugins"]
 )
+@pytest.mark.tier1
 def test_install_ps1_opencode_linked_rtk_parent_is_preserved(
     powershell_harness: PowerShellHarness, parent: str
 ) -> None:
@@ -5566,6 +5751,7 @@ def _assert_opencode_starting_late_blocks_mutation(
 
 @pytest.mark.parametrize("phase", ["opencode-download", "opencode-plugin"])
 @pytest.mark.parametrize("command", ["opencode", "opencode2"])
+@pytest.mark.tier1
 def test_install_sh_opencode_starting_late_blocks_mutation(
     posix_harness: PosixHarness, phase: str, command: str
 ) -> None:
@@ -5576,12 +5762,14 @@ def test_install_sh_opencode_starting_late_blocks_mutation(
     "phase", ["opencode-download", "opencode-publish", "opencode-plugin"]
 )
 @pytest.mark.parametrize("command", ["opencode", "opencode2"])
+@pytest.mark.tier1
 def test_install_ps1_opencode_starting_late_blocks_mutation(
     powershell_harness: PowerShellHarness, phase: str, command: str
 ) -> None:
     _assert_opencode_starting_late_blocks_mutation(powershell_harness, phase, command)
 
 
+@pytest.mark.tier1
 def test_install_sh_opencode_running_blocks_native_migration(
     posix_harness: PosixHarness,
 ) -> None:
@@ -5594,6 +5782,7 @@ def test_install_sh_opencode_running_blocks_native_migration(
     assert binary.read_bytes() == original
 
 
+@pytest.mark.tier1
 def test_install_ps1_opencode_running_blocks_native_migration(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -5642,6 +5831,7 @@ def _assert_external_opencode_is_not_shadowed(
 
 
 @pytest.mark.parametrize("interactive", (False, True))
+@pytest.mark.tier1
 def test_install_sh_opencode_does_not_shadow_external_v1(
     posix_harness: PosixHarness,
     interactive: bool,
@@ -5650,6 +5840,7 @@ def test_install_sh_opencode_does_not_shadow_external_v1(
 
 
 @pytest.mark.parametrize("interactive", (False, True))
+@pytest.mark.tier1
 def test_install_ps1_opencode_does_not_shadow_external_v1(
     powershell_harness: PowerShellHarness,
     interactive: bool,
@@ -5700,6 +5891,7 @@ def _assert_opencode_validates_current_path(
 
 
 @pytest.mark.parametrize("native_version", ["1.18.31", "2.0.10"])
+@pytest.mark.tier1
 def test_install_sh_opencode_validates_current_path(
     posix_harness: PosixHarness, native_version: str
 ) -> None:
@@ -5707,6 +5899,7 @@ def test_install_sh_opencode_validates_current_path(
 
 
 @pytest.mark.parametrize("native_version", ["1.18.31", "2.0.10"])
+@pytest.mark.tier1
 def test_install_ps1_opencode_validates_current_path(
     powershell_harness: PowerShellHarness, native_version: str
 ) -> None:
@@ -5714,6 +5907,7 @@ def test_install_ps1_opencode_validates_current_path(
 
 
 @pytest.mark.parametrize("version_pin", ["1.18.31", "0.0.0-dev-19882", "2.0.9"])
+@pytest.mark.tier1
 def test_install_sh_opencode_ignores_version_pin_only_for_upstream_installer(
     posix_harness: PosixHarness, version_pin: str
 ) -> None:
@@ -5759,12 +5953,14 @@ def _assert_opencode_dry_run_preserves_migration_files(
     assert harness.calls() == []
 
 
+@pytest.mark.tier1
 def test_install_sh_opencode_dry_run_preserves_v1_and_plugin(
     posix_harness: PosixHarness,
 ) -> None:
     _assert_opencode_dry_run_preserves_migration_files(posix_harness)
 
 
+@pytest.mark.tier1
 def test_install_ps1_opencode_dry_run_preserves_v1_and_plugin(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -5796,12 +5992,14 @@ def _assert_opencode_link_requires_manual_migration(
     assert not any("opencode.ai" in call for call in harness.calls())
 
 
+@pytest.mark.tier1
 def test_install_sh_opencode_link_requires_manual_migration(
     posix_harness: PosixHarness,
 ) -> None:
     _assert_opencode_link_requires_manual_migration(posix_harness)
 
 
+@pytest.mark.tier1
 def test_install_ps1_opencode_link_requires_manual_migration(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -5809,6 +6007,7 @@ def test_install_ps1_opencode_link_requires_manual_migration(
 
 
 @pytest.mark.parametrize("version", ["1.18.31", "2.0.11-beta", "3.0.0", "bad/version"])
+@pytest.mark.tier1
 def test_install_ps1_opencode_rejects_invalid_release_before_replacement(
     powershell_harness: PowerShellHarness, version: str
 ) -> None:
@@ -5825,6 +6024,7 @@ def test_install_ps1_opencode_rejects_invalid_release_before_replacement(
     )
 
 
+@pytest.mark.tier1
 def test_install_ps1_opencode_rejects_mismatched_archive_before_replacement(
     powershell_harness: PowerShellHarness,
 ) -> None:
@@ -5841,6 +6041,7 @@ def test_install_ps1_opencode_rejects_mismatched_archive_before_replacement(
 @pytest.mark.parametrize("powershell", _powershells())
 @pytest.mark.parametrize("exit_code", [0, 31])
 @pytest.mark.skipif(os.name != "nt", reason="Windows native command probe")
+@pytest.mark.tier1
 def test_install_ps1_opencode_version_probe_runs_native_command(
     tmp_path: Path, powershell: str, exit_code: int
 ) -> None:
@@ -5886,6 +6087,7 @@ Read-OpenCodeVersionOutput $env:TEST_OPENCODE
 
 
 @pytest.mark.parametrize("powershell", _powershells())
+@pytest.mark.tier1
 def test_install_ps1_falls_back_when_pshome_executable_is_unavailable(
     tmp_path: Path,
     powershell: str,

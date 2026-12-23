@@ -1,6 +1,9 @@
 import pytest
 
 from luicode.providers.model_listing import (
+
+@pytest.mark.xdist_group("providers_reasoning_compat")
+
     extract_openai_model_infos,
     extract_tool_capable_model_infos,
 )

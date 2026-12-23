@@ -17,6 +17,9 @@ from luicode.config.provider_catalog import LMSTUDIO_DEFAULT_BASE
 from luicode.core.anthropic import MessagesRequest, get_token_count
 from luicode.core.failures import ExecutionFailure, FailureKind
 from luicode.core.openai_responses import (
+
+@pytest.mark.xdist_group("providers_lmstudio")
+
     OpenAIResponsesRequest,
     estimate_responses_input_tokens,
 )

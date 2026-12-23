@@ -53,6 +53,7 @@ async def _drain(body: AsyncIterator[str]) -> str:
     return "".join([chunk async for chunk in body])
 
 
+@pytest.mark.tier1
 def test_ordinary_client_tool_needs_no_web_or_token_work():
     settings = Settings()
     service = _service(
@@ -66,6 +67,7 @@ def test_ordinary_client_tool_needs_no_web_or_token_work():
     assert service.try_stream_messages(routed, request_id="req_unhandled") is None
 
 
+@pytest.mark.tier1
 def test_disabled_tool_fails_during_preparation():
     settings = Settings().model_copy(update={"enable_web_server_tools": False})
     service = _service(settings, StubWebToolsClient())
@@ -75,7 +77,8 @@ def test_disabled_tool_fails_during_preparation():
 
 
 @pytest.mark.asyncio
-async def test_concurrent_requests_keep_their_own_egress_policy():
+async @pytest.mark.tier1
+def test_concurrent_requests_keep_their_own_egress_policy():
     entered, release = asyncio.Event(), asyncio.Event()
 
     class Client(StubWebToolsClient):

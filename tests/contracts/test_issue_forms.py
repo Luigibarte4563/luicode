@@ -10,6 +10,7 @@ import pytest
         ("feature-request.yml", "enhancement"),
     ],
 )
+@pytest.mark.tier1
 def test_issue_forms_classify_with_labels_not_title_prefixes(
     filename: str,
     label: str,

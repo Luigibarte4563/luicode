@@ -5,6 +5,9 @@ import pytest
 
 from luicode.providers.nvidia_nim import native_tool_stream
 from luicode.providers.nvidia_nim.native_tool_stream import (
+
+@pytest.mark.xdist_group("providers_nvidia_nim")
+
     NimNativeToolProtocolError,
     normalize_nim_native_tool_stream,
 )

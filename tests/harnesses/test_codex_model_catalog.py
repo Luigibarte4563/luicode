@@ -41,6 +41,7 @@ def _slugs(catalog: Mapping[str, Any]) -> list[str]:
     return slugs
 
 
+@pytest.mark.tier1
 def test_codex_catalog_uses_direct_configured_and_cached_model_slugs() -> None:
     catalog = build_codex_model_catalog(
         catalog_models_from_response(
@@ -71,6 +72,7 @@ def test_codex_catalog_uses_direct_configured_and_cached_model_slugs() -> None:
     } <= set(model)
 
 
+@pytest.mark.tier1
 def test_codex_catalog_ignores_rows_without_direct_provider_identity() -> None:
     catalog = build_codex_model_catalog(
         catalog_models_from_response(
@@ -90,6 +92,7 @@ def test_codex_catalog_ignores_rows_without_direct_provider_identity() -> None:
     assert _slugs(catalog) == ["nvidia_nim/provider-model"]
 
 
+@pytest.mark.tier1
 def test_codex_catalog_deduplicates_direct_wire_ids() -> None:
     catalog = build_codex_model_catalog(
         catalog_models_from_response(
@@ -103,6 +106,7 @@ def test_codex_catalog_deduplicates_direct_wire_ids() -> None:
     assert _slugs(catalog) == ["nvidia_nim/provider-model"]
 
 
+@pytest.mark.tier1
 def test_codex_catalog_preserves_no_thinking_only_entries_for_routing() -> None:
     catalog = build_codex_model_catalog(
         catalog_models_from_response(
@@ -113,6 +117,7 @@ def test_codex_catalog_preserves_no_thinking_only_entries_for_routing() -> None:
     assert _slugs(catalog) == ["claude-3-luicode-no-thinking/open_router/plain-model"]
 
 
+@pytest.mark.tier1
 def test_codex_catalog_ordering_and_priorities_are_deterministic() -> None:
     catalog = build_codex_model_catalog(
         catalog_models_from_response(
@@ -134,6 +139,7 @@ def test_codex_catalog_ordering_and_priorities_are_deterministic() -> None:
     assert [model["priority"] for model in models] == [0, 1, 2]
 
 
+@pytest.mark.tier1
 def test_codex_catalog_accepts_direct_provider_slugs_without_a_provider_registry() -> (
     None
 ):
@@ -152,6 +158,7 @@ def test_codex_catalog_accepts_direct_provider_slugs_without_a_provider_registry
     ]
 
 
+@pytest.mark.tier1
 def test_codex_catalog_projects_known_capabilities_and_preserves_unknown_defaults() -> (
     None
 ):

@@ -10,7 +10,8 @@ from luicode.core.rate_limit import StrictSlidingWindowLimiter
 
 
 @pytest.mark.asyncio
-async def test_strict_window_allows_burst_then_blocks():
+async @pytest.mark.tier1
+def test_strict_window_allows_burst_then_blocks():
     lim = StrictSlidingWindowLimiter(rate_limit=2, rate_window=0.2)
     await lim.acquire()
     await lim.acquire()
@@ -20,7 +21,8 @@ async def test_strict_window_allows_burst_then_blocks():
 
 
 @pytest.mark.asyncio
-async def test_strict_window_async_context_manager():
+async @pytest.mark.tier1
+def test_strict_window_async_context_manager():
     lim = StrictSlidingWindowLimiter(rate_limit=1, rate_window=0.15)
 
     async def run():
@@ -34,7 +36,8 @@ async def test_strict_window_async_context_manager():
 
 
 @pytest.mark.asyncio
-async def test_rejected_conditional_acquisition_does_not_consume_capacity():
+async @pytest.mark.tier1
+def test_rejected_conditional_acquisition_does_not_consume_capacity():
     lim = StrictSlidingWindowLimiter(rate_limit=1, rate_window=60)
 
     assert await lim.acquire_if(lambda: False) is False
@@ -43,7 +46,8 @@ async def test_rejected_conditional_acquisition_does_not_consume_capacity():
 
 
 @pytest.mark.asyncio
-async def test_conditional_acquisition_records_predicate_commit_time(
+async @pytest.mark.tier1
+def test_conditional_acquisition_records_predicate_commit_time(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     now = 0.0
@@ -69,6 +73,7 @@ async def test_conditional_acquisition_records_predicate_commit_time(
     assert sleep_delays == [10.0]
 
 
+@pytest.mark.tier1
 def test_strict_window_rejects_invalid_config():
     with pytest.raises(ValueError):
         StrictSlidingWindowLimiter(rate_limit=0, rate_window=1.0)

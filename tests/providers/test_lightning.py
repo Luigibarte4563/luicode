@@ -17,6 +17,9 @@ from luicode.providers.model_listing import ModelListResponseError
 from luicode.providers.openai_chat import OpenAIChatProvider
 from luicode.providers.openai_chat.profiles import OPENAI_CHAT_PROFILES
 from tests.providers.support import (
+
+@pytest.mark.xdist_group("providers_lightning")
+
     REASONING_DEFAULT,
     REASONING_OFF,
     REASONING_ON,

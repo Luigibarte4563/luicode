@@ -9,6 +9,9 @@ from luicode.config.provider_catalog import PROVIDER_CATALOG
 from luicode.config.settings import Settings
 from luicode.providers import credential_validation as validation
 
+@pytest.mark.xdist_group("providers_credential")
+
+
 # Minimal published response shapes, independent of the implementation registry.
 CASES = [
     (

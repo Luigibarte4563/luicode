@@ -33,6 +33,7 @@ from luicode.core.openai_responses.errors import (
         (FailureKind.UNAVAILABLE, "api_error", "api_error"),
     ],
 )
+@pytest.mark.tier1
 def test_each_protocol_owns_failure_kind_to_wire_type_mapping(
     kind: FailureKind,
     anthropic_type: str,
@@ -42,6 +43,7 @@ def test_each_protocol_owns_failure_kind_to_wire_type_mapping(
     assert openai_error_type_for_failure(kind) == openai_type
 
 
+@pytest.mark.tier1
 def test_finalized_status_502_timeout_keeps_existing_api_error_wire_type() -> None:
     failure = ExecutionFailure(
         kind=FailureKind.TIMEOUT,
@@ -54,6 +56,7 @@ def test_finalized_status_502_timeout_keeps_existing_api_error_wire_type() -> No
     assert openai_failure_payload(failure)["error"]["type"] == "api_error"
 
 
+@pytest.mark.tier1
 def test_each_protocol_adds_its_client_compaction_trigger() -> None:
     failure = ExecutionFailure(
         kind=FailureKind.CONTEXT_WINDOW_EXCEEDED,

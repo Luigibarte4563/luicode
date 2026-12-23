@@ -14,6 +14,7 @@ from luicode.runtime.codex_protocol import CodexProtocol, NativePrompt
         ("aborted", "Aborted"),
     ],
 )
+@pytest.mark.tier1
 def test_auto_review_has_own_identity_and_preserves_native_action_and_rationale(
     status, label
 ):
@@ -62,6 +63,7 @@ def test_auto_review_has_own_identity_and_preserves_native_action_and_rationale(
     }
 
 
+@pytest.mark.tier1
 def test_native_guardian_warning_is_a_notice_without_a_turn_id():
     event = CodexProtocol("generation").notification(
         "guardianWarning", {"threadId": "thread", "message": "Review is unavailable"}
@@ -77,6 +79,7 @@ def notification(protocol, method, **extra):
     )
 
 
+@pytest.mark.tier1
 def test_context_usage_projects_the_latest_active_context_not_cumulative_usage():
     event = notification(
         CodexProtocol("generation"),
@@ -98,6 +101,7 @@ def test_context_usage_projects_the_latest_active_context_not_cumulative_usage()
     "value",
     [None, True, False, -1, 1.5, "12", [], {}],
 )
+@pytest.mark.tier1
 def test_context_usage_ignores_invalid_active_context_totals(value):
     assert (
         notification(
@@ -109,6 +113,7 @@ def test_context_usage_ignores_invalid_active_context_totals(value):
     )
 
 
+@pytest.mark.tier1
 def test_context_usage_accepts_an_empty_active_context():
     event = notification(
         CodexProtocol("generation"),
@@ -120,6 +125,7 @@ def test_context_usage_accepts_an_empty_active_context():
     assert event.context_used_tokens == 0
 
 
+@pytest.mark.tier1
 def test_reasoning_keeps_summary_and_content_indices_and_original_completion():
     protocol = CodexProtocol("generation")
     notification(
@@ -150,6 +156,7 @@ def test_reasoning_keeps_summary_and_content_indices_and_original_completion():
     assert event.item.raw["stream"]["summary"] == {"0": "First", "1": "Second"}
 
 
+@pytest.mark.tier1
 def test_text_final_replaces_partial_without_losing_source_metadata():
     protocol = CodexProtocol("generation")
     notification(protocol, "item/agentMessage/delta", delta="Hel")
@@ -169,6 +176,7 @@ def test_text_final_replaces_partial_without_losing_source_metadata():
     assert event.item.complete
 
 
+@pytest.mark.tier1
 def test_retryable_error_does_not_turn_into_completion():
     event = notification(
         CodexProtocol("generation"), "error", error={"message": "retry"}, willRetry=True
@@ -179,6 +187,7 @@ def test_retryable_error_does_not_turn_into_completion():
     assert event.error_details == {"message": "retry"}
 
 
+@pytest.mark.tier1
 def test_command_completion_keeps_output_and_exit_code():
     protocol = CodexProtocol("generation")
     notification(protocol, "item/commandExecution/outputDelta", delta="output\n")
@@ -199,6 +208,7 @@ def test_command_completion_keeps_output_and_exit_code():
     assert event.item.title == "pytest"
 
 
+@pytest.mark.tier1
 def test_approval_can_only_select_exact_native_offered_decisions():
     amendment = {"acceptWithExecpolicyAmendment": {"execpolicy_amendment": ["pytest"]}}
     prompt = NativePrompt(
@@ -218,6 +228,7 @@ def test_approval_can_only_select_exact_native_offered_decisions():
         prompt.answer({"choice": "acceptForSession"})
 
 
+@pytest.mark.tier1
 def test_questions_preserve_ids_and_free_text_and_need_an_answer():
     prompt = NativePrompt(
         "item/tool/requestUserInput",
@@ -246,6 +257,7 @@ def test_questions_preserve_ids_and_free_text_and_need_an_answer():
         prompt.answer({"answers": {"unknown": ["x"]}})
 
 
+@pytest.mark.tier1
 def test_permission_grant_is_selected_subset_and_keeps_denies():
     prompt = NativePrompt(
         "item/permissions/requestApproval",
@@ -281,6 +293,7 @@ def test_permission_grant_is_selected_subset_and_keeps_denies():
         prompt.answer({"selected": ["unoffered"], "scope": "session"})
 
 
+@pytest.mark.tier1
 def test_mcp_form_answers_use_schema_types_and_reject_invalid_values():
     prompt = NativePrompt(
         "mcpServer/elicitation/request",
@@ -312,6 +325,7 @@ def test_mcp_form_answers_use_schema_types_and_reject_invalid_values():
     }
 
 
+@pytest.mark.tier1
 def test_native_form_rejects_invalid_documented_string_format():
     prompt = NativePrompt(
         "mcpServer/elicitation/request",
@@ -338,6 +352,7 @@ def test_native_form_rejects_invalid_documented_string_format():
 
 
 @pytest.mark.parametrize("choices,supported", [(["one", "two"], True), ([1, 2], False)])
+@pytest.mark.tier1
 def test_multiselect_projection_matches_the_negotiated_string_contract(
     choices, supported
 ):
@@ -376,6 +391,7 @@ def test_multiselect_projection_matches_the_negotiated_string_contract(
         assert prompt.answer({"action": action}) == {"action": action, "content": None}
 
 
+@pytest.mark.tier1
 def test_history_preserves_native_turns_client_ids_and_failure_details():
     native = CodexProtocol("g").history(
         {

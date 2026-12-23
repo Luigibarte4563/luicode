@@ -32,12 +32,14 @@ def _assert_required_test_matrix(workflow: dict, suite: str) -> None:
     )
 
 
+@pytest.mark.tier1
 @pytest.mark.parametrize("suite", ("pytest", "playwright"))
 def test_required_test_matrix_covers_supported_platforms(suite: str) -> None:
     workflow = yaml.safe_load(UV_WORKFLOWS[0].read_text(encoding="utf-8"))
     _assert_required_test_matrix(workflow, suite)
 
 
+@pytest.mark.tier1
 @pytest.mark.parametrize("suite", ("pytest", "playwright"))
 @pytest.mark.parametrize("os_name", REQUIRED_TEST_RUNNERS)
 def test_required_test_matrix_rejects_missing_platform(
@@ -50,6 +52,7 @@ def test_required_test_matrix_rejects_missing_platform(
         _assert_required_test_matrix(workflow, suite)
 
 
+@pytest.mark.tier1
 def test_supported_uv_minimum_is_consistent() -> None:
     pyproject = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
     install_sh = Path("scripts/install.sh").read_text(encoding="utf-8")
@@ -64,6 +67,7 @@ def test_supported_uv_minimum_is_consistent() -> None:
         assert "uv-version: ${{ env.CI_UV_VERSION }}" in workflow
 
 
+@pytest.mark.tier1
 def test_every_uv_workflow_inherits_malware_check() -> None:
     malware_policy = '  UV_MALWARE_CHECK: "1"\n  UV_PREVIEW_FEATURES: "malware-check"\n'
 
@@ -73,6 +77,7 @@ def test_every_uv_workflow_inherits_malware_check() -> None:
         assert workflow.index(malware_policy) < workflow.index("jobs:\n")
 
 
+@pytest.mark.tier1
 def test_only_trusted_main_workflow_writes_caches() -> None:
     pull_request_workflow = UV_WORKFLOWS[0].read_text(encoding="utf-8")
     main_workflow = UV_WORKFLOWS[1].read_text(encoding="utf-8")
@@ -83,6 +88,7 @@ def test_only_trusted_main_workflow_writes_caches() -> None:
     assert "if: github.ref == 'refs/heads/main'" in main_workflow
 
 
+@pytest.mark.tier1
 def test_uv_workflows_share_managed_python_cache_policy() -> None:
     setup = CI_SETUP.read_text(encoding="utf-8")
     assert "UV_PYTHON_PREFERENCE=only-managed" in setup
@@ -98,6 +104,7 @@ def test_uv_workflows_share_managed_python_cache_policy() -> None:
         assert "uv-python-v" not in workflow
 
 
+@pytest.mark.tier1
 def test_shared_setup_installs_dependencies_except_for_cache_only_jobs() -> None:
     setup = yaml.safe_load(CI_SETUP.read_text(encoding="utf-8"))
     assert setup["inputs"]["sync-dependencies"]["default"] == "true"

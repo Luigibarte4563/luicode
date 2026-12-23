@@ -5,6 +5,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _PACKAGE_ROOT = _REPO_ROOT / "src" / "luicode"
@@ -115,6 +116,7 @@ class _ImportVisitor(ast.NodeVisitor):
         )
 
 
+@pytest.mark.tier1
 def test_api_configuration_access_goes_through_runtime() -> None:
     storage_modules = {
         "luicode.config.loader",
@@ -132,6 +134,7 @@ def test_api_configuration_access_goes_through_runtime() -> None:
     )
 
 
+@pytest.mark.tier1
 def test_request_recovery_policy_has_no_client_or_transport_binding() -> None:
     owners = {
         f"{_PACKAGE_NAME}.providers.request_recovery",
@@ -160,6 +163,7 @@ def test_request_recovery_policy_has_no_client_or_transport_binding() -> None:
     )
 
 
+@pytest.mark.tier1
 def test_shared_harness_setup_has_no_terminal_owner() -> None:
     former_paths = {
         "cli/environment.py",
@@ -193,6 +197,7 @@ def test_shared_harness_setup_has_no_terminal_owner() -> None:
     assert not offenders and not remaining, "\n".join(offenders + remaining)
 
 
+@pytest.mark.tier1
 def test_native_model_catalog_has_no_http_formatter_or_decoder_dependency() -> None:
     callers = {
         f"{_PACKAGE_NAME}.runtime.codex_app_server",
@@ -213,6 +218,7 @@ def test_native_model_catalog_has_no_http_formatter_or_decoder_dependency() -> N
     assert not (_PACKAGE_ROOT / "harnesses/model_catalog.py").exists()
 
 
+@pytest.mark.tier1
 def test_package_dependencies_follow_declarative_policy() -> None:
     modules = _module_paths(_PACKAGE_ROOT)
     records = _scan_imports(_PACKAGE_ROOT)
@@ -273,6 +279,7 @@ def test_package_dependencies_follow_declarative_policy() -> None:
     assert set(modules) >= expected_package_modules
 
 
+@pytest.mark.tier1
 def test_first_party_imports_use_the_installable_namespace() -> None:
     offenders = _legacy_first_party_import_offenders(
         _scan_imports(_PACKAGE_ROOT),
@@ -282,12 +289,14 @@ def test_first_party_imports_use_the_installable_namespace() -> None:
     assert offenders == []
 
 
+@pytest.mark.tier1
 def test_openai_chat_collaborators_have_explicit_ownership_boundaries() -> None:
     provider_root = _PACKAGE_ROOT / "providers" / "openai_chat"
 
     assert _provider_backchannel_offenders(provider_root) == []
 
 
+@pytest.mark.tier1
 def test_google_reasoning_wire_fields_have_one_owner() -> None:
     owner = _PACKAGE_ROOT / "providers" / "google_openai" / "reasoning.py"
     roots = [
@@ -317,6 +326,7 @@ def test_google_reasoning_wire_fields_have_one_owner() -> None:
     assert sorted(offenders) == []
 
 
+@pytest.mark.tier1
 def test_cli_local_http_transport_has_one_owner() -> None:
     cli_root = _PACKAGE_ROOT / "cli"
     owner = cli_root / "local_http.py"
@@ -338,6 +348,7 @@ def test_cli_local_http_transport_has_one_owner() -> None:
     assert sorted(offenders) == []
 
 
+@pytest.mark.tier1
 def test_child_proxy_environment_has_one_owner() -> None:
     owner = _PACKAGE_ROOT / "harnesses" / "environment.py"
     offenders: list[str] = []
@@ -355,6 +366,7 @@ def test_child_proxy_environment_has_one_owner() -> None:
     assert sorted(offenders) == []
 
 
+@pytest.mark.tier1
 def test_provider_backchannel_detector_reports_untyped_private_access(
     tmp_path: Path,
 ) -> None:
@@ -377,6 +389,7 @@ def test_provider_backchannel_detector_reports_untyped_private_access(
     ]
 
 
+@pytest.mark.tier1
 def test_legacy_first_party_import_detector_rejects_bare_owner_names() -> None:
     record = ImportRecord(
         importer="luicode.api.routes",
@@ -391,6 +404,7 @@ def test_legacy_first_party_import_detector_rejects_bare_owner_names() -> None:
     ]
 
 
+@pytest.mark.tier1
 def test_ownership_root_discovery_includes_modules_and_namespace_directories(
     tmp_path: Path,
 ) -> None:
@@ -405,6 +419,7 @@ def test_ownership_root_discovery_includes_modules_and_namespace_directories(
     assert roots == {"declared", "namespace", "root_module"}
 
 
+@pytest.mark.tier1
 def test_descendants_do_not_import_ancestor_package_facades() -> None:
     modules = _module_paths(_PACKAGE_ROOT)
     packages = {
@@ -415,6 +430,7 @@ def test_descendants_do_not_import_ancestor_package_facades() -> None:
     assert offenders == []
 
 
+@pytest.mark.tier1
 def test_static_first_party_import_graph_is_acyclic() -> None:
     modules = set(_module_paths(_PACKAGE_ROOT))
     graph = {module: set() for module in modules}
@@ -425,6 +441,7 @@ def test_static_first_party_import_graph_is_acyclic() -> None:
     assert _cyclic_components(graph) == []
 
 
+@pytest.mark.tier1
 def test_cycle_detector_reports_exact_strongly_connected_components() -> None:
     graph = {
         "package.a": {"package.b"},
@@ -439,6 +456,7 @@ def test_cycle_detector_reports_exact_strongly_connected_components() -> None:
     ]
 
 
+@pytest.mark.tier1
 def test_external_consumers_use_owned_package_facades() -> None:
     offenders: list[str] = []
     for record in _scan_imports(_PACKAGE_ROOT):
@@ -451,6 +469,7 @@ def test_external_consumers_use_owned_package_facades() -> None:
     assert sorted(offenders) == []
 
 
+@pytest.mark.tier1
 def test_import_scanner_resolves_absolute_relative_and_lazy_imports(
     tmp_path: Path,
 ) -> None:
@@ -493,6 +512,7 @@ def test_import_scanner_resolves_absolute_relative_and_lazy_imports(
     }
 
 
+@pytest.mark.tier1
 def test_import_scanner_distinguishes_facade_symbols_from_sibling_modules(
     tmp_path: Path,
 ) -> None:
@@ -516,6 +536,7 @@ def test_import_scanner_distinguishes_facade_symbols_from_sibling_modules(
     ]
 
 
+@pytest.mark.tier1
 def test_anthropic_request_boundaries_use_the_protocol_model() -> None:
     """Known Messages fields must not cross core/provider boundaries by duck typing."""
     roots = [
@@ -588,6 +609,7 @@ def test_anthropic_request_boundaries_use_the_protocol_model() -> None:
     assert sorted(offenders) == []
 
 
+@pytest.mark.tier1
 def test_core_does_not_import_provider_transport_sdks() -> None:
     forbidden_roots = {"aiohttp", "httpx", "openai"}
     offenders = [
@@ -603,6 +625,7 @@ def test_core_does_not_import_provider_transport_sdks() -> None:
     assert sorted(offenders) == []
 
 
+@pytest.mark.tier1
 def test_web_tool_workflow_has_no_http_adapter_owner() -> None:
     former_owner = "luicode.api.web_tools"
     application_owner = "luicode.application.web_tools"
@@ -622,6 +645,7 @@ def test_web_tool_workflow_has_no_http_adapter_owner() -> None:
     )
 
 
+@pytest.mark.tier1
 def test_providers_do_not_own_wire_error_type_literals() -> None:
     wire_types = {
         "api_error",

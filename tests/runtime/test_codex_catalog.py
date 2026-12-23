@@ -75,7 +75,8 @@ def _catalog_slugs(path: Path) -> list[str]:
 
 
 @pytest.mark.asyncio
-async def test_known_vision_survives_publication_and_browser_preparation(
+async @pytest.mark.tier1
+def test_known_vision_survives_publication_and_browser_preparation(
     tmp_path: Path,
 ):
     runtime = FakeRequestRuntime(
@@ -103,6 +104,7 @@ async def test_known_vision_survives_publication_and_browser_preparation(
     )["input_modalities"] == ["text", "image"]
 
 
+@pytest.mark.tier1
 def test_publisher_projects_the_application_catalog_without_compatibility_ids(
     tmp_path: Path,
 ) -> None:
@@ -117,6 +119,7 @@ def test_publisher_projects_the_application_catalog_without_compatibility_ids(
     ]
 
 
+@pytest.mark.tier1
 def test_empty_projection_preserves_existing_catalog(tmp_path: Path) -> None:
     catalog_path = tmp_path / "codex-model-catalog.json"
     catalog_path.write_text("last known good\n", encoding="utf-8")
@@ -135,7 +138,8 @@ def test_empty_projection_preserves_existing_catalog(tmp_path: Path) -> None:
 
 
 @pytest.mark.asyncio
-async def test_code_picker_and_native_selection_use_the_same_advertised_efforts():
+async @pytest.mark.tier1
+def test_code_picker_and_native_selection_use_the_same_advertised_efforts():
     factory = CodexHarnessFactory(_runtime(), binary="codex")
     advertised = factory.catalog()
     assert advertised.default_model == "nvidia_nim/configured"
@@ -157,7 +161,8 @@ async def test_code_picker_and_native_selection_use_the_same_advertised_efforts(
 
 
 @pytest.mark.asyncio
-async def test_non_reasoning_model_off_selection_is_available():
+async @pytest.mark.tier1
+def test_non_reasoning_model_off_selection_is_available():
     runtime = FakeRequestRuntime(
         settings=Settings().model_copy(update={"model": "nvidia_nim/configured"}),
         cached_infos=(
@@ -175,6 +180,7 @@ async def test_non_reasoning_model_off_selection_is_available():
     assert (await factory.prepare(model.id, "off", "config")).reasoning_effort == "off"
 
 
+@pytest.mark.tier1
 def test_catalog_writer_skips_identical_content_and_replaces_changes(
     tmp_path: Path,
 ) -> None:
@@ -195,6 +201,7 @@ def test_catalog_writer_skips_identical_content_and_replaces_changes(
     assert list(tmp_path.glob(".codex-model-catalog.json.*.tmp")) == []
 
 
+@pytest.mark.tier1
 def test_catalog_writer_cleans_temporary_file_after_replace_failure(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
@@ -220,7 +227,8 @@ def test_catalog_writer_cleans_temporary_file_after_replace_failure(
 
 
 @pytest.mark.asyncio
-async def test_catalog_refresh_preserves_selection_and_behavior_fingerprint():
+async @pytest.mark.tier1
+def test_catalog_refresh_preserves_selection_and_behavior_fingerprint():
     runtime = FakeRequestRuntime(
         settings=Settings().model_copy(update={"model": "open_router/Zulu"}),
         cached_infos=(
@@ -249,6 +257,7 @@ async def test_catalog_refresh_preserves_selection_and_behavior_fingerprint():
 @pytest.mark.parametrize(
     "modalities", [frozenset(), frozenset({ModelInputModality.IMAGE})]
 )
+@pytest.mark.tier1
 def test_non_text_capabilities_retain_the_native_text_fallback(modalities):
     from luicode.application.model_catalog import read_model_catalog
 

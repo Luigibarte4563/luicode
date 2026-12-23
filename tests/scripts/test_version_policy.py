@@ -107,6 +107,7 @@ def check(repo: Path, base: str, title: str) -> subprocess.CompletedProcess[str]
         ("Fix it", False),
     ],
 )
+@pytest.mark.tier1
 def test_release_inputs_require_prefix(history, path, title, allowed):
     repo, base = history
     target = repo / path
@@ -123,6 +124,7 @@ def test_release_inputs_require_prefix(history, path, title, allowed):
     "title",
     ["patch: Missing release", "minor: Missing release", "major: Missing release"],
 )
+@pytest.mark.tier1
 def test_nonrelease_changes_forbid_prefix(history, title):
     repo, base = history
     write(repo, "README.md", "docs")
@@ -143,6 +145,7 @@ def test_nonrelease_changes_forbid_prefix(history, title):
         "major\uff1a Change",
     ],
 )
+@pytest.mark.tier1
 def test_malformed_release_title_rejected(history, title):
     repo, base = history
     write(repo, "src/file.py", "change")
@@ -151,6 +154,7 @@ def test_malformed_release_title_rejected(history, title):
 
 
 @pytest.mark.parametrize("move", [False, True])
+@pytest.mark.tier1
 def test_delete_or_move_out_counts_as_release(history, move):
     repo, base = history
     if move:
@@ -164,6 +168,7 @@ def test_delete_or_move_out_counts_as_release(history, move):
     assert check(repo, base, "patch: Remove file").returncode == 0
 
 
+@pytest.mark.tier1
 def test_unrelated_main_and_dirty_files_do_not_change_pr_classification(history):
     repo, original = history
     write(repo, "src/main.py", "main")
@@ -175,6 +180,7 @@ def test_unrelated_main_and_dirty_files_do_not_change_pr_classification(history)
     assert check(repo, base, "Explain setup").returncode == 0
 
 
+@pytest.mark.tier1
 def test_title_is_data_and_multiple_commits_have_one_intent(history):
     repo, base = history
     write(repo, "src/file.py", "one")
@@ -185,6 +191,7 @@ def test_title_is_data_and_multiple_commits_have_one_intent(history):
     assert check(repo, base, 'patch: $(echo unsafe) `literal` "quoted"').returncode == 0
 
 
+@pytest.mark.tier1
 def test_manual_version_is_rejected(history):
     repo, base = history
     write(repo, "pyproject.toml", '[project]\nname="luicode"\nversion="1.2.3"\n')
@@ -196,6 +203,7 @@ def test_manual_version_is_rejected(history):
     "title,version",
     [("patch: Fix", "1.1.1"), ("minor: Add", "1.2.0"), ("major: Replace", "2.0.0")],
 )
+@pytest.mark.tier1
 def test_release_accepts_the_computed_version(history, title, version):
     repo, base = history
     write(repo, "src/file.py", "change")
@@ -215,6 +223,7 @@ def test_release_accepts_the_computed_version(history, title, version):
         ("patch: Fix", "not-a-version"),
     ],
 )
+@pytest.mark.tier1
 def test_release_rejects_a_version_that_disagrees_with_the_tag(history, title, version):
     repo, base = history
     write(repo, "src/file.py", "change")
@@ -225,6 +234,7 @@ def test_release_rejects_a_version_that_disagrees_with_the_tag(history, title, v
     assert "__version__" in result.stdout
 
 
+@pytest.mark.tier1
 def test_version_must_come_from_the_latest_tag(history):
     repo, base = history
     git(repo, "tag", "v1.1.9", base)
@@ -236,6 +246,7 @@ def test_version_must_come_from_the_latest_tag(history):
     assert "1.1.10" in result.stdout
 
 
+@pytest.mark.tier1
 def test_release_without_a_baseline_tag_skips_the_comparison(history):
     repo, _ = history
     git(repo, "tag", "-d", "v1.1.0")
@@ -245,6 +256,7 @@ def test_release_without_a_baseline_tag_skips_the_comparison(history):
     assert check(repo, _, "patch: First").returncode == 0
 
 
+@pytest.mark.tier1
 def test_release_requires_a_tracked_version_file(history):
     repo, base = history
     (repo / "src/luicode/_version/__init__.py").unlink()
@@ -255,6 +267,7 @@ def test_release_requires_a_tracked_version_file(history):
     assert "_version/__init__.py" in result.stdout
 
 
+@pytest.mark.tier1
 def test_unversioned_change_is_not_held_to_a_bump(history):
     repo, base = history
     write(repo, "README.md", "docs")
@@ -262,6 +275,7 @@ def test_unversioned_change_is_not_held_to_a_bump(history):
     assert check(repo, base, "Explain setup").returncode == 0
 
 
+@pytest.mark.tier1
 def test_pr_snapshot_uses_latest_title_and_rejects_stale_head(history, tmp_path):
     import json
 

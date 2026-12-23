@@ -7,6 +7,7 @@ from luicode.application.connected_accounts import (
 )
 
 
+@pytest.mark.tier1
 def test_existing_account_defaults_remain_browser_and_device() -> None:
     status = ConnectedAccountStatus(
         provider_id="openai",
@@ -24,6 +25,7 @@ def test_existing_account_defaults_remain_browser_and_device() -> None:
     assert "display_identity" not in payload
 
 
+@pytest.mark.tier1
 def test_display_identity_does_not_impersonate_an_email_address() -> None:
     status = ConnectedAccountStatus(
         provider_id="github_copilot",

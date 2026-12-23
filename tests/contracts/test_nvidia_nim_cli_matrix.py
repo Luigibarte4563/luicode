@@ -1,4 +1,5 @@
 import json
+import pytest
 import subprocess
 from pathlib import Path
 from typing import cast
@@ -36,6 +37,7 @@ def _smoke_config(tmp_path: Path) -> SmokeConfig:
     )
 
 
+@pytest.mark.tier1
 def test_nvidia_nim_cli_matrix_report_shape_and_redaction(
     tmp_path: Path, monkeypatch
 ) -> None:
@@ -80,6 +82,7 @@ def test_nvidia_nim_cli_matrix_report_shape_and_redaction(
     assert "secret-nim-key" not in path.read_text(encoding="utf-8")
 
 
+@pytest.mark.tier1
 def test_cli_matrix_normalizes_missing_captured_output(
     tmp_path: Path, monkeypatch
 ) -> None:
@@ -133,6 +136,7 @@ def test_cli_matrix_normalizes_missing_captured_output(
     assert outcome.stderr_excerpt == ""
 
 
+@pytest.mark.tier1
 def test_openrouter_free_cli_matrix_report_shape_and_redaction(
     tmp_path: Path, monkeypatch
 ) -> None:
@@ -177,6 +181,7 @@ def test_openrouter_free_cli_matrix_report_shape_and_redaction(
     assert "secret-openrouter-key" not in path.read_text(encoding="utf-8")
 
 
+@pytest.mark.tier1
 def test_nvidia_nim_cli_matrix_regression_detection(tmp_path: Path) -> None:
     run = ClaudeCliRun(
         command=("claude", "-p", "x"),
@@ -202,6 +207,7 @@ def test_nvidia_nim_cli_matrix_regression_detection(tmp_path: Path) -> None:
     ]
 
 
+@pytest.mark.tier1
 def test_nvidia_nim_cli_matrix_model_feature_failures_do_not_regress(
     tmp_path: Path,
 ) -> None:
@@ -228,6 +234,7 @@ def test_nvidia_nim_cli_matrix_model_feature_failures_do_not_regress(
     assert regression_failures([outcome]) == []
 
 
+@pytest.mark.tier1
 def test_nvidia_nim_cli_raw_payload_log_counts_as_proxy_request(
     tmp_path: Path,
 ) -> None:
@@ -255,6 +262,7 @@ def test_nvidia_nim_cli_raw_payload_log_counts_as_proxy_request(
     assert regression_failures([outcome]) == []
 
 
+@pytest.mark.tier1
 def test_cli_matrix_missing_agent_catalog_without_agent_use_is_model_limitation(
     tmp_path: Path,
 ) -> None:
@@ -286,6 +294,7 @@ def test_cli_matrix_missing_agent_catalog_without_agent_use_is_model_limitation(
     assert outcome.token_evidence["agent_catalog_present"] is False
 
 
+@pytest.mark.tier1
 def test_cli_matrix_agent_catalog_without_agent_use_is_model_feature_failure(
     tmp_path: Path,
 ) -> None:
@@ -322,6 +331,7 @@ def test_cli_matrix_agent_catalog_without_agent_use_is_model_feature_failure(
     assert outcome.token_evidence["agent_tool_count"] == 0
 
 
+@pytest.mark.tier1
 def test_cli_matrix_agent_use_result_and_marker_pass(tmp_path: Path) -> None:
     marker = "LUICODE_OPENROUTER_FREE_TASK"
     run = ClaudeCliRun(
@@ -358,6 +368,7 @@ def test_cli_matrix_agent_use_result_and_marker_pass(tmp_path: Path) -> None:
     assert outcome.token_evidence["agent_result_count"] == 1
 
 
+@pytest.mark.tier1
 def test_cli_matrix_agent_prompt_text_without_tool_evidence_does_not_pass(
     tmp_path: Path,
 ) -> None:
@@ -391,6 +402,7 @@ def test_cli_matrix_agent_prompt_text_without_tool_evidence_does_not_pass(
     assert outcome.token_evidence["agent_tool_count"] == 0
 
 
+@pytest.mark.tier1
 def test_cli_matrix_unclassified_provider_error_is_model_feature_failure(
     tmp_path: Path,
 ) -> None:
@@ -421,6 +433,7 @@ def test_cli_matrix_unclassified_provider_error_is_model_feature_failure(
     assert outcome.request_count == 1
 
 
+@pytest.mark.tier1
 def test_nvidia_nim_cli_timeout_is_not_model_missing(
     tmp_path: Path,
 ) -> None:
@@ -448,6 +461,7 @@ def test_nvidia_nim_cli_timeout_is_not_model_missing(
     assert regression_failures([outcome]) == []
 
 
+@pytest.mark.tier1
 def test_nvidia_nim_cli_success_beats_verbose_timeout_words(tmp_path: Path) -> None:
     run = ClaudeCliRun(
         command=("claude", "-p", "x"),
@@ -474,6 +488,7 @@ def test_nvidia_nim_cli_success_beats_verbose_timeout_words(tmp_path: Path) -> N
     assert outcome.request_count == 1
 
 
+@pytest.mark.tier1
 def test_cli_matrix_uuid_429_does_not_count_as_upstream_unavailable(
     tmp_path: Path,
 ) -> None:
@@ -502,6 +517,7 @@ def test_cli_matrix_uuid_429_does_not_count_as_upstream_unavailable(
     assert outcome.classification == "model_feature_failure"
 
 
+@pytest.mark.tier1
 def test_cli_matrix_real_http_429_counts_as_upstream_unavailable(
     tmp_path: Path,
 ) -> None:
@@ -530,6 +546,7 @@ def test_cli_matrix_real_http_429_counts_as_upstream_unavailable(
     assert outcome.classification == "upstream_unavailable"
 
 
+@pytest.mark.tier1
 def test_cli_matrix_deterministic_provider_400_is_not_upstream_unavailable(
     tmp_path: Path,
 ) -> None:
@@ -557,6 +574,7 @@ def test_cli_matrix_deterministic_provider_400_is_not_upstream_unavailable(
     assert outcome.classification == "model_feature_failure"
 
 
+@pytest.mark.tier1
 def test_cli_matrix_default_command_uses_bare_mode() -> None:
     command = _build_claude_cli_command(
         claude_bin="claude",
@@ -569,6 +587,7 @@ def test_cli_matrix_default_command_uses_bare_mode() -> None:
     assert "Read" in command
 
 
+@pytest.mark.tier1
 def test_cli_matrix_auto_mode_exposes_tool_without_preapproval() -> None:
     command = _build_claude_cli_command(
         claude_bin="claude",
@@ -583,6 +602,7 @@ def test_cli_matrix_auto_mode_exposes_tool_without_preapproval() -> None:
     assert "--allowedTools" not in command
 
 
+@pytest.mark.tier1
 def test_cli_matrix_subagent_command_uses_agent_without_bare_or_task() -> None:
     bare, tools, pre_tool_args, extra_args = _subagent_probe_options("{}")
     command = _build_claude_cli_command(

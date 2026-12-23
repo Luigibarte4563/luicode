@@ -56,6 +56,7 @@ def _run_javascript(script: str) -> Any:
     return json.loads(completed.stdout)
 
 
+@pytest.mark.tier1
 def test_bug_form_requests_a_contained_version_or_none() -> None:
     form = BUG_FORM.read_text(encoding="utf-8")
 
@@ -77,6 +78,7 @@ def test_bug_form_requests_a_contained_version_or_none() -> None:
         ("Version 4.6.1.", "4.6.1"),
     ],
 )
+@pytest.mark.tier1
 def test_version_pattern_extracts_a_contained_version(
     value: str,
     expected: str,
@@ -104,10 +106,12 @@ def test_version_pattern_extracts_a_contained_version(
         "4.6.1.x",
     ],
 )
+@pytest.mark.tier1
 def test_version_pattern_rejects_ambiguous_values(value: str) -> None:
     assert _reported_version(value) is None
 
 
+@pytest.mark.tier1
 def test_none_remains_an_exact_escape_hatch() -> None:
     workflow = WORKFLOW.read_text(encoding="utf-8")
 
@@ -116,6 +120,7 @@ def test_none_remains_an_exact_escape_hatch() -> None:
     assert _reported_version("The version is None") is None
 
 
+@pytest.mark.tier1
 def test_numeric_version_comparison_uses_all_three_components() -> None:
     function = _javascript_function("isOlderVersion")
     cases = [
@@ -134,6 +139,7 @@ def test_numeric_version_comparison_uses_all_three_components() -> None:
     assert _run_javascript(script) == [True, False, False, True]
 
 
+@pytest.mark.tier1
 def test_field_pattern_extracts_the_issue_form_value() -> None:
     body = """### LUICODE version
 
@@ -150,6 +156,7 @@ Claude Code (luicode-claude)
     assert match.group(1) == "4.6.1"
 
 
+@pytest.mark.tier1
 def test_workflow_owns_one_idempotent_triage_state() -> None:
     workflow = WORKFLOW.read_text(encoding="utf-8")
 
@@ -174,12 +181,14 @@ def test_workflow_owns_one_idempotent_triage_state() -> None:
         ("v1.2.3.4", None),
     ],
 )
+@pytest.mark.tier1
 def test_release_tags_are_exact_stable_versions(tag, expected):
     pattern = _workflow_pattern("releaseVersionPattern")
     match = re.fullmatch(pattern, tag)
     assert (match[1] if match else None) == expected
 
 
+@pytest.mark.tier1
 def test_outdated_version_comment_is_reconciled_across_edits() -> None:
     workflow = WORKFLOW.read_text(encoding="utf-8")
     latest = "17.23.456"
@@ -303,6 +312,7 @@ process.stdout.write(JSON.stringify({ calls, comments }));
 
 
 @pytest.mark.parametrize("status,should_fail", [(404, False), (500, True)])
+@pytest.mark.tier1
 def test_release_lookup_distinguishes_no_release_from_failure(status, should_fail):
     source = f"return (async () => {{\n{_workflow_script()}\n}})();"
     harness = """
@@ -341,6 +351,7 @@ process.stdout.write(JSON.stringify({failed, deleted}));
         "6.2.66+d20260925",
     ],
 )
+@pytest.mark.tier1
 def test_development_versions_are_accepted_without_stable_release_comparison(value):
     assert _reported_version(f"luicode {value}") == value
     source = f"return (async () => {{\n{_workflow_script()}\n}})();"
@@ -382,5 +393,6 @@ process.stdout.write(JSON.stringify(calls));
         "6.2.67.dev1+g123 and 6.2.66",
     ],
 )
+@pytest.mark.tier1
 def test_invalid_or_ambiguous_development_versions_are_rejected(value):
     assert _reported_version(value) is None

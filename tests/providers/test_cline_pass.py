@@ -13,6 +13,9 @@ from luicode.application.model_metadata import ProviderModelInfo
 from luicode.config.provider_catalog import CLINE_DEFAULT_BASE
 from luicode.core.anthropic.models import MessagesRequest
 from luicode.core.anthropic.stream_contracts import (
+
+@pytest.mark.xdist_group("providers_cline_pass")
+
     parse_sse_text,
     text_content,
     thinking_content,

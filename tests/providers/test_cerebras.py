@@ -7,6 +7,9 @@ import pytest
 from luicode.config.provider_catalog import CEREBRAS_DEFAULT_BASE
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
+
+@pytest.mark.xdist_group("providers_cerebras")
+
     REASONING_OFF,
     SDKStreamDouble,
     immediate_admission,

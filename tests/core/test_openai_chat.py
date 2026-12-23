@@ -5,6 +5,7 @@ from luicode.core.openai_chat import (
 )
 
 
+@pytest.mark.tier1
 def test_close_chat_tool_result_turns_inserts_identifiable_assistant_boundary() -> None:
     messages: list[JsonObject] = [
         {
@@ -35,6 +36,7 @@ def test_close_chat_tool_result_turns_inserts_identifiable_assistant_boundary() 
     assert is_synthetic_chat_tool_turn_boundary(closed[0]) is False
 
 
+@pytest.mark.tier1
 def test_close_chat_tool_result_turns_leaves_other_transitions_unchanged() -> None:
     messages: list[JsonObject] = [
         {"role": "user", "content": "start"},

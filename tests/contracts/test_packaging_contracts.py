@@ -1,7 +1,9 @@
 import re
 from pathlib import Path
+import pytest
 
 
+@pytest.mark.tier1
 def test_pyproject_first_party_packages_match_packaged_roots() -> None:
     repo_root = Path(__file__).resolve().parents[2]
     pyproject = (repo_root / "pyproject.toml").read_text(encoding="utf-8")

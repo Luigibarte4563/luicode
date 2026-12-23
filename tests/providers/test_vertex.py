@@ -10,6 +10,9 @@ from google.auth.exceptions import DefaultCredentialsError, TransportError
 from google.auth.transport.requests import Request
 
 from luicode.application.errors import (
+
+@pytest.mark.xdist_group("providers_vertex")
+
     ApplicationUnavailableError,
     InvalidRequestError,
 )

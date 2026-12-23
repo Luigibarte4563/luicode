@@ -17,6 +17,7 @@ from tests.api.support import create_test_app
     ],
 )
 @pytest.mark.parametrize("source", ["managed", "process", "both"])
+@pytest.mark.tier1
 def test_retired_url_cannot_override_cloud_endpoint(provider_id, retired_key, source):
     descriptor = PROVIDER_CATALOG[provider_id]
     assert descriptor.credential_env is not None
@@ -32,6 +33,7 @@ def test_retired_url_cannot_override_cloud_endpoint(provider_id, retired_key, so
     assert config.api_key == "test-key"
 
 
+@pytest.mark.tier1
 def test_admin_exposes_only_resource_region_and_local_base_urls():
     with TestClient(
         create_test_app(), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)

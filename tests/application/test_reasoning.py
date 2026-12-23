@@ -25,10 +25,12 @@ def _request(**overrides) -> MessagesRequest:
     return MessagesRequest.model_validate(payload)
 
 
+@pytest.mark.tier1
 def test_client_without_reasoning_control_uses_provider_default() -> None:
     assert client_reasoning_policy(_request()) == ReasoningPolicy.provider_default()
 
 
+@pytest.mark.tier1
 def test_client_reasoning_preserves_effort_and_exact_budget() -> None:
     policy = client_reasoning_policy(
         _request(
@@ -43,6 +45,7 @@ def test_client_reasoning_preserves_effort_and_exact_budget() -> None:
     )
 
 
+@pytest.mark.tier1
 def test_named_effort_preserves_intent_without_exact_client_budget() -> None:
     policy = client_reasoning_policy(_request(output_config={"effort": "high"}))
 
@@ -54,6 +57,7 @@ def test_named_effort_preserves_intent_without_exact_client_budget() -> None:
     assert policy.requests_reasoning is True
 
 
+@pytest.mark.tier1
 def test_invalid_budget_does_not_implicitly_enable_reasoning() -> None:
     policy = client_reasoning_policy(_request(thinking={"budget_tokens": 0}))
 
@@ -67,6 +71,7 @@ def test_invalid_budget_does_not_implicitly_enable_reasoning() -> None:
         _request(output_config={"effort": "none"}),
     ],
 )
+@pytest.mark.tier1
 def test_client_disable_is_explicit(messages_request: MessagesRequest) -> None:
     policy = client_reasoning_policy(messages_request)
 
@@ -75,6 +80,7 @@ def test_client_disable_is_explicit(messages_request: MessagesRequest) -> None:
     assert policy.requests_reasoning is False
 
 
+@pytest.mark.tier1
 def test_disabled_thinking_preserves_independent_effort_intent() -> None:
     policy = client_reasoning_policy(
         _request(
@@ -90,6 +96,7 @@ def test_disabled_thinking_preserves_independent_effort_intent() -> None:
     assert policy.requests_reasoning is False
 
 
+@pytest.mark.tier1
 def test_fixed_route_effort_overrides_client_disable() -> None:
     policy = resolve_reasoning_policy(
         _request(thinking={"type": "disabled"}),
@@ -99,6 +106,7 @@ def test_fixed_route_effort_overrides_client_disable() -> None:
     assert policy == ReasoningPolicy.on(effort=ReasoningEffort.MAX)
 
 
+@pytest.mark.tier1
 def test_fixed_off_overrides_client_enable() -> None:
     policy = resolve_reasoning_policy(
         _request(thinking={"type": "enabled", "budget_tokens": 1024}),
@@ -108,6 +116,7 @@ def test_fixed_off_overrides_client_enable() -> None:
     assert policy == ReasoningPolicy.off()
 
 
+@pytest.mark.tier1
 def test_client_preference_preserves_client_policy() -> None:
     request = _request(output_config={"effort": "low"})
 
@@ -116,6 +125,7 @@ def test_client_preference_preserves_client_policy() -> None:
     ) == client_reasoning_policy(request)
 
 
+@pytest.mark.tier1
 def test_unresolved_inherit_is_rejected() -> None:
     with pytest.raises(ValueError, match="must be resolved"):
         resolve_reasoning_policy(_request(), ReasoningPreference.INHERIT)
@@ -136,6 +146,7 @@ def test_unresolved_inherit_is_rejected() -> None:
         ({"effort": "future-value"}, ReasoningPolicy.provider_default()),
     ),
 )
+@pytest.mark.tier1
 def test_responses_reasoning_policy_preserves_supported_client_intent(
     reasoning: dict[str, str] | None,
     expected: ReasoningPolicy,
@@ -149,6 +160,7 @@ def test_responses_reasoning_policy_preserves_supported_client_intent(
     assert client_responses_reasoning_policy(request) == expected
 
 
+@pytest.mark.tier1
 def test_responses_route_preference_overrides_client_reasoning() -> None:
     request = OpenAIResponsesRequest(
         model="provider/model",
@@ -163,11 +175,13 @@ def test_responses_route_preference_overrides_client_reasoning() -> None:
 
 
 @pytest.mark.parametrize("budget", [0, -1, True])
+@pytest.mark.tier1
 def test_reasoning_budget_requires_a_positive_integer(budget: int) -> None:
     with pytest.raises(ValueError, match="positive integer"):
         ReasoningPolicy.on(budget_tokens=budget)
 
 
+@pytest.mark.tier1
 def test_reasoning_budget_requires_explicit_on_control() -> None:
     with pytest.raises(ValueError, match="control to be on"):
         ReasoningPolicy(budget_tokens=100)
@@ -184,12 +198,14 @@ def test_reasoning_budget_requires_explicit_on_control() -> None:
         (ReasoningEffort.MAX, 8_192),
     ),
 )
+@pytest.mark.tier1
 def test_reasoning_effort_has_one_luicode_numeric_budget(
     effort: ReasoningEffort, expected: int
 ) -> None:
     assert ReasoningPolicy.on(effort=effort).numeric_budget_tokens == expected
 
 
+@pytest.mark.tier1
 def test_exact_reasoning_budget_takes_precedence_over_effort_mapping() -> None:
     policy = ReasoningPolicy.on(
         effort=ReasoningEffort.XHIGH,
@@ -207,6 +223,7 @@ def test_exact_reasoning_budget_takes_precedence_over_effort_mapping() -> None:
         ReasoningPolicy.on(),
     ),
 )
+@pytest.mark.tier1
 def test_reasoning_without_numeric_intensity_has_no_budget(
     policy: ReasoningPolicy,
 ) -> None:
