@@ -1,5 +1,6 @@
 """Persistence and native execution required by Code sessions."""
 
+import asyncio
 from collections.abc import Awaitable, Callable, Sequence
 from typing import Protocol
 
@@ -27,6 +28,7 @@ type EventSink = Callable[[HarnessEvent], Awaitable[None]]
 class HarnessConnection(Protocol):
     generation: str
     thread_id: str | None
+    process: asyncio.subprocess.Process | None
 
     def supports(self, selection: HarnessSelection) -> bool: ...
 

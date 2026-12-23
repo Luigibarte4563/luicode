@@ -4,7 +4,7 @@ import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Literal, get_args
+from typing import Any, Literal, get_args, cast
 
 from luicode.core.json_types import JsonObject
 
@@ -29,7 +29,13 @@ from .models import (
     now_ms,
 )
 
-_NOT_PROVIDED = object()
+
+class _NotProvided:
+    def __repr__(self) -> str:
+        return "<NOT_PROVIDED>"
+
+
+_NOT_PROVIDED: Any = _NotProvided()
 
 
 @dataclass(frozen=True, slots=True)
@@ -451,56 +457,60 @@ class SessionState:
         historical: bool = False,
         kind: str | None = None,
         title: str | None = None,
-        existing: CodeItem | None = _NOT_PROVIDED,
+        existing: CodeItem | None | object = _NOT_PROVIDED,
     ) -> tuple[CodeItem, bool]:
         if update.kind != "subagent_auto_review":
             self._known_turns.add(update.turn_id)
+        existing_item: CodeItem | None
         if existing is _NOT_PROVIDED:
             item_kind = kind if kind is not None else update.kind
-            existing = self._native_item(update, kind=item_kind)
-        if existing is None and update.kind == "user":
+            existing_item = self._native_item(update, kind=item_kind)
+        else:
+            # After the check, existing is CodeItem | None (not _NOT_PROVIDED)
+            existing_item = cast(CodeItem | None, existing)
+        if existing_item is None and update.kind == "user":
             if update.client_id is not None and update.client_id != run.id:
                 raise CodeUnavailableError(
                     "Codex returned a different message identity."
                 )
-            existing = self._items.get(run.id)
-        if existing is not None and existing.run_id != run.id:
+            existing_item = self._items.get(run.id)
+        if existing_item is not None and existing_item.run_id != run.id:
             raise CodeUnavailableError(
                 "Codex returned output belonging to another turn."
             )
-        if existing is None:
+        if existing_item is None:
             self._sequence += 1
-        preserve = bool(historical and existing and existing.complete)
-        raw = _merge_source(existing.raw if existing else {}, update.raw, preserve)
+        preserve = bool(historical and existing_item and existing_item.complete)
+        raw = _merge_source(existing_item.raw if existing_item else {}, update.raw, preserve)
         text, detail = update.text, update.detail
-        if historical and existing:
-            text = (existing.text or text) if preserve else (text or existing.text)
+        if historical and existing_item:
+            text = (existing_item.text or text) if preserve else (text or existing_item.text)
             detail = (
-                (existing.detail or detail) if preserve else (detail or existing.detail)
+                (existing_item.detail or detail) if preserve else (detail or existing_item.detail)
             )
         item_kind = kind if kind is not None else update.kind
         item_title = title if title is not None else update.title
         item = CodeItem(
-            id=existing.id if existing else str(uuid.uuid4()),
+            id=existing_item.id if existing_item else str(uuid.uuid4()),
             session_id=self._session.id,
-            sequence=existing.sequence if existing else self._sequence,
+            sequence=existing_item.sequence if existing_item else self._sequence,
             run_id=run.id,
             native_turn_id=update.turn_id,
             native_item_id=update.item_id,
             kind=item_kind,
-            title=item_title or (existing.title if existing else ""),
+            title=item_title or (existing_item.title if existing_item else ""),
             text=text,
             detail=detail,
             raw=raw,
-            complete=update.complete or bool(existing and existing.complete),
+            complete=update.complete or bool(existing_item and existing_item.complete),
         )
-        if item == existing:
-            return existing, False
+        if item == existing_item:
+            return existing_item, False
         self._items[item.id] = item
         self._dirty.add(item.id)
         self._dirty_characters += abs(
-            len(item.text) - (len(existing.text) if existing else 0)
-        ) + abs(len(item.detail) - (len(existing.detail) if existing else 0))
+            len(item.text) - (len(existing_item.text) if existing_item else 0)
+        ) + abs(len(item.detail) - (len(existing_item.detail) if existing_item else 0))
         return item, True
 
     def stage_review(

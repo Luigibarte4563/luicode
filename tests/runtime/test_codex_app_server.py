@@ -132,9 +132,11 @@ def test_factory_open_preserves_setup_and_catalog_until_process_exit(
         catalog = json.loads(factory_peer.catalog.read_text())
         assert any(model["slug"] == config["model"] for model in catalog["models"])
         assert "factory-token" not in factory_peer.catalog.read_text()
+        assert native.process is not None
         assert native.process.returncode is None
     finally:
         await native.close()
+    assert native.process is not None
     assert native.process.returncode == 0
     assert json.loads((tmp_path / "catalog-at-exit.json").read_text()) == catalog
     assert not factory_peer.catalog.parent.exists()
@@ -197,6 +199,7 @@ def test_history_open_needs_no_luicode_setup_or_inventory(tmp_path, factory_peer
         assert not launcher_temp_dir_path().exists()
     finally:
         await native.close()
+    assert native.process is not None
     assert native.process.returncode == 0
     assert json.loads((tmp_path / "catalog-at-exit.json").read_text()) is None
 
@@ -533,6 +536,7 @@ def test_terminal_storage_failure_drains_the_native_dispatcher(
         await asyncio.wait_for(service.wait_idle(session.id), 5)
         assert len(rejected) == 1 and len(connections) == 1
         native = connections[0]
+        assert native.process is not None
         assert native.process.returncode is not None
         assert native._reader.done() and native._dispatcher.done()
         saved = await store.latest_run(session.id)
@@ -625,9 +629,10 @@ def test_malformed_frame_reports_closed_only_after_process_termination(
             await native.rpc(method, {})
         await asyncio.wait_for(closed.wait(), 8)
         assert returncodes and returncodes[0] is not None
+        assert native.process is not None
         assert native.process.stdout is not None and native.process.stdout.at_eof()
     finally:
-        if native.process.stdout is not None and not native.process.stdout.at_eof():
+        if native.process is not None and native.process.stdout is not None and not native.process.stdout.at_eof():
             await native.process.stdout.read()
         await native.close()
 

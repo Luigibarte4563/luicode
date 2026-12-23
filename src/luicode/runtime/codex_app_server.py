@@ -6,8 +6,10 @@ import sys
 import tempfile
 import uuid
 from pathlib import Path
+from typing import Callable, Awaitable, Protocol
 
 from luicode.application.code_sessions.models import (
+    CodeMode,
     CodeUnavailableError,
     HarnessEvent,
     ItemUpdate,
@@ -21,14 +23,18 @@ from luicode.application.code_sessions.ports import (
     HarnessFactory,
     HarnessSelection,
 )
+from luicode.application.ports import ModelCatalogPort
 from luicode.application.model_catalog import read_model_catalog
 from luicode.config.server_urls import proxy_v1_url
 from luicode.core.gateway_model_ids import no_thinking_gateway_model_id
 from luicode.core.json_types import JsonObject
+from luicode.config.settings import Settings
 from luicode.harnesses.codex import _STRIPPED_CODEX_ENV_KEYS, codex_config_args
 from luicode.harnesses.codex_model_catalog import build_codex_model_catalog
 from luicode.harnesses.environment import client_environment
-from luicode.runtime.provider_manager import ProviderRuntimeManager
+
+
+type EventSink = Callable[[HarnessEvent], Awaitable[None]]
 
 
 class CodexAppServer:
@@ -39,7 +45,7 @@ class CodexAppServer:
         args: list[str],
         env: dict[str, str],
         cwd: str,
-        sink,
+        sink: EventSink,
         *,
         model_slugs: dict[str, str] | None = None,
         fingerprints: dict[str, str] | None = None,
@@ -54,8 +60,6 @@ class CodexAppServer:
         self.reasoning = reasoning or {}
         self.generation = str(uuid.uuid4())
         self._protocol = None
-        self.rpc = None
-        self.thread_id = None
         self._turn_id = 0
         self._pending: dict[int, tuple[str, asyncio.Future]] = {}
         self._queue: asyncio.Queue = asyncio.Queue()
@@ -65,6 +69,9 @@ class CodexAppServer:
         self._dispatcher: asyncio.Task[None] | None = None
         self._started = False
         self._catalog_dir: tempfile.TemporaryDirectory | None = None
+        self.thread_id: str | None = None
+        self._alive = False
+        self._process = None
 
     @staticmethod
     async def _write(native: "CodexAppServer", message: dict) -> None:
@@ -120,7 +127,13 @@ class CodexAppServer:
         from luicode.runtime.codex_protocol import CodexProtocol
 
         protocol = self._protocol or CodexProtocol(self.generation or "")
-        return protocol.notification(data.get("method"), data.get("params") or {})
+        method = data.get("method")
+        if not isinstance(method, str):
+            return None
+        params = data.get("params")
+        if not isinstance(params, dict):
+            params = {}
+        return protocol.notification(method, params)
 
     async def _packet(self, data: dict):
         """Process an incoming packet and queue it for dispatch."""
@@ -162,7 +175,7 @@ class CodexAppServer:
         self._reader = asyncio.create_task(self._read_loop())
         self._dispatcher = asyncio.create_task(self._dispatch_loop())
         self._started = True
-        await self.rpc("initialize", {})
+        await self._rpc("initialize", {})
 
     async def _rpc(self, method: str, params: JsonObject) -> JsonObject:
         if self.process is None or self.process.stdin is None:
@@ -190,9 +203,9 @@ class CodexAppServer:
             id=self.thread_id,
             turns=tuple(
                 NativeTurn(
-                    turn_id=t.get("id", ""),
+                    id=t.get("id", ""),
                     items=tuple(),
-                    status=RunStatus(
+                    status=(
                         t.get("status", "completed")
                         if t.get("status") in {"completed", "failed", "interrupted"}
                         else "completed"
@@ -213,7 +226,7 @@ class CodexAppServer:
         model = self.model_slugs.get(selection.model, selection.model)
         effort = self._resolve_effort(selection)
         summary = "auto" if effort is not None else "none"
-        params = {
+        params: JsonObject = {
             "cwd": self.cwd,
             "modelProvider": "luicode",
             "model": model,
@@ -280,9 +293,9 @@ class CodexAppServer:
             id=self.thread_id,
             turns=tuple(
                 NativeTurn(
-                    turn_id=t.get("id", ""),
+                    id=t.get("id", ""),
                     items=tuple(),
-                    status=RunStatus(
+                    status=(
                         t.get("status", "completed")
                         if t.get("status") in {"completed", "failed", "interrupted"}
                         else "completed"
@@ -338,8 +351,12 @@ class _CodexHarnessSelection:
         self.catalog = build_codex_model_catalog(models)
 
     @property
-    def mode(self) -> str:
-        return self._mode
+    def mode(self) -> "CodeMode":
+        from luicode.application.code_sessions.models import CodeMode
+        # Validate that _mode is a valid CodeMode
+        if self._mode in ("config", "ask", "auto_review", "full_access"):
+            return self._mode  # type: ignore[return-value]
+        return "config"
 
     @property
     def model(self) -> str:
@@ -353,7 +370,7 @@ class _CodexHarnessSelection:
     def configuration_key(self) -> str:
         return f"codex:{self._model}:{self._reasoning_effort or 'none'}:{self._mode}"
 
-    async def open(self, cwd: str, sink) -> HarnessConnection:
+    async def open(self, cwd: str, sink: EventSink) -> HarnessConnection:
         api_url = proxy_v1_url(self._proxy_root_url)
         model = no_thinking_gateway_model_id(self._model)
         config_args = codex_config_args(api_url=api_url, model=model)
@@ -393,7 +410,7 @@ class CodexHarnessFactory:
 
     def __init__(
         self,
-        provider_manager: ProviderRuntimeManager,
+        provider_manager: ModelCatalogPort,
         *,
         binary: str | None = None,
         env: dict[str, str] | None = None,
@@ -411,7 +428,8 @@ class CodexHarnessFactory:
         from luicode.config.model_refs import split_provider_model_ref
         from luicode.config.settings import Settings
 
-        catalog = read_model_catalog(self._provider_manager)
+        settings = self._provider_manager.current_settings()
+        catalog = read_model_catalog(self._provider_manager, settings)
         models: list[CodeModel] = []
         for m in catalog.models:
             provider_id, model_name = split_provider_model_ref(m.provider_model_ref)
@@ -430,7 +448,13 @@ class CodexHarnessFactory:
                     context_window_tokens=m.context_window_tokens,
                 )
             )
-        default_model = models[0].id if models else Settings().model
+        # Use the default_model_id from the catalog which is based on settings.model
+        default_model = catalog.default_model_id
+        # Fallback to first model if default not in list (shouldn't happen)
+        if default_model not in [m.id for m in models] and models:
+            default_model = models[0].id
+        elif not models:
+            default_model = Settings().model
         return CodeCatalog(default_model=default_model, models=tuple(models))
 
     async def prepare(
@@ -449,7 +473,7 @@ class CodexHarnessFactory:
             catalog.models,
         )
 
-    async def open_history(self, cwd: str, sink) -> HarnessConnection:
+    async def open_history(self, cwd: str, sink: EventSink) -> HarnessConnection:
         settings = self._provider_manager.current_settings()
         proxy_root_url = f"http://127.0.0.1:{settings.port}"
         filtered_env = client_environment(

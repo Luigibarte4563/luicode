@@ -739,10 +739,12 @@ class CodeService:
                 if owner.deleted or event.generation != owner.generation:
                     return
                 if event.kind == "thread_started":
-                    owner.state.register_child_thread(
-                        event.thread_id,
-                        event.raw.get("parentThreadId") if event.raw else None,
-                    )
+                    if event.thread_id is not None:
+                        parent_id = event.raw.get("parentThreadId") if event.raw else None
+                        if isinstance(parent_id, str):
+                            owner.state.register_child_thread(event.thread_id, parent_id)
+                        else:
+                            owner.state.register_child_thread(event.thread_id, None)
                     return
                 if not owner.state.accepts_event(event):
                     # Try to discover the thread's parent via thread/read so
@@ -762,15 +764,19 @@ class CodeService:
                                 "thread/read",
                                 {"threadId": event.thread_id, "includeTurns": False},
                             )
-                            thread = result.get("thread") or {}
-                            source = thread.get("source") or {}
-                            sub_agent = source.get("subAgent") or {}
-                            thread_spawn = sub_agent.get("thread_spawn") or {}
-                            parent = thread_spawn.get("parent_thread_id")
-                            if parent:
-                                owner.state.register_child_thread(
-                                    event.thread_id, parent
-                                )
+                            thread_obj = result.get("thread")
+                            if isinstance(thread_obj, dict):
+                                source = thread_obj.get("source")
+                                if isinstance(source, dict):
+                                    sub_agent = source.get("subAgent")
+                                    if isinstance(sub_agent, dict):
+                                        thread_spawn = sub_agent.get("thread_spawn")
+                                        if isinstance(thread_spawn, dict):
+                                            parent = thread_spawn.get("parent_thread_id")
+                                            if isinstance(parent, str):
+                                                owner.state.register_child_thread(
+                                                    event.thread_id, parent
+                                                )
                         except Exception:
                             pass
                     if not owner.state.accepts_event(event):
@@ -782,10 +788,12 @@ class CodeService:
                         self._publish(owner, "session.updated")
                     return
                 if event.kind == "thread_started":
-                    owner.state.register_child_thread(
-                        event.thread_id,
-                        event.raw.get("parentThreadId") if event.raw else None,
-                    )
+                    if event.thread_id is not None:
+                        parent_id = event.raw.get("parentThreadId") if event.raw else None
+                        if isinstance(parent_id, str):
+                            owner.state.register_child_thread(event.thread_id, parent_id)
+                        else:
+                            owner.state.register_child_thread(event.thread_id, None)
                     return
                 run = owner.state.run
                 matches = owner.state.matches_turn(event)

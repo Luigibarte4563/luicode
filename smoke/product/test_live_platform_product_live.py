@@ -11,7 +11,7 @@ pytestmark = [pytest.mark.live]
 
 @pytest.mark.smoke_target("telegram")
 def test_telegram_live_permissions_e2e(smoke_config: SmokeConfig) -> None:
-    token = smoke_config.settings.telegram_bot_token
+    token = os.getenv("TELEGRAM_BOT_TOKEN")
     if not token:
         pytest.skip("missing_env: TELEGRAM_BOT_TOKEN is not configured")
 
@@ -20,9 +20,7 @@ def test_telegram_live_permissions_e2e(smoke_config: SmokeConfig) -> None:
     assert get_me.status_code == 200, get_me.text
     assert get_me.json()["ok"] is True
 
-    chat_id = os.getenv("LUICODE_SMOKE_TELEGRAM_CHAT_ID") or (
-        smoke_config.settings.allowed_telegram_user_id or ""
-    )
+    chat_id = os.getenv("LUICODE_SMOKE_TELEGRAM_CHAT_ID") or os.getenv("ALLOWED_TELEGRAM_USER_ID", "")
     if not chat_id:
         pytest.skip(
             "missing_env: LUICODE_SMOKE_TELEGRAM_CHAT_ID or "
@@ -55,10 +53,12 @@ def test_telegram_live_permissions_e2e(smoke_config: SmokeConfig) -> None:
 
 @pytest.mark.smoke_target("discord")
 def test_discord_live_permissions_e2e(smoke_config: SmokeConfig) -> None:
-    token = smoke_config.settings.discord_bot_token
+    token = os.getenv("DISCORD_BOT_TOKEN")
     channel_id = os.getenv("LUICODE_SMOKE_DISCORD_CHANNEL_ID")
-    if not channel_id and smoke_config.settings.allowed_discord_channels:
-        channel_id = smoke_config.settings.allowed_discord_channels.split(",", 1)[0]
+    if not channel_id:
+        allowed_channels = os.getenv("ALLOWED_DISCORD_CHANNELS", "")
+        if allowed_channels:
+            channel_id = allowed_channels.split(",", 1)[0]
     if not token:
         pytest.skip("missing_env: DISCORD_BOT_TOKEN is not configured")
     if not channel_id:

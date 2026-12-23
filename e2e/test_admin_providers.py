@@ -494,11 +494,13 @@ def test_runtime_settings_sit_beside_the_provider_groups_on_wide_screens(
     _open_admin(page, admin_base_url, {"width": 1440, "height": 900})
     groups = page.locator("#providerGroups").bounding_box()
     runtime = page.locator("#providersSections").bounding_box()
+    assert groups is not None and runtime is not None
     assert runtime["x"] >= groups["x"] + groups["width"] - 1, "columns must not overlap"
 
     page.set_viewport_size({"width": 900, "height": 900})
     page.evaluate("() => new Promise(requestAnimationFrame)")
     groups = page.locator("#providerGroups").bounding_box()
     stacked = page.locator("#providersSections").bounding_box()
+    assert groups is not None and stacked is not None
     assert stacked["x"] == pytest.approx(groups["x"], abs=2)
     assert stacked["y"] > groups["y"]

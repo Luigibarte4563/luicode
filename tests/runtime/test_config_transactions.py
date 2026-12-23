@@ -13,10 +13,11 @@ from luicode.runtime.configuration import ConfigurationService
 from luicode.runtime.provider_manager import ProviderRuntimeManager
 
 
-def _settings(model: str) -> Settings:
-    return Settings().model_copy(
-        update={"model": model, "nvidia_nim_api_key": "test-key"}
-    )
+def _settings(model: str, port: int | None = None) -> Settings:
+    update = {"model": model, "nvidia_nim_api_key": "test-key"}
+    if port is not None:
+        update["port"] = port
+    return Settings().model_copy(update=update)
 
 
 @dataclass
@@ -40,7 +41,7 @@ def _prepared(settings: Settings, path: str, pending_fields: tuple[str, ...] = (
 
 @dataclass
 class TrackingFactory:
-    runtimes: list = None
+    runtimes: list | None = None
 
     def __post_init__(self):
         self.runtimes = []

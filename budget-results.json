@@ -1,0 +1,21 @@
+{
+  "results": [
+    {
+      "test": "tests/providers/test_foo.py::test_bar",
+      "duration": 0.5,
+      "group": "providers"
+    },
+    {
+      "test": "tests/providers/test_baz.py::test_qux",
+      "duration": 1.2,
+      "group": "providers"
+    },
+    {
+      "test": "tests/providers/test_ok.py::test_ok",
+      "duration": 15.0,
+      "group": "providers"
+    }
+  ],
+  "violations": [],
+  "passed": true
+}
