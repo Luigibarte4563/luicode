@@ -164,7 +164,9 @@ function Invoke-TyCheck {
 
 function Invoke-PytestCheck {
     Write-Step "pytest"
-    Invoke-CiCommand -FilePath "uv" -Arguments @("run", "pytest", "-v", "--tb=short")
+    # Run across workers (loadgroup) so no single group pins CI, and hard-cap each
+    # test at 30s so a hang fails fast instead of sticking CI at ~90%.
+    Invoke-CiCommand -FilePath "uv" -Arguments @("run", "pytest", "-v", "--tb=short", "-n", "auto", "--dist=loadgroup", "--timeout=30")
 }
 
 function Invoke-PlaywrightCheck {

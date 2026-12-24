@@ -154,7 +154,8 @@ run_ty() {
 
 run_pytest() {
     step "pytest"
-    run uv run pytest -v --tb=short
+    # Hard-cap each test at 30s so a hang fails fast instead of sticking CI at ~90%.
+    run uv run pytest -v --tb=short --timeout=30
 }
 
 run_playwright() {
