@@ -114,6 +114,7 @@ class CodexAppServer:
                         message="The native process sent invalid JSON.",
                     )
                 )
+                self._queue.put_nowait(None)
                 return
             self._queue.put_nowait(data)
         self._fail_pending(CodeUnavailableError("Native process exited"))
@@ -125,6 +126,8 @@ class CodexAppServer:
                 message="The native process exited.",
             )
         )
+        self._queue.put_nowait(None)
+        return
 
     def _fail_pending(self, exc: Exception) -> None:
         for request_id, (method, future) in list(self._pending.items()):
