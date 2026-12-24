@@ -32,7 +32,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: "Fail on type ignores and legacy future annotations"
         run: |
@@ -52,10 +52,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - id: ruff-format
-            run: uv run --locked ruff format --check
-          - id: ruff-check
-            run: uv run --locked ruff check
+          - id: ruff
+            run: uv run --locked ruff check && uv run --locked ruff format --check
           - id: ty
             run: uv run --locked ty check
           - id: js-syntax
@@ -71,7 +69,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Set up CI environment
         uses: ./.github/actions/ci-environment
@@ -85,7 +83,7 @@ jobs:
   pytest:
     name: pytest (${{ matrix.os }})
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 15
+    timeout-minutes: 12
     permissions:
       contents: read
     strategy:
@@ -94,16 +92,19 @@ jobs:
         include:
           - os: Linux
             runner: ubuntu-latest
+            workers: "2"
           - os: Windows
             runner: windows-latest
+            workers: "4"
           - os: macOS
             runner: macos-latest
+            workers: "4"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Set up CI environment
         uses: ./.github/actions/ci-environment
@@ -113,12 +114,12 @@ jobs:
           prepare-node: "true"
 
       - name: Run pytest
-        run: uv run --locked pytest -v --tb=short --durations=50
+        run: uv run --locked pytest -n ${{ matrix.workers }} --dist=loadgroup -v --tb=short --durations=50
 
   playwright:
     name: playwright (${{ matrix.os }})
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
     strategy:
@@ -136,7 +137,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Set up CI environment
         uses: ./.github/actions/ci-environment
@@ -144,8 +145,21 @@ jobs:
           uv-version: ${{ env.CI_UV_VERSION }}
           runner-label: ${{ matrix.runner }}
 
+      - name: Restore Playwright browsers cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-browsers-${{ runner.os }}-${{ matrix.runner }}
+
       - name: Install Chromium
         run: uv run --locked playwright install ${{ matrix.os == 'Linux' && '--with-deps chromium' || 'chromium' }}
+
+      - name: Save Playwright browsers cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-browsers-${{ runner.os }}-${{ matrix.runner }}
 
       - name: Run Playwright
         run: >-

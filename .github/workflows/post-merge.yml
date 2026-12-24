@@ -167,7 +167,7 @@ jobs:
     needs: [determine-tier, warm-dependency-cache]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     permissions:
       contents: read
     strategy:
@@ -194,7 +194,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Skip if group not in test-groups
         if: ${{ !contains(needs.determine-tier.outputs.test-groups, matrix.group) }}

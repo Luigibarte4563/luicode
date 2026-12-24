@@ -27,11 +27,11 @@ jobs:
   smoke:
     name: smoke (no-provider targets)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Set up CI environment
         uses: ./.github/actions/ci-environment
