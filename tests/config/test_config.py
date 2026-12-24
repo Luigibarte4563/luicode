@@ -662,3 +662,22 @@ def test_network_host_is_allowed_with_proxy_authentication() -> None:
 
     assert settings.host == "0.0.0.0"
     assert settings.proxy_auth_enabled is True
+
+
+def test_env_precedence_e2e() -> None:
+    """Process env takes precedence over managed config for the same setting."""
+    snapshot = compose_settings_snapshot(
+        {"MODEL": "groq/managed"},
+        {"MODEL": "deepseek/process"},
+    )
+    assert snapshot.settings.model == "deepseek/process"
+    assert snapshot.sources["model"] is ConfigSource.PROCESS
+
+
+def test_removed_env_migration_e2e() -> None:
+    """Removed thinking env</think>vars are migrated without changing other defaults."""
+    snapshot = compose_settings_snapshot(
+        {},
+        {"ENABLE_MODEL_THINKING": "1"},
+    )
+    assert snapshot.settings.reasoning_policy == ReasoningPreference.CLIENT

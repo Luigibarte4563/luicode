@@ -154,13 +154,6 @@ jobs:
       - name: Install Chromium
         run: uv run --locked playwright install ${{ matrix.os == 'Linux' && '--with-deps chromium' || 'chromium' }}
 
-      - name: Save Playwright browsers cache
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-browsers-${{ runner.os }}-${{ matrix.runner }}
-
       - name: Run Playwright
         run: >-
           uv run --locked pytest e2e -v --tb=short

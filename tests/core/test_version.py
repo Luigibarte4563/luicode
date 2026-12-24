@@ -6,6 +6,29 @@ import pytest
 import luicode.core.version as version_module
 
 
+def test_entrypoint_version_e2e(capsys) -> None:
+    """The installed luicode serve entrypoint reports the package version."""
+    from luicode.cli.entrypoints import serve
+
+    serve(["--version"])
+    out = capsys.readouterr().out
+    assert f"luicode {version_module.package_version()}" in out
+
+
+def test_entrypoint_server_e2e(monkeypatch) -> None:
+    """The installed luicode serve entrypoint delegates to the server runner."""
+    from luicode.cli.entrypoints import serve
+
+    called = []
+
+    def fake_run_server():
+        called.append(True)
+
+    monkeypatch.setattr("luicode.cli.commands.serve", fake_run_server)
+    serve([])
+    assert called == [True]
+
+
 @pytest.mark.tier1
 def test_package_version_uses_installed_distribution_metadata() -> None:
     assert version_module.package_version() == distribution_version("luicode")

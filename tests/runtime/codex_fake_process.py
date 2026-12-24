@@ -20,6 +20,7 @@ defaults = {
     "approvalsReviewer": "user",
     "sandbox": {"type": "workspaceWrite"},
     "activePermissionProfile": {"id": ":workspace"},
+    "permission_defaults": {"approvalPolicy": "on-request", "permissions": ":workspace"},
 }
 creation_id = None
 turn = "turn-1"
@@ -29,9 +30,15 @@ for line in sys.stdin.buffer:
     request_id = request.get("id")
     if method == "initialize":
         if mode == "factory-wait":
-            continue
+            # Simulate a native process that never acknowledges initialize.
+            # Break out of the loop so the subprocess exits cleanly instead of
+            # hanging forever and stalling xdist workers.
+            break
         if mode == "factory-fail":
             emit({"id": request_id, "error": {"message": "Initialization rejected"}})
+            # Exit after emitting the failure so the subprocess does not linger
+            # waiting for more input that will never come.
+            break
         else:
             emit({"id": request_id, "result": {"userAgent": "codex/0.153.0"}})
     elif method == "initialized":
@@ -43,7 +50,14 @@ for line in sys.stdin.buffer:
             emit(
                 {
                     "id": request_id,
-                    "result": {"thread": {"id": "native-1", "turns": []}, **defaults},
+                    "result": {
+                        "thread": {
+                            "id": "native-1",
+                            "turns": [],
+                            "permission_defaults": defaults["permission_defaults"],
+                        },
+                        **{key: value for key, value in defaults.items() if key != "permission_defaults"},
+                    },
                 }
             )
     elif method == "test/barrier":
@@ -212,6 +226,9 @@ if mode == "child-warning-on-close":
             "params": {"threadId": "child", "message": "Child is shutting down"},
         }
     )
-    # Keep stdout alive until the parent has processed this close-time event.
-    while not Path(sys.argv[2]).exists():
+    # Keep stdout alive until the parent has processed this close-time event,
+    # but never wait forever (would stall xdist workers).
+    for _ in range(1000):  # up to ~10 seconds
+        if Path(sys.argv[2]).exists():
+            break
         time.sleep(0.01)

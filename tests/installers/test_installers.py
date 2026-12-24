@@ -3010,7 +3010,7 @@ Add-Content -LiteralPath $env:CALL_LOG -Value "uv-install"
             fixtures / asset_name, "w", zipfile.ZIP_DEFLATED
         ) as archive:
             archive.write(
-                Path(sys.executable).with_name("luicode-server.exe"),
+                sys.executable,
                 arcname="opencode.exe",
             )
     (bin_dir / "opencode.cmd").write_text(_batch_client("opencode"), encoding="utf-8")

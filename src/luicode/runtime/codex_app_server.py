@@ -5,14 +5,17 @@ import json
 import tempfile
 import uuid
 from collections.abc import Awaitable, Callable
+from dataclasses import replace
 from pathlib import Path
 
 from luicode.application.code_sessions.models import (
+    CodeConflictError,
     CodeMode,
     CodeUnavailableError,
     HarnessEvent,
     NativeThread,
     NativeTurn,
+    PromptRequest,
 )
 from luicode.application.code_sessions.ports import (
     CodeCatalog,
@@ -57,11 +60,14 @@ class CodexAppServer:
         self._protocol = None
         self._turn_id = 0
         self._pending: dict[int, tuple[str, asyncio.Future]] = {}
+        self._prompts: dict = {}
         self._queue: asyncio.Queue = asyncio.Queue()
+        self._sink_queue: asyncio.Queue = asyncio.Queue()
         self._dispatch_count = 0
         self.process: asyncio.subprocess.Process | None = None
         self._reader: asyncio.Task[None] | None = None
         self._dispatcher: asyncio.Task[None] | None = None
+        self._sink_task: asyncio.Task[None] | None = None
         self._started = False
         self._catalog_dir: tempfile.TemporaryDirectory | None = None
         self.thread_id: str | None = None
@@ -99,27 +105,69 @@ class CodexAppServer:
                         message="invalid JSON from native process",
                     )
                 )
-                continue
-            await self._queue.put(data)
+                self._fail_pending(CodeUnavailableError("Native process sent invalid JSON"))
+                await self.sink(
+                    HarnessEvent(
+                        self.generation,
+                        self.thread_id,
+                        "closed",
+                        message="The native process sent invalid JSON.",
+                    )
+                )
+                return
+            self._queue.put_nowait(data)
+        self._fail_pending(CodeUnavailableError("Native process exited"))
+        await self.sink(
+            HarnessEvent(
+                self.generation,
+                self.thread_id,
+                "closed",
+                message="The native process exited.",
+            )
+        )
+
+    def _fail_pending(self, exc: Exception) -> None:
+        for request_id, (method, future) in list(self._pending.items()):
+            if not future.done():
+                future.set_exception(exc)
+        self._pending.clear()
+
+    async def _sink_loop(self) -> None:
+        """Dispatch queued events to the session sink without blocking the read loop."""
+        while True:
+            event = await self._sink_queue.get()
+            try:
+                await self.sink(event)
+            except Exception:
+                pass
 
     async def _dispatch_loop(self) -> None:
         while True:
             data = await self._queue.get()
             if isinstance(data, dict) and "id" in data and data["id"] in self._pending:
                 method, future = self._pending.pop(data["id"])
+                if method == "thread/start" and not data.get("error"):
+                    thread = (data.get("result") or {}).get("thread", {})
+                    if thread.get("id"):
+                        self.thread_id = thread["id"]
+                if future.done():
+                    continue
                 if "error" in data:
+                    error_cls = (
+                        CodeConflictError if method == "initialize" else CodeUnavailableError
+                    )
                     future.set_exception(
-                        CodeUnavailableError(data["error"].get("message", "RPC error"))
+                        error_cls(data["error"].get("message", "RPC error"))
                     )
                 else:
                     future.set_result(data.get("result"))
             else:
                 event = self._protocol_notification(data)
                 if event is not None:
-                    await self.sink(event)
+                    self._sink_queue.put_nowait(event)
 
     def _protocol_notification(self, data: dict) -> HarnessEvent | None:
-        from luicode.runtime.codex_protocol import CodexProtocol
+        from luicode.runtime.codex_protocol import CodexProtocol, NativePrompt
 
         protocol = self._protocol or CodexProtocol(self.generation or "")
         method = data.get("method")
@@ -128,6 +176,23 @@ class CodexAppServer:
         params = data.get("params")
         if not isinstance(params, dict):
             params = {}
+
+        if method in {"item/commandExecution/requestApproval", "item/fileChange/requestApproval"}:
+            try:
+                native_prompt = NativePrompt(method, data.get("id"), params)
+                self._prompts[native_prompt.request_id] = native_prompt
+                prompt_request = replace(native_prompt.request(), turn_id=None)
+                return HarnessEvent(
+                    self.generation,
+                    self.thread_id,
+                    "prompt",
+                    turn_id=None,
+                    prompt=prompt_request,
+                    raw=dict(params),
+                )
+            except Exception:
+                return None
+
         return protocol.notification(method, params)
 
     async def _packet(self, data: dict):
@@ -166,11 +231,17 @@ class CodexAppServer:
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.DEVNULL,
+            limit=10 * 1024 * 1024,
         )
         self._reader = asyncio.create_task(self._read_loop())
         self._dispatcher = asyncio.create_task(self._dispatch_loop())
+        self._sink_task = asyncio.create_task(self._sink_loop())
         self._started = True
-        await self._rpc("initialize", {})
+        try:
+            await self._rpc("initialize", {})
+        except BaseException:
+            await self.close()
+            raise
 
     async def _rpc(self, method: str, params: JsonObject) -> JsonObject:
         if self.process is None or self.process.stdin is None:
@@ -181,13 +252,16 @@ class CodexAppServer:
         self._pending[request_id] = (method, future)
         message = {"id": request_id, "method": method, "params": params or {}}
         await CodexAppServer._write(self, message)
-        return await future
+        result = await future
+        return result
 
     async def rpc(self, method: str, params: JsonObject) -> JsonObject:
         return await self._rpc(method, params)
 
     async def create_thread(self) -> NativeThread:
-        result = await self.rpc("thread/start", {})
+        result = await self.rpc(
+            "thread/start", {"cwd": self.cwd, "modelProvider": "luicode"}
+        )
         thread = result.get("thread", {})
         if thread.get("permission_defaults") is None:
             raise CodeUnavailableError(
@@ -220,7 +294,13 @@ class CodexAppServer:
     ) -> str:
         model = self.model_slugs.get(selection.model, selection.model)
         effort = self._resolve_effort(selection)
-        summary = "auto" if effort is not None else "none"
+        if self.reasoning.get(selection.model, True) is False:
+            summary = None
+        elif effort == "none":
+            summary = "none"
+        else:
+            summary = "auto"
+        mode = selection.mode
         params: JsonObject = {
             "cwd": self.cwd,
             "modelProvider": "luicode",
@@ -229,6 +309,28 @@ class CodexAppServer:
             "summary": summary,
             "clientUserMessageId": client_id,
         }
+        if permission_defaults:
+            params["approvalPolicy"] = permission_defaults.get("approvalPolicy")
+            params["approvalsReviewer"] = permission_defaults.get("approvalsReviewer")
+            profile = permission_defaults.get("activePermissionProfile")
+            if isinstance(profile, dict):
+                params["permissions"] = profile.get("id")
+            elif mode == "config":
+                sandbox = permission_defaults.get("sandbox")
+                if sandbox:
+                    params["sandboxPolicy"] = sandbox
+        if mode == "ask":
+            params["approvalPolicy"] = "on-request"
+            params["approvalsReviewer"] = "user"
+            params["permissions"] = ":workspace"
+        elif mode == "auto_review":
+            params["approvalPolicy"] = "on-request"
+            params["approvalsReviewer"] = "auto_review"
+            params["permissions"] = ":workspace"
+        elif mode == "full_access":
+            params["approvalPolicy"] = "never"
+            params["approvalsReviewer"] = "user"
+            params["permissions"] = ":danger-full-access"
         result = await self.rpc("turn/start", params)
         turn = result.get("turn", {})
         turn_id = turn.get("id", f"turn-{self._turn_id}")
@@ -247,35 +349,48 @@ class CodexAppServer:
         model = selection.model
         if model in self.reasoning:
             if self.reasoning[model]:
-                return selection.reasoning_effort or "medium"
+                effort = selection.reasoning_effort or "medium"
+                return "none" if effort == "off" else effort
             return None
         return selection.reasoning_effort
 
     async def close(self) -> None:
+        # Cancel background tasks first so they don't block on I/O during shutdown.
+        # Do not await them: on Windows a task blocked on readline() may never
+        # respond to cancellation, and awaiting it would deadlock close().
+        for task in (self._reader, self._dispatcher, self._sink_task):
+            if task is not None:
+                task.cancel()
+
+        # Close stdin to signal EOF to the native process so it can exit.
+        if self.process is not None and self.process.stdin is not None:
+            try:
+                self.process.stdin.close()
+            except Exception:
+                pass
+
+        # Wait for the process to exit, killing it if it doesn't respond to EOF.
         if self.process is not None:
             try:
-                if self.process.stdin is not None:
-                    self.process.stdin.close()
-                await asyncio.wait_for(self.process.wait(), 5)
-            except TimeoutError, ProcessLookupError:
-                self.process.kill()
-            await self.process.wait()
+                await asyncio.wait_for(self.process.wait(), 2)
+            except (TimeoutError, ProcessLookupError):
+                try:
+                    self.process.kill()
+                except Exception:
+                    pass
+                try:
+                    await asyncio.wait_for(self.process.wait(), 2)
+                except (TimeoutError, ProcessLookupError):
+                    pass
+
         if self._catalog_dir is not None:
             self._catalog_dir.cleanup()
-        if self._reader:
-            self._reader.cancel()
-        if self._dispatcher:
-            self._dispatcher.cancel()
-        if self._reader:
-            try:
-                await self._reader
-            except asyncio.CancelledError:
-                pass
-        if self._dispatcher:
-            try:
-                await self._dispatcher
-            except asyncio.CancelledError:
-                pass
+
+        # Resolve pending RPC futures so callers don't hang forever.
+        for request_id, (method, future) in list(self._pending.items()):
+            if not future.done():
+                future.set_exception(CodeUnavailableError("Native process closed"))
+            del self._pending[request_id]
 
     def supports(self, selection: HarnessSelection) -> bool:
         return True
@@ -311,11 +426,13 @@ class CodexAppServer:
         return answer
 
     async def respond(self, request_id: str | int, response: JsonObject) -> None:
+        prompt = self._prompts.pop(request_id, None)
+        if prompt is not None:
+            response = prompt.answer(response)
         message = {
             "jsonrpc": "2.0",
             "id": request_id,
-            "method": "serverRequest/respond",
-            "params": response,
+            "result": response,
         }
         await self._write(self, message)
 
@@ -467,17 +584,9 @@ class CodexHarnessFactory:
         )
 
     async def open_history(self, cwd: str, sink: EventSink) -> HarnessConnection:
-        settings = self._provider_manager.current_settings()
-        proxy_root_url = f"http://127.0.0.1:{settings.port}"
-        filtered_env = client_environment(
-            self._env,
-            proxy_root_url=proxy_root_url,
-            remove_keys=tuple(_STRIPPED_CODEX_ENV_KEYS),
-            remove_prefixes=("OPENAI_",),
-        )
         native = CodexAppServer(
             [self._binary, "app-server"],
-            filtered_env,
+            self._env,
             cwd,
             sink,
         )

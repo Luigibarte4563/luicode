@@ -733,6 +733,45 @@ async def test_local_provider_factory_resolves_catalog_static_credential(
     assert provider._api_key == expected_api_key
 
 
+def test_provider_runtime_config_e2e() -> None:
+    """Provider runtime config builds from catalog metadata for local providers."""
+    descriptor = PROVIDER_CATALOG["ollama"]
+    settings = _make_settings()
+
+    config = build_provider_config(descriptor, settings)
+
+    assert config.api_key == "ollama"
+    assert config.base_url == descriptor.default_base_url
+
+
+def test_proxy_timeout_config_e2e() -> None:
+    """Provider proxies and HTTP timeout settings reach provider config."""
+    descriptor = PROVIDER_CATALOG["open_router"]
+    settings = _make_settings(
+        open_router_proxy="http://proxy.test:8080",
+        http_read_timeout=100.0,
+        http_write_timeout=20.0,
+        http_connect_timeout=15.0,
+    )
+
+    config = build_provider_config(descriptor, settings)
+
+    assert config.proxy == "http://proxy.test:8080"
+    assert config.http_read_timeout == 100.0
+    assert config.http_write_timeout == 20.0
+    assert config.http_connect_timeout == 15.0
+
+
+@pytest.mark.asyncio
+async def test_platform_factory_e2e() -> None:
+    """The platform factory instantiates built-in providers from catalog metadata."""
+    with patch("luicode.providers.openai_chat.client.AsyncOpenAI"):
+        provider = await create_provider("ollama", _make_settings())
+
+    assert isinstance(provider, OpenAIChatProvider)
+    assert provider._api_key == "ollama"
+
+
 def test_zai_coding_descriptor_uses_fixed_cloud_base_url():
     descriptor = PROVIDER_CATALOG["zai"]
 

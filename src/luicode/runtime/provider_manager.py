@@ -207,10 +207,6 @@ class ProviderRuntimeManager:
         generation = self._current
         generation.active_leases += 1
         generation.drained.clear()
-        # Trigger lazy discovery on first acquire
-        if not generation.initial_discovery_complete:
-            generation.initial_discovery_complete = True
-            self._start_pass(generation)
         # Start idle cleanup task if not running
         if self._idle_timeout > 0 and self._idle_cleanup_task is None:
             self._idle_cleanup_task = asyncio.create_task(self._idle_cleanup_loop())

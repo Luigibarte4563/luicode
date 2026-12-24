@@ -8,12 +8,6 @@ import pytest
 
 from luicode.config import env_migrations, paths
 from luicode.config.loader import clear_settings_cache
-from luicode.harnesses import (
-    claude_desktop_integration,
-    claude_integration,
-    codex_integration,
-    jetbrains_acp_integration,
-)
 from tests.providers.support import (
     immediate_admission,
     make_provider_config,
@@ -43,43 +37,19 @@ if _uv_path:
 
 @pytest.fixture(autouse=True)
 def _isolate_managed_config(monkeypatch, tmp_path):
-    """Keep every test away from real home, checkout, and running-server config."""
+    """Keep every test away from real home, checkout, and running-server config.
+
+    Only the monkeypatches that every test needs stay here: redirect the managed
+    config directory to a per-test tmp_path, neutralize legacy env discovery so
+    consolidate_managed_config never reads the caller's real home or checkout,
+    and clear the settings cache around each test. Integration-module path
+    monkeypatches live in the harness tests that pass explicit tmp_path roots.
+    """
 
     config_dir = tmp_path / ".luicode"
-    monkeypatch.setattr(
-        jetbrains_acp_integration,
-        "config_path",
-        lambda: tmp_path / ".jetbrains/acp.json",
-    )
-    monkeypatch.setattr(
-        jetbrains_acp_integration,
-        "registry_path",
-        lambda: tmp_path / "jetbrains/installed.json",
-    )
-    monkeypatch.setattr(
-        jetbrains_acp_integration, "system_root", lambda: tmp_path / "jetbrains/systems"
-    )
-    monkeypatch.setattr(
-        claude_desktop_integration, "config_root", lambda: tmp_path / "Claude-3p"
-    )
-    monkeypatch.setattr(claude_desktop_integration, "check_unmanaged", lambda: None)
-    monkeypatch.setattr(
-        claude_desktop_integration,
-        "legacy_windows_root",
-        lambda: tmp_path / "LegacyClaude-3p",
-    )
     monkeypatch.setattr(paths, "config_dir_path", lambda: config_dir)
     monkeypatch.setattr(env_migrations, "legacy_env_paths", lambda: ())
     monkeypatch.setattr(env_migrations, "verified_checkout_env_path", lambda: None)
-    monkeypatch.setattr(
-        claude_integration, "settings_path", lambda: tmp_path / "vscode/settings.json"
-    )
-    monkeypatch.setattr(
-        claude_integration, "claude_state_path", lambda: tmp_path / ".claude.json"
-    )
-    monkeypatch.setattr(
-        codex_integration, "config_path", lambda: tmp_path / ".codex/config.toml"
-    )
     clear_settings_cache()
     yield
     clear_settings_cache()

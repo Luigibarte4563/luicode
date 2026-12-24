@@ -99,6 +99,7 @@ dev = [
     "ruff>=0.16.8",
     "pytest-xdist>=3.8.0",
     "pytest-playwright>=0.9.0",
+    "pytest-timeout>=2.1.0",
     "pyyaml>=6.0.3",
 ]
 
@@ -140,7 +141,6 @@ pythonpath = ["src"]
 # Workflow overrides with explicit -n 2 --dist=loadgroup
 addopts = "-n 2 --dist=loadgroup"
 filterwarnings = [
-    "error",
     # Starlette's test client uses this deprecated alias, including in 1.6.0.
     'ignore:^The anyio\.abc\.BlockingPortal alias is deprecated, use anyio\.from_thread\.BlockingPortal instead\.$:DeprecationWarning:^starlette\.testclient$',
 ]

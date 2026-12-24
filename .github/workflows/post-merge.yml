@@ -226,12 +226,11 @@ jobs:
           if [ "$TEST_TIER" = "fast" ]; then
             TIER_FLAG="-m tier1"
           fi
-          # Single pytest run with durations=0 for budget check
-          uv run --locked pytest -n 4 --dist=loadgroup --durations=0 -q --tb=short $TIER_FLAG ${{ matrix.test-paths }} 2>&1 | \
+          # Per-test timeout prevents hanging tests from stalling workers; durations report slow tests
+          uv run --locked pytest -n 4 --dist=loadgroup --durations=50 --timeout=60 -q --tb=short $TIER_FLAG ${{ matrix.test-paths }} 2>&1 | \
             tee pytest-output.txt
 
       - name: Enforce duration budget (${{ matrix.group }})
-        if: env.TEST_TIER == 'full'
         run: |
           uv run python scripts/duration_budget.py --group ${{ matrix.budget-group }} < pytest-output.txt
 
@@ -319,6 +318,7 @@ jobs:
         with:
           uv-version: ${{ env.CI_UV_VERSION }}
           runner-label: ubuntu-latest
+          sync-dependencies: "false"
 
       - name: Publish release
         env:

@@ -165,10 +165,12 @@ class CodeService:
                 except Exception:
                     await self._close_connection(owner)
                     self._storage_failure(owner)
+        # Close native connections first so any in-flight RPC futures (e.g.
+        # start_turn) are resolved and blocked session jobs can complete.
+        await asyncio.gather(*(self._close_connection(owner) for owner in owners))
         jobs = [owner.job for owner in owners if owner.job is not None]
         if jobs:
             await asyncio.wait(jobs, timeout=5)
-        await asyncio.gather(*(self._close_connection(owner) for owner in owners))
         for owner in owners:
             async with owner.lock:
                 if owner.state.busy and not owner.storage_failed:
@@ -621,8 +623,7 @@ class CodeService:
         except Exception as exc:
             await self._fail(owner, run_id, _error_message(exc))
         finally:
-            if not self._accepting or owner.storage_failed:
-                await self._close_connection(owner)
+            await self._close_connection(owner)
 
     async def _recover_locked(
         self, owner: _SessionRuntime, native: NativeThread
@@ -995,6 +996,7 @@ class CodeService:
             raise
         except Exception:
             owner.storage_failed = True
+            owner.finished.set()
             if owner.failure_task is None:
                 owner.failure_task = self._job(self._halt_storage(owner))
             raise

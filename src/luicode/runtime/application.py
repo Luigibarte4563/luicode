@@ -389,6 +389,9 @@ class ApplicationRuntime:
                     raise ApplicationUnavailableError(
                         "Application runtime is shutting down."
                     )
+                # Kick off progressive model discovery so the catalog is
+                # available while HTTP/admin keep serving.
+                self.provider_manager.start_model_list_refresh()
                 if self._code_service is not None:
                     self._startup_tasks.append(
                         asyncio.create_task(
