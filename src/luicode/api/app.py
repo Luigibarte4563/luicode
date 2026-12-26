@@ -1,9 +1,9 @@
 """Pure FastAPI application factory."""
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from loguru import logger
 
 from luicode.application.code_sessions import (
@@ -28,7 +28,9 @@ from luicode.core.version import package_version
 
 from .admin_cache import AdminNoStoreMiddleware, attach_admin_no_store
 from .admin_routes import router as admin_router
+from .admin_security import require_loopback_admin
 from .code_sessions_routes import router as code_router
+from .metrics import MetricsMiddleware, MetricsRegistry
 from .ports import ApiServices
 from .request_errors import ordinary_application_error_response
 from .request_ids import (
@@ -37,6 +39,7 @@ from .request_ids import (
     get_request_id,
 )
 from .request_lifetime import ClientRequestLifetimeMiddleware
+from .request_limits import RequestLimitsMiddleware
 from .routes import router
 from .validation_log import summarize_request_validation_body
 
@@ -45,13 +48,25 @@ def create_app(services: ApiServices) -> FastAPI:
     """Create the HTTP adapter around explicitly supplied runtime services."""
     app = FastAPI(title="Claude Code Proxy", version=package_version())
     app.state.services = services
+    metrics = MetricsRegistry()
+    app.state.metrics = metrics
     app.add_middleware(AdminNoStoreMiddleware)
     app.add_middleware(ClientRequestLifetimeMiddleware)
+    app.add_middleware(
+        RequestLimitsMiddleware, settings=services.requests.current_settings()
+    )
+    app.add_middleware(MetricsMiddleware, registry=metrics)
     app.add_middleware(RequestCorrelationMiddleware)
 
     app.include_router(admin_router)
     app.include_router(code_router)
     app.include_router(router)
+
+    @app.get("/admin/api/metrics", dependencies=[Depends(require_loopback_admin)])
+    async def admin_metrics():
+        return PlainTextResponse(
+            metrics.render(), media_type="text/plain; version=0.0.4"
+        )
 
     @app.exception_handler(CodeError)
     async def code_error_handler(request: Request, exc: CodeError):

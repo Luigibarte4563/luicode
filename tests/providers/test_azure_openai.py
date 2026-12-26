@@ -16,6 +16,7 @@ from tests.providers.support import (
 
 pytestmark = pytest.mark.xdist_group("providers_azure_openai")  # Module-level marker
 
+
 pytestmark = pytest.mark.xdist_group("providers_azure_openai")  # Module-level marker
 AZURE_OPENAI_BASE_URL = "https://example-resource.openai.azure.com/openai/v1/"
 AZURE_OPENAI_DEPLOYMENT = "gpt-5.1"

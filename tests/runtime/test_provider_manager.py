@@ -14,8 +14,9 @@ from luicode.runtime.provider_manager import ProviderRuntimeManager
 
 class FakeRuntime(ProviderRuntime):
     def __init__(self, settings: Settings) -> None:
-        self.settings = settings
+        super().__init__(settings)
         self.cleanup_calls = 0
+        self.cleanup_error: Exception | None = None
         self.provider = MagicMock(spec=BaseProvider)
         self.provider.list_model_infos = AsyncMock(return_value=frozenset())
         self._model_cache = {}
@@ -39,6 +40,14 @@ class FakeRuntime(ProviderRuntime):
 
     async def cleanup(self) -> None:
         self.cleanup_calls += 1
+        started = getattr(self, "cleanup_started", None)
+        release = getattr(self, "cleanup_release", None)
+        if started is not None:
+            started.set()
+        if release is not None:
+            await release.wait()
+        if self.cleanup_error is not None:
+            raise self.cleanup_error
 
 
 class RuntimeFactory:

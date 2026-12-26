@@ -200,8 +200,28 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
         restart_required=True,
         description=(
             "Retained non-empty token passed to every harness. Authentication can be "
-            "disabled without clearing it."
+            "disabled without clearing it. When authentication is enabled, set a strong "
+            "secret (the default 'luicode' placeholder is rejected); rotate it here and "
+            "restart harnesses to apply."
         ),
+    ),
+    ConfigFieldSpec(
+        "LUICODE_MAX_REQUEST_BODY_BYTES",
+        "Max Request Body (bytes)",
+        "runtime",
+        "number",
+        settings_attr="max_request_body_bytes",
+        restart_required=True,
+        description="Reject proxy requests above this size (0 disables).",
+    ),
+    ConfigFieldSpec(
+        "LUICODE_PROXY_RATE_LIMIT_PER_MINUTE",
+        "Proxy Rate Limit / min",
+        "runtime",
+        "number",
+        settings_attr="proxy_rate_limit_per_minute",
+        restart_required=True,
+        description="Per-client proxy request cap per minute (0 disables).",
     ),
     ConfigFieldSpec(
         "PROVIDER_RATE_LIMIT",

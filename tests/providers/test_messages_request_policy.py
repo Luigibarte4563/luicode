@@ -9,13 +9,12 @@ from luicode.core.reasoning import (
     ReasoningEffort,
     ReasoningPolicy,
 )
-
-pytestmark = pytest.mark.xdist_group("providers_messages_request")
-
 from luicode.providers.anthropic_messages.request_policy import (
     MessagesModelCapabilities,
     resolve_messages_options,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_messages_request")
 
 
 def test_unknown_defaults_do_not_invent_thinking_or_output_cap() -> None:

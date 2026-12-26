@@ -35,7 +35,6 @@ def parse_durations(output: str) -> list[tuple[str, float, str]]:
     Returns list of (test_name, duration_seconds, group)
     """
     results = []
-    current_group = "unknown"
 
     # Pattern: "0.12s call     tests/providers/test_foo.py::test_bar"
     pattern = re.compile(r"^\s*([\d.]+)s\s+(setup|call|teardown)\s+(.+)$")

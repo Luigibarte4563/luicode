@@ -326,7 +326,9 @@ async def test_complete_mode_overrides_restore_native_defaults(
         model_slugs={"provider/model": "native-slug"},
     )
     rpc = AsyncMock(
-        return_value={"thread": {"id": "native", "turns": [], "permission_defaults": defaults}}
+        return_value={
+            "thread": {"id": "native", "turns": [], "permission_defaults": defaults}
+        }
     )
     monkeypatch.setattr(native, "rpc", rpc)
     thread = await native.create_thread()

@@ -52,6 +52,7 @@ class ProviderRuntime:
         self._provider_constructor = provider_constructor
         self._creations: dict[str, asyncio.Task[BaseProvider]] = {}
         self._closing = False
+        self.cleanup_calls = 0
 
     def is_cached(self, provider_id: str) -> bool:
         """Return whether a provider for this id is already cached."""
@@ -85,6 +86,7 @@ class ProviderRuntime:
 
     async def cleanup(self) -> None:
         """Release every provider client constructed by this generation."""
+        self.cleanup_calls += 1
         self._closing = True
         creations = tuple(self._creations.values())
         for task in creations:

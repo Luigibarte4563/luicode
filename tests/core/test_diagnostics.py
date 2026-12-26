@@ -32,6 +32,18 @@ def test_redaction_preserves_context_and_covers_recognizable_credentials() -> No
 
 
 @pytest.mark.tier1
+def test_redaction_covers_x_api_key_headers_and_tracebacks() -> None:
+    try:
+        raise RuntimeError("request failed x-api-key: XR-SECRET-VALUE")
+    except RuntimeError as exc:
+        traceback = redact_sensitive_error_text(
+            "".join(__import__("traceback").format_exception(exc))
+        )
+    assert "XR-SECRET-VALUE" not in traceback
+    assert "<redacted>" in traceback
+
+
+@pytest.mark.tier1
 def test_safe_exception_message_is_detailed_redacted_and_non_empty() -> None:
     assert (
         safe_exception_message(

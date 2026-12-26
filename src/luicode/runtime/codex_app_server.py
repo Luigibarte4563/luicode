@@ -1,6 +1,7 @@
 """Codex harness factory for code sessions."""
 
 import asyncio
+import contextlib
 import json
 import tempfile
 import uuid
@@ -15,7 +16,6 @@ from luicode.application.code_sessions.models import (
     HarnessEvent,
     NativeThread,
     NativeTurn,
-    PromptRequest,
 )
 from luicode.application.code_sessions.ports import (
     CodeCatalog,
@@ -105,7 +105,19 @@ class CodexAppServer:
                         message="invalid JSON from native process",
                     )
                 )
-                self._fail_pending(CodeUnavailableError("Native process sent invalid JSON"))
+                self._fail_pending(
+                    CodeUnavailableError("Native process sent invalid JSON")
+                )
+                if self.process.stdin is not None:
+                    with contextlib.suppress(Exception):
+                        self.process.stdin.close()
+                with contextlib.suppress(Exception):
+                    await self.process.stdout.read()
+                if self.process.returncode is None:
+                    with contextlib.suppress(ProcessLookupError):
+                        self.process.kill()
+                    with contextlib.suppress(Exception):
+                        await self.process.wait()
                 await self.sink(
                     HarnessEvent(
                         self.generation,
@@ -130,7 +142,7 @@ class CodexAppServer:
         return
 
     def _fail_pending(self, exc: Exception) -> None:
-        for request_id, (method, future) in list(self._pending.items()):
+        for _request_id, (_method, future) in list(self._pending.items()):
             if not future.done():
                 future.set_exception(exc)
         self._pending.clear()
@@ -139,10 +151,8 @@ class CodexAppServer:
         """Dispatch queued events to the session sink without blocking the read loop."""
         while True:
             event = await self._sink_queue.get()
-            try:
+            with contextlib.suppress(Exception):
                 await self.sink(event)
-            except Exception:
-                pass
 
     async def _dispatch_loop(self) -> None:
         while True:
@@ -157,7 +167,9 @@ class CodexAppServer:
                     continue
                 if "error" in data:
                     error_cls = (
-                        CodeConflictError if method == "initialize" else CodeUnavailableError
+                        CodeConflictError
+                        if method == "initialize"
+                        else CodeUnavailableError
                     )
                     future.set_exception(
                         error_cls(data["error"].get("message", "RPC error"))
@@ -180,7 +192,10 @@ class CodexAppServer:
         if not isinstance(params, dict):
             params = {}
 
-        if method in {"item/commandExecution/requestApproval", "item/fileChange/requestApproval"}:
+        if method in {
+            "item/commandExecution/requestApproval",
+            "item/fileChange/requestApproval",
+        }:
             try:
                 native_prompt = NativePrompt(method, data.get("id"), params)
                 self._prompts[native_prompt.request_id] = native_prompt
@@ -276,7 +291,7 @@ class CodexAppServer:
             turns=tuple(
                 NativeTurn(
                     id=t.get("id", ""),
-                    items=tuple(),
+                    items=(),
                     status=(
                         t.get("status", "completed")
                         if t.get("status") in {"completed", "failed", "interrupted"}
@@ -367,30 +382,24 @@ class CodexAppServer:
 
         # Close stdin to signal EOF to the native process so it can exit.
         if self.process is not None and self.process.stdin is not None:
-            try:
+            with contextlib.suppress(Exception):
                 self.process.stdin.close()
-            except Exception:
-                pass
 
         # Wait for the process to exit, killing it if it doesn't respond to EOF.
         if self.process is not None:
             try:
                 await asyncio.wait_for(self.process.wait(), 2)
-            except (TimeoutError, ProcessLookupError):
-                try:
+            except TimeoutError, ProcessLookupError:
+                with contextlib.suppress(Exception):
                     self.process.kill()
-                except Exception:
-                    pass
-                try:
+                with contextlib.suppress(TimeoutError, ProcessLookupError):
                     await asyncio.wait_for(self.process.wait(), 2)
-                except (TimeoutError, ProcessLookupError):
-                    pass
 
         if self._catalog_dir is not None:
             self._catalog_dir.cleanup()
 
         # Resolve pending RPC futures so callers don't hang forever.
-        for request_id, (method, future) in list(self._pending.items()):
+        for request_id, (_method, future) in list(self._pending.items()):
             if not future.done():
                 future.set_exception(CodeUnavailableError("Native process closed"))
             del self._pending[request_id]
@@ -407,7 +416,7 @@ class CodexAppServer:
             turns=tuple(
                 NativeTurn(
                     id=t.get("id", ""),
-                    items=tuple(),
+                    items=(),
                     status=(
                         t.get("status", "completed")
                         if t.get("status") in {"completed", "failed", "interrupted"}
@@ -467,9 +476,12 @@ class _CodexHarnessSelection:
 
     @property
     def mode(self) -> CodeMode:
-        # Validate that _mode is a valid CodeMode
-        if self._mode in ("config", "ask", "auto_review", "full_access"):
-            return self._mode  # type: ignore[return-value]
+        if self._mode == "ask":
+            return "ask"
+        if self._mode == "auto_review":
+            return "auto_review"
+        if self._mode == "full_access":
+            return "full_access"
         return "config"
 
     @property

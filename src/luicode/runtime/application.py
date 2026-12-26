@@ -40,15 +40,11 @@ from luicode.config.admin.state import ConfigInputValue, ValueState
 from luicode.config.admin.status import provider_config_status
 from luicode.config.loader import clear_settings_cache
 from luicode.config.model_refs import parse_provider_type
-from luicode.config.paths import (
-    codex_model_catalog_path,
-)
+from luicode.config.paths import codex_model_catalog_path
 from luicode.config.server_urls import local_admin_url, local_proxy_root_url
 from luicode.config.settings import Settings
 from luicode.core.json_types import JsonObject
-from luicode.harnesses import (
-    codex_integration,
-)
+from luicode.harnesses import codex_integration
 from luicode.providers.credential_validation import (
     CredentialStatus,
     check_credentials,
@@ -71,6 +67,7 @@ from .integrations import (
     IntegrationUpdate,
 )
 from .provider_manager import ProviderRuntimeManager
+from .retired_chat import remove_retired_chat_history
 
 RestartCallback = Callable[[], None]
 
@@ -232,17 +229,6 @@ class ApplicationRuntime:
         """The live usage feed, or None while nothing observes usage."""
         return self._usage_events
 
-    def _notify_usage_committed(self) -> None:
-        # Nothing observes usage until the Admin Usage tab opens its feed, so the
-        # publisher stays unallocated (and publishing stays free) until then.
-        if self._usage_events is None:
-            return
-        # A closed publisher means shutdown drained the feed; it is not an error.
-        with suppress(RuntimeError):
-            self._usage_events.publish(
-                "usage.updated", {"at_ms": int(time.time() * 1000)}
-            )
-
     async def _persist_usage_batch(
         self,
         requests: list[RequestUsage],
@@ -285,6 +271,17 @@ class ApplicationRuntime:
         except Exception:
             # Budget warnings are instrumentation; never fail usage persistence.
             pass
+
+    def _notify_usage_committed(self) -> None:
+        # Nothing observes usage until the Admin Usage tab opens its feed, so the
+        # publisher stays unallocated (and publishing stays free) until then.
+        if self._usage_events is None:
+            return
+        # A closed publisher means shutdown drained the feed; it is not an error.
+        with suppress(RuntimeError):
+            self._usage_events.publish(
+                "usage.updated", {"at_ms": int(time.time() * 1000)}
+            )
 
     async def usage_budget(self) -> JsonObject:
         """Return the daily budget config and current UTC-day status."""
@@ -385,6 +382,12 @@ class ApplicationRuntime:
                 await _await_owned_task(
                     asyncio.create_task(self._configuration.initialize())
                 )
+                cleanup = asyncio.create_task(
+                    run_sync_owned(remove_retired_chat_history),
+                    name="luicode-retired-chat-cleanup",
+                )
+                self._startup_tasks.append(cleanup)
+                cleanup.add_done_callback(self._startup_tasks.remove)
                 if self._draining:
                     raise ApplicationUnavailableError(
                         "Application runtime is shutting down."
@@ -398,6 +401,20 @@ class ApplicationRuntime:
                             self._code_service.start(), name="luicode-code-startup"
                         )
                     )
+                # Kick off integration refreshes so their update tasks are owned
+                # and observable once startup completes.
+                self._start_integration_update(
+                    self._claude_update, partial(self._claude_vscode, "refresh")
+                )
+                self._start_integration_update(
+                    self._jetbrains_update, partial(self._jetbrains_acp, "refresh")
+                )
+                self._start_integration_update(
+                    self._desktop_update, partial(self._claude_desktop, "refresh")
+                )
+                self._start_integration_update(
+                    self._codex_update, partial(self._codex_integration, "refresh")
+                )
                 self._started = True
         except asyncio.CancelledError:
             await self.close()

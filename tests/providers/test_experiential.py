@@ -24,6 +24,7 @@ from tests.providers.support import (
 
 pytestmark = pytest.mark.xdist_group("providers_experiential")  # Module-level marker
 
+
 pytestmark = pytest.mark.xdist_group("providers_experiential")  # Module-level marker
 _MODEL = "union-alpha"
 

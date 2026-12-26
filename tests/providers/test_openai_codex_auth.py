@@ -13,9 +13,6 @@ import pytest
 from luicode.application.connected_accounts import (
     ConnectedAccountLoginMode,
 )
-
-pytestmark = pytest.mark.xdist_group("providers_openai_codex")
-
 from luicode.providers.openai_codex import auth as openai_auth
 from luicode.providers.openai_codex import login as openai_login
 from luicode.providers.openai_codex.auth import (
@@ -23,6 +20,8 @@ from luicode.providers.openai_codex.auth import (
     OpenAIReconnectRequired,
 )
 from luicode.providers.openai_codex.login import BrowserAuthorization
+
+pytestmark = pytest.mark.xdist_group("providers_openai_codex")
 
 
 def _jwt(payload: dict[str, object]) -> str:

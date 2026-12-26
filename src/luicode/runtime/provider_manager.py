@@ -224,40 +224,40 @@ class ProviderRuntimeManager:
                 if self._closing or self._closed:
                     break
                 idle_time = time.monotonic() - self._last_activity
-                if idle_time >= self._idle_timeout:
+                if (
+                    idle_time >= self._idle_timeout
                     # Check if current generation has no active leases
-                    if self._current.active_leases == 0:
-                        logger.info(
-                            "Provider runtime idle for %ss, cleaning up generation %s",
-                            idle_time,
-                            self._current.generation_id,
-                        )
-                        # Close the current generation's runtime
-                        # It will be lazily recreated on next acquire
-                        await self._close_generation(self._current, forced=False)
-                        # Create a new generation with fresh runtime
-                        async with self._replace_lock:
-                            if not self._closing and not self._closed:
-                                new_generation = _ProviderGeneration(
-                                    generation_id=self._next_generation_id,
-                                    settings=self._current.settings,
-                                    runtime=self._runtime_factory(
-                                        self._current.settings
-                                    ),
-                                    cache=self._current.cache.copy(
-                                        model_cache_provider_ids_for_settings(
-                                            self._current.settings,
-                                            self._connected_provider_ids(),
-                                        )
-                                    ),
-                                )
-                                self._next_generation_id += 1
-                                self._current = new_generation
-                                self._trace_published(
-                                    new_generation,
-                                    previous=None,
-                                    reason="idle_recreate",
-                                )
+                    and self._current.active_leases == 0
+                ):
+                    logger.info(
+                        "Provider runtime idle for %ss, cleaning up generation %s",
+                        idle_time,
+                        self._current.generation_id,
+                    )
+                    # Close the current generation's runtime
+                    # It will be lazily recreated on next acquire
+                    await self._close_generation(self._current, forced=False)
+                    # Create a new generation with fresh runtime
+                    async with self._replace_lock:
+                        if not self._closing and not self._closed:
+                            new_generation = _ProviderGeneration(
+                                generation_id=self._next_generation_id,
+                                settings=self._current.settings,
+                                runtime=self._runtime_factory(self._current.settings),
+                                cache=self._current.cache.copy(
+                                    model_cache_provider_ids_for_settings(
+                                        self._current.settings,
+                                        self._connected_provider_ids(),
+                                    )
+                                ),
+                            )
+                            self._next_generation_id += 1
+                            self._current = new_generation
+                            self._trace_published(
+                                new_generation,
+                                previous=None,
+                                reason="idle_recreate",
+                            )
         except asyncio.CancelledError:
             pass
         except Exception as exc:

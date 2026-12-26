@@ -1,0 +1,22 @@
+name: Dependency audit
+
+on:
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Set up uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
+        with:
+          version: "0.12.13"
+      - name: Export locked requirements and audit
+        run: uv export --locked --no-dev --no-hashes --format requirements-txt | uvx pip-audit --disable-pip -r /dev/stdin

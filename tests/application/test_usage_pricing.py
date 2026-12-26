@@ -1,7 +1,8 @@
 """Tests for pricing lookup."""
 
-import pytest
 from pathlib import Path
+
+import pytest
 
 from luicode.application.usage.pricing import ModelPrice, PriceTable
 from luicode.config.paths import config_dir_path

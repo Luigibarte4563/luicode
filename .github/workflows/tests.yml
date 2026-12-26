@@ -32,7 +32,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: "Fail on type ignores and legacy future annotations"
         run: |
@@ -69,7 +69,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Set up CI environment
         uses: ./.github/actions/ci-environment
@@ -104,7 +104,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Set up CI environment
         uses: ./.github/actions/ci-environment
@@ -137,7 +137,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Set up CI environment
         uses: ./.github/actions/ci-environment

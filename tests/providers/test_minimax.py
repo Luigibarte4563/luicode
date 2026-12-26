@@ -14,9 +14,6 @@ from luicode.core.anthropic.stream_contracts import (
     text_content,
     thinking_content,
 )
-
-pytestmark = pytest.mark.xdist_group("providers_minimax")
-
 from luicode.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (
     REASONING_OFF,
@@ -26,6 +23,8 @@ from tests.providers.support import (
     profiled_provider,
     reasoning_for,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_minimax")
 
 
 class AsyncStream(SDKStreamDouble):

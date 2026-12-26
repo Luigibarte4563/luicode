@@ -100,29 +100,36 @@ class UsageObserver:
         for event in self._decoder.finish():
             self._handle_event(event)
 
+    def _apply_usage(self, usage: dict[str, Any]) -> None:
+        if "input_tokens" in usage:
+            self._observed.input_tokens = int(usage["input_tokens"] or 0)
+        if "output_tokens" in usage:
+            self._observed.output_tokens = int(usage["output_tokens"] or 0)
+        if "cache_read_input_tokens" in usage:
+            self._observed.cache_read_input_tokens = int(
+                usage["cache_read_input_tokens"] or 0
+            )
+        if "cache_creation_input_tokens" in usage:
+            self._observed.cache_creation_input_tokens = int(
+                usage["cache_creation_input_tokens"] or 0
+            )
+
     def _handle_event(self, event: SSEEvent) -> None:
         if event.event != "message":
             return
         payload = event.data
         ptype = payload.get("type")
 
-        if ptype == "message_delta":
+        if ptype == "message_start":
+            message = payload.get("message")
+            usage = message.get("usage") if isinstance(message, dict) else None
+            if isinstance(usage, dict):
+                self._apply_usage(usage)
+
+        elif ptype == "message_delta":
             usage = payload.get("usage")
             if isinstance(usage, dict):
-                self._observed.output_tokens = usage.get(
-                    "output_tokens", self._observed.output_tokens
-                )
-                # input_tokens in message_delta is cumulative
-                if "input_tokens" in usage:
-                    self._observed.input_tokens = usage["input_tokens"]
-                if "cache_read_input_tokens" in usage:
-                    self._observed.cache_read_input_tokens = usage[
-                        "cache_read_input_tokens"
-                    ]
-                if "cache_creation_input_tokens" in usage:
-                    self._observed.cache_creation_input_tokens = usage[
-                        "cache_creation_input_tokens"
-                    ]
+                self._apply_usage(usage)
 
         elif ptype == "error":
             err = payload.get("error")

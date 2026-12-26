@@ -14,11 +14,10 @@ from luicode.providers.github_copilot.types import (
     CopilotIdentity,
     CopilotUnavailable,
 )
-
-pytestmark = pytest.mark.xdist_group("providers_github_copilot")
-
 from luicode.providers.history_corrections import replay_origin
 from tests.providers.copilot_support import FakeRuntime, model
+
+pytestmark = pytest.mark.xdist_group("providers_github_copilot")
 
 
 @pytest.mark.asyncio

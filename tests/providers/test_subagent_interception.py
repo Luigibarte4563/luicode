@@ -1,6 +1,7 @@
 """Tests for subagent tool call interception in OpenAI Chat streams."""
 
 import json
+
 import pytest
 
 from luicode.providers.openai_chat.stream_output import (

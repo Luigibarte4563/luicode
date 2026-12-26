@@ -20,8 +20,7 @@ def test_independent_codex_token_authenticates_with_server(
     store.initialize({})
     values = dict(store.read({}).managed)
     values["PROXY_AUTH_ENABLED"] = "true"
-    if managed_token is not None:
-        values["ANTHROPIC_AUTH_TOKEN"] = managed_token
+    values["ANTHROPIC_AUTH_TOKEN"] = managed_token or "strong-managed-token"
     store.commit(values)
     monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "server-terminal-token")
     settings = store.read().settings
@@ -52,5 +51,6 @@ def test_independent_codex_token_authenticates_with_server(
             "/v1/models", headers={"Authorization": f"Bearer {result.stdout.strip()}"}
         )
         assert response.status_code == 200
-    assert result.stdout == (managed_token or "luicode") + "\n"
-    assert settings.proxy_auth_token == (managed_token or "luicode")
+    expected_token = managed_token or "strong-managed-token"
+    assert result.stdout == expected_token + "\n"
+    assert settings.proxy_auth_token == expected_token

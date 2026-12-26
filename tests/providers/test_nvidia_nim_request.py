@@ -13,9 +13,6 @@ from luicode.core.reasoning import ReasoningEffort, ReasoningPolicy
 from luicode.providers.nvidia_nim.request_options import (
     _set_extra,
 )
-
-pytestmark = pytest.mark.xdist_group("providers_nvidia_nim")
-
 from luicode.providers.nvidia_nim.request_options import (
     build_nim_request_body as build_request_body,
 )
@@ -31,6 +28,7 @@ from luicode.providers.nvidia_nim.tool_schema import (
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import REASONING_OFF, REASONING_ON
 
+pytestmark = pytest.mark.xdist_group("providers_nvidia_nim")
 GREP_SCHEMA_FROM_SERVER_LOG: dict[str, Any] = {
     "type": "object",
     "properties": {

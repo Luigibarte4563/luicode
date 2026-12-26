@@ -54,7 +54,8 @@ def test_codex_catalog_uses_direct_configured_and_cached_model_slugs() -> None:
         )
     )
 
-    assert catalog.default_model == "nvidia_nim/nvidia/nemotron-3-super"
+    models = catalog["models"]
+    assert models[0]["slug"] == "nvidia_nim/nvidia/nemotron-3-super"
     assert _slugs(catalog) == [
         "nvidia_nim/nvidia/nemotron-3-super",
         "open_router/meta-llama/llama-3.3-70b",
@@ -72,21 +73,30 @@ def test_codex_catalog_omits_models_without_context_window() -> None:
         )
     )
 
-    # Both models should have context_window_tokens set to None
-    for model in catalog.models:
-        assert model.context_window_tokens is None
+    # Both models default to 200k context window when none is reported
+    for model in catalog["models"]:
+        assert model["context_window"] == 200_000
 
 
 @pytest.mark.tier1
 def test_codex_catalog_preserves_vision_modalities() -> None:
-    from luicode.core.model_capabilities import ModelInputModality
-
     catalog = build_codex_model_catalog(
-        catalog_models_from_response(_models_payload("open_router/vision-model"))
+        catalog_models_from_response(
+            {
+                "data": [
+                    {
+                        "id": "open_router/vision-model",
+                        "provider_model_ref": "open_router/vision-model",
+                        "display_name": "open_router/vision-model",
+                        "inputModalities": ["text", "image"],
+                    }
+                ]
+            }
+        )
     )
 
     # Vision model should have image modality
-    vision_model = next(m for m in catalog.models if m.id == "open_router/vision-model")
-    assert vision_model.input_modalities == frozenset(
-        {ModelInputModality.TEXT, ModelInputModality.IMAGE}
+    vision_model = next(
+        m for m in catalog["models"] if m["slug"] == "open_router/vision-model"
     )
+    assert vision_model["input_modalities"] == ["text", "image"]

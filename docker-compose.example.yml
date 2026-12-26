@@ -1,0 +1,18 @@
+services:
+  luicode:
+    build: .
+    ports:
+      - "127.0.0.1:8082:8082"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8082"
+      PROXY_AUTH_ENABLED: "true"
+      # Required: pick a long random shared secret on the host before starting.
+      ANTHROPIC_AUTH_TOKEN: "${LUICODE_AUTH_TOKEN:?Set LUICODE_AUTH_TOKEN to a strong secret}"
+      # LUICODE_PROXY_RATE_LIMIT_PER_MINUTE: "120"
+    volumes:
+      - luicode-data:/data
+    restart: unless-stopped
+
+volumes:
+  luicode-data:

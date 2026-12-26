@@ -19,12 +19,10 @@ from luicode.providers.openai_chat import (
     OpenAIChatRequestPolicy,
     OpenAIChatTransport,
 )
-
-pytestmark = pytest.mark.xdist_group("providers_openai_chat")
-
 from luicode.providers.stream_recovery import EARLY_HOLDBACK_SECONDS
 from tests.providers.request_factory import make_messages_request
 
+pytestmark = pytest.mark.xdist_group("providers_openai_chat")
 pytestmark = pytest.mark.asyncio
 
 

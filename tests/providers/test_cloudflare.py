@@ -17,9 +17,6 @@ from luicode.providers.cloudflare import (
     CloudflareProvider,
     cloudflare_ai_base_url,
 )
-
-pytestmark = pytest.mark.xdist_group("providers_cloudflare")
-
 from tests.providers.support import (
     SDKStreamDouble,
     immediate_admission,
@@ -27,6 +24,7 @@ from tests.providers.support import (
     reasoning_for,
 )
 
+pytestmark = pytest.mark.xdist_group("providers_cloudflare")
 _ACCOUNT_ID = "account-123"
 _BASE_URL = f"{CLOUDFLARE_AI_REST_ROOT}/accounts/{_ACCOUNT_ID}/ai/v1"
 _MODEL_SEARCH_URL = f"{CLOUDFLARE_AI_REST_ROOT}/accounts/{_ACCOUNT_ID}/ai/models/search"

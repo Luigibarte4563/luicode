@@ -17,9 +17,6 @@ from luicode.core.anthropic.stream_contracts import (
     text_content,
     thinking_content,
 )
-
-pytestmark = pytest.mark.xdist_group("providers_cline_pass")
-
 from luicode.core.history_replay import decode_replay
 from luicode.core.json_types import JsonObject, JsonValue
 from luicode.core.reasoning import ReasoningPolicy
@@ -34,6 +31,8 @@ from tests.providers.support import (
     make_provider_config,
     profiled_provider,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_cline_pass")
 
 
 @pytest.fixture

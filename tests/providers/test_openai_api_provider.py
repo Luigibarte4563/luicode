@@ -13,12 +13,11 @@ from luicode.core.anthropic.stream_contracts import (
     parse_sse_text,
     text_content,
 )
-
-pytestmark = pytest.mark.xdist_group("providers_openai_api")
-
 from luicode.core.openai_responses import OpenAIResponsesRequest
 from luicode.providers.openai_api.provider import OpenAIAPIProvider
 from tests.providers.support import immediate_admission, make_provider_config
+
+pytestmark = pytest.mark.xdist_group("providers_openai_api")
 
 
 def _sse(*events: tuple[str, dict[str, Any]]) -> str:

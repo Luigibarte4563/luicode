@@ -27,6 +27,7 @@ from tests.providers.support import (
 
 pytestmark = pytest.mark.xdist_group("providers_lightning")  # Module-level marker
 
+
 pytestmark = pytest.mark.xdist_group("providers_lightning")  # Module-level marker
 _MODEL = "lightning-ai/Qwen3.8-27B"
 

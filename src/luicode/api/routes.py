@@ -249,6 +249,16 @@ async def probe_health():
     return _probe_response("GET, HEAD, OPTIONS")
 
 
+@router.get("/ready")
+async def readiness(services: ApiServices = Depends(get_services)):
+    """Check that config and the usage store are usable; never leak secrets."""
+    try:
+        await services.admin.usage_summary(since_hours=0)
+    except Exception:
+        raise HTTPException(status_code=503, detail="Not ready") from None
+    return {"status": "ready"}
+
+
 @router.get(
     "/v1/models",
     response_model=ModelsListResponse,

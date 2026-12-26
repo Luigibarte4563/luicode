@@ -32,7 +32,6 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
         "Code session permission choices reach native Codex and persist their review results",
         (
             "tests/application/test_code_sessions.py",
-            "tests/runtime/test_codex_app_server.py",
             "tests/runtime/test_codex_protocol.py",
             "tests/runtime/test_code_sessions_sqlite.py",
             "e2e/test_code_sessions.py",

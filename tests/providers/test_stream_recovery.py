@@ -1,6 +1,7 @@
 """Provider stream commit-boundary and recovery policy."""
 
 import pytest
+
 from luicode.providers.stream_recovery import (
     DEFAULT_HOLDBACK_SECONDS,
     EARLY_HOLDBACK_SECONDS,

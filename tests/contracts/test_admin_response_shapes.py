@@ -115,6 +115,7 @@ def test_usage_payload_shapes(client: TestClient) -> None:
         "total_input",
         "total_output",
         "total_requests",
+        "unpriced_rows",
     ]
     assert sorted(requests) == ["limit", "offset", "requests"]
     assert sorted(optimizations) == ["limit", "optimizations"]

@@ -45,7 +45,7 @@ def _run_script(script_name: str) -> int:
 
     env = os.environ.copy()
     env["LUICODE_FROM_WRAPPER"] = "1"
-    return subprocess.run([str(script_path)] + sys.argv[1:], env=env).returncode
+    return subprocess.run([str(script_path), *sys.argv[1:]], env=env).returncode
 
 
 def luicode_update() -> int:

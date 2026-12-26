@@ -54,6 +54,12 @@ def test_pending_disconnect_survives_runtime_restart(monkeypatch):
         assert not profile.exists()
 
 
+@pytest.fixture(autouse=True)
+def _isolate_desktop_paths(monkeypatch, tmp_path):
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "Local"))
+    monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
+
+
 @pytest.fixture
 def client():
     app = create_test_app(
@@ -189,6 +195,7 @@ def test_pending_windows_migration_reports_recovery_without_writes(client, monke
     monkeypatch.setattr(desktop.sys, "platform", "win32")
     legacy = desktop.legacy_windows_root()
     assert legacy is not None
+    legacy.parent.mkdir(parents=True, exist_ok=True)
     legacy.mkdir()
     history = legacy / "history.json"
     history.write_text('{"chat":"keep"}')

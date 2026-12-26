@@ -11,6 +11,7 @@ from luicode.providers import credential_validation as validation
 
 pytestmark = pytest.mark.xdist_group("providers_credential")  # Module-level marker
 
+
 pytestmark = pytest.mark.xdist_group("providers_credential")  # Module-level marker
 # Minimal published response shapes, independent of the implementation registry.
 CASES = [

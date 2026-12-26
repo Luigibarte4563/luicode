@@ -14,9 +14,6 @@ from luicode.core.anthropic.stream_contracts import (
     parse_sse_text,
     text_content,
 )
-
-pytestmark = pytest.mark.xdist_group("providers_groq")
-
 from luicode.core.reasoning import (
     ReasoningCapability,
     ReasoningEffort,
@@ -38,6 +35,7 @@ from tests.providers.support import (
     make_provider_config,
 )
 
+pytestmark = pytest.mark.xdist_group("providers_groq")
 _MODEL = "opaque-model-a"
 _ISSUE_MESSAGE = "`reasoning_effort` must be one of `none` or `default`"
 

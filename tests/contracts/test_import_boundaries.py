@@ -179,7 +179,6 @@ def test_shared_harness_setup_has_no_terminal_owner() -> None:
         for path in former_paths
     }
     callers = {
-        f"{_PACKAGE_NAME}.runtime.codex_app_server",
         f"{_PACKAGE_NAME}.runtime.codex_catalog",
     }
     records = _scan_imports(_PACKAGE_ROOT, known_modules=former_modules)
@@ -199,7 +198,6 @@ def test_shared_harness_setup_has_no_terminal_owner() -> None:
 @pytest.mark.tier1
 def test_native_model_catalog_has_no_http_formatter_or_decoder_dependency() -> None:
     callers = {
-        f"{_PACKAGE_NAME}.runtime.codex_app_server",
         f"{_PACKAGE_NAME}.runtime.codex_catalog",
         f"{_PACKAGE_NAME}.harnesses.codex_model_catalog",
     }

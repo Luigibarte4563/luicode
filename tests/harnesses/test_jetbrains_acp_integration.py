@@ -52,7 +52,7 @@ def install(registry, systems, version="0.79.0", ide="IDE 2026.2"):
         },
     )
     script = package / "dist/index.js"
-    script.parent.mkdir()
+    script.parent.mkdir(exist_ok=True)
     script.write_text("adapter", encoding="utf-8")
     (root / "claude-acp" / version / ".installed").touch()
     node = (

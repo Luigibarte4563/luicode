@@ -18,9 +18,6 @@ from luicode.core.anthropic.stream_contracts import (
     assert_anthropic_stream_contract,
     parse_sse_text,
 )
-
-pytestmark = pytest.mark.xdist_group("providers_github_copilot")
-
 from luicode.core.failures import ExecutionFailure
 from luicode.core.history_replay import decode_replay
 from luicode.core.json_types import JsonObject
@@ -31,6 +28,8 @@ from tests.providers.test_openai_responses_transport import (
     _completed_event,
     _text_delta,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_github_copilot")
 
 
 def _capture() -> list[JsonObject]:

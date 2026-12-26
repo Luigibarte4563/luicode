@@ -1,6 +1,7 @@
 """Tests for OpenAI Chat reasoning encoders."""
 
 import pytest
+
 from luicode.core.reasoning import ReasoningEffort, ReasoningPolicy
 from luicode.providers.openai_chat.reasoning import (
     ChatTemplateReasoning,

@@ -14,9 +14,6 @@ from luicode.core.anthropic.stream_contracts import (
     parse_sse_text,
     text_content,
 )
-
-pytestmark = pytest.mark.xdist_group("providers_openai_api")
-
 from luicode.core.failures import ExecutionFailure
 from luicode.core.openai_responses import OpenAIResponsesRequest
 from luicode.core.reasoning import ReasoningPolicy
@@ -32,6 +29,8 @@ from tests.providers.test_openai_responses_transport import (
     _collect_native,
     _transport,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_openai_api")
 
 
 def _request(ingress: str, model: str = "future-model"):

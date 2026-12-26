@@ -20,9 +20,6 @@ from luicode.core.anthropic.stream_contracts import (
     text_content,
     thinking_content,
 )
-
-pytestmark = pytest.mark.xdist_group("providers_openai_responses")
-
 from luicode.core.failures import ExecutionFailure, FailureKind
 from luicode.core.json_types import JsonObject
 from luicode.core.openai_responses import (
@@ -39,6 +36,8 @@ from luicode.providers.openai_responses import OpenAIResponsesTransport
 from luicode.providers.stream_recovery import EARLY_HOLDBACK_SECONDS
 from tests.core.openai_responses.test_client_tool_discovery import AGENTS, SEARCH
 from tests.providers.support import REASONING_ON, immediate_admission
+
+pytestmark = pytest.mark.xdist_group("providers_openai_responses")
 
 
 @pytest.mark.asyncio

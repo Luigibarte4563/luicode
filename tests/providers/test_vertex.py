@@ -13,9 +13,6 @@ from luicode.application.errors import (
     ApplicationUnavailableError,
     InvalidRequestError,
 )
-
-pytestmark = pytest.mark.xdist_group("providers_vertex")
-
 from luicode.application.model_metadata import ProviderModelInfo
 from luicode.config.provider_catalog import VERTEX_AI_API_ROOT
 from luicode.core.failures import ExecutionFailure, FailureKind
@@ -36,6 +33,7 @@ from tests.providers.support import (
     reasoning_for,
 )
 
+pytestmark = pytest.mark.xdist_group("providers_vertex")
 _PROJECT_ID = "my-project"
 _GLOBAL_OPENAI_BASE = (
     "https://aiplatform.googleapis.com/v1/projects/my-project/locations/global/"

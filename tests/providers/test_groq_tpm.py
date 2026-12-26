@@ -26,6 +26,7 @@ from tests.providers.support import (
 
 pytestmark = pytest.mark.xdist_group("providers_groq")  # Module-level marker
 
+
 pytestmark = pytest.mark.xdist_group("providers_groq")  # Module-level marker
 _MODEL = "openai/gpt-oss-120b"
 _LIMIT = 8_000

@@ -138,6 +138,13 @@ class UsageDatabase:
         self.on_committed: Callable[[], None] | None = None
         self.commit_count = 0
 
+    def _connect(self) -> sqlite3.Connection:
+        connection = sqlite3.connect(str(self._db_path), timeout=5.0)
+        connection.execute("PRAGMA journal_mode = WAL")
+        connection.execute("PRAGMA synchronous = NORMAL")
+        connection.execute("PRAGMA busy_timeout = 5000")
+        return connection
+
     async def initialize(self) -> None:
         await self._run_migrations()
         self._writer_task = asyncio.create_task(self._writer_loop())
@@ -151,7 +158,7 @@ class UsageDatabase:
 
     def _sync_migrate(self) -> None:
         self._db_path.parent.mkdir(parents=True, exist_ok=True)
-        with closing(sqlite3.connect(self._db_path)) as conn:
+        with closing(self._connect()) as conn:
             conn.executescript(_CREATE_SQL)
             cursor = conn.execute("SELECT version FROM schema_version")
             row = cursor.fetchone()
@@ -220,7 +227,7 @@ class UsageDatabase:
     ) -> None:
         if not requests and not optimizations:
             return
-        with closing(sqlite3.connect(self._db_path, timeout=5.0)) as conn:
+        with closing(self._connect()) as conn:
             if requests:
                 conn.executemany(
                     """
@@ -259,7 +266,7 @@ class UsageDatabase:
 
     def _sync_retention(self) -> None:
         cutoff = int(time.time() * 1000) - self._retention_ms
-        with closing(sqlite3.connect(self._db_path, timeout=5.0)) as conn:
+        with closing(self._connect()) as conn:
             conn.executescript(
                 _RETENTION_SQL.replace("?", str(cutoff)).replace(
                     "?", str(self._max_rows)
@@ -306,7 +313,7 @@ class UsageDatabase:
         """
         params.extend([limit, offset])
 
-        with closing(sqlite3.connect(self._db_path)) as conn:
+        with closing(self._connect()) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.execute(sql, params)
             return [RequestUsage.from_row(dict(row)) for row in cursor]
@@ -336,7 +343,7 @@ class UsageDatabase:
         """
         params.append(limit)
 
-        with closing(sqlite3.connect(self._db_path)) as conn:
+        with closing(self._connect()) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.execute(sql, params)
             return [OptimizationSaving.from_row(dict(row)) for row in cursor]
@@ -350,7 +357,7 @@ class UsageDatabase:
 
         where = "WHERE " + " AND ".join(conditions) if conditions else ""
 
-        with closing(sqlite3.connect(self._db_path)) as conn:
+        with closing(self._connect()) as conn:
             conn.row_factory = sqlite3.Row
 
             # Totals
@@ -361,6 +368,7 @@ class UsageDatabase:
                     SUM(input_tokens) as total_input,
                     SUM(output_tokens) as total_output,
                     SUM(CASE WHEN cost_usd IS NOT NULL THEN cost_usd ELSE 0 END) as total_cost,
+                    SUM(CASE WHEN cost_source = 'unknown' THEN 1 ELSE 0 END) as unpriced_rows,
                     COUNT(DISTINCT provider_id) as providers_used,
                     COUNT(DISTINCT agent) as agents_used
                 FROM request_usage
@@ -457,7 +465,7 @@ class UsageDatabase:
             }
 
     def get_first_record_ms(self) -> int | None:
-        with closing(sqlite3.connect(self._db_path)) as conn:
+        with closing(self._connect()) as conn:
             cursor = conn.execute("SELECT MIN(started_ms) FROM request_usage")
             row = cursor.fetchone()
             return row[0] if row and row[0] is not None else None
@@ -474,7 +482,7 @@ class UsageDatabase:
     ) -> dict[str, Any]:
         """Compute today's spend against the daily budget and alert state."""
         period_start = self.utc_day_start_ms()
-        with closing(sqlite3.connect(self._db_path)) as conn:
+        with closing(self._connect()) as conn:
             row = conn.execute(
                 "SELECT COALESCE(SUM(cost_usd), 0.0) FROM request_usage "
                 "WHERE started_ms >= ?",
@@ -502,7 +510,7 @@ class UsageDatabase:
         }
 
     def mark_budget_alert(self, period_start: int, threshold: float) -> None:
-        with closing(sqlite3.connect(self._db_path, timeout=5.0)) as conn:
+        with closing(self._connect()) as conn:
             conn.execute(
                 "INSERT OR REPLACE INTO budget_alerts "
                 "(period_start, threshold, sent_at) VALUES (?, ?, ?)",

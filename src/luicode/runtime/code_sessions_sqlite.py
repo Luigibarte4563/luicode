@@ -397,6 +397,9 @@ class SQLiteCodeStore:
         try:
             with closing(sqlite3.connect(self._path, timeout=10)) as connection:
                 connection.row_factory = sqlite3.Row
+                connection.execute("PRAGMA journal_mode = WAL")
+                connection.execute("PRAGMA synchronous = NORMAL")
+                connection.execute("PRAGMA busy_timeout = 5000")
                 connection.execute("PRAGMA foreign_keys = ON")
                 with connection:
                     return operation(connection)

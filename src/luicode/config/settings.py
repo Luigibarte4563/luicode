@@ -689,6 +689,17 @@ class Settings(BaseModel):
         default="luicode",
         validation_alias="ANTHROPIC_AUTH_TOKEN",
     )
+    # Request safety limits (0 disables a limit). Applied to proxy API routes.
+    max_request_body_bytes: int = Field(
+        default=10 * 1024 * 1024,
+        ge=0,
+        validation_alias="LUICODE_MAX_REQUEST_BODY_BYTES",
+    )
+    proxy_rate_limit_per_minute: int = Field(
+        default=0,
+        ge=0,
+        validation_alias="LUICODE_PROXY_RATE_LIMIT_PER_MINUTE",
+    )
 
     # ==================== Performance ====================
     # When true (default), defer provider model discovery until first request.
@@ -775,5 +786,13 @@ class Settings(BaseModel):
                 f"HOST={self.host} exposes the provider proxy to your network while "
                 "PROXY_AUTH_ENABLED is false. Set PROXY_AUTH_ENABLED=true and "
                 "ANTHROPIC_AUTH_TOKEN to a shared secret, or bind HOST=127.0.0.1."
+            )
+        if (
+            self.proxy_auth_enabled
+            and self.proxy_auth_token.strip().lower() == "luicode"
+        ):
+            raise ValueError(
+                "PROXY_AUTH_ENABLED is true but ANTHROPIC_AUTH_TOKEN is the "
+                "default placeholder. Set a strong shared secret."
             )
         return self

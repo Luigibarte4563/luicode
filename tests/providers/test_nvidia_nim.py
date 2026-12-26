@@ -15,9 +15,6 @@ from luicode.core.history_replay import (
     ReplayRecord,
     encode_replay,
 )
-
-pytestmark = pytest.mark.xdist_group("providers_nvidia_nim")
-
 from luicode.core.openai_responses.models import OpenAIResponsesRequest
 from luicode.core.reasoning import ReasoningEffort, ReasoningPolicy
 from luicode.providers.admission import UPSTREAM_TRANSIENT_TOTAL_ATTEMPTS
@@ -37,6 +34,8 @@ from tests.providers.support import (
     reasoning_for,
 )
 from tests.providers.test_history_transports import _events_for, _harness, _saved_reply
+
+pytestmark = pytest.mark.xdist_group("providers_nvidia_nim")
 
 
 def message(role, content):

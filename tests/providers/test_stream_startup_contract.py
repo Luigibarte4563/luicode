@@ -1,7 +1,8 @@
 """The shared OpenAI-chat provider owns request conversion during stream construction."""
 
-import pytest
 from unittest.mock import MagicMock
+
+import pytest
 
 from luicode.core.anthropic import ReasoningReplayMode
 from luicode.core.anthropic.models import Message, MessagesRequest

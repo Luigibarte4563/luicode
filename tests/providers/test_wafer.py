@@ -11,9 +11,6 @@ from luicode.core.anthropic.models import Message, MessagesRequest, Tool
 from luicode.providers.openai_chat import (
     OpenAIChatProvider,
 )
-
-pytestmark = pytest.mark.xdist_group("providers_wafer")
-
 from tests.providers.support import (
     REASONING_OFF,
     immediate_admission,
@@ -21,6 +18,8 @@ from tests.providers.support import (
     profiled_provider,
     reasoning_for,
 )
+
+pytestmark = pytest.mark.xdist_group("providers_wafer")
 
 
 @pytest.fixture

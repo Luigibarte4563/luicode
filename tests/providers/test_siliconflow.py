@@ -27,6 +27,7 @@ from tests.providers.support import (
 
 pytestmark = pytest.mark.xdist_group("providers_siliconflow")  # Module-level marker
 
+
 pytestmark = pytest.mark.xdist_group("providers_siliconflow")  # Module-level marker
 _MODEL = "Qwen/Qwen3-32B"
 _CATALOG_URL = "https://api.siliconflow.com/v1/models?sub_type=chat"

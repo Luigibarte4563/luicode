@@ -542,19 +542,23 @@ class SessionState:
             "threadId"
         ):
             existing = None
-        if existing is not None and existing.complete and not update.complete:
-            return None, False
+        # A previously-complete review re-observed as in-progress must not be
+        # regressed back to an open/reviewing state: keep its final title and
+        # completion, and do not republish it as live.
+        reobserved = existing is not None and existing.complete and not update.complete
         target = self._runs[existing.run_id] if existing else self._run
         # Child-thread reviews are sub-agent reviews: stage them as
         # subagent_auto_review with the "Sub-agent Auto-review" title.
         title = update.title
         if title.startswith("Auto-review: "):
             title = "Sub-agent " + title
+        if reobserved:
+            return existing, False
         item, changed = self.stage_item(
             update, target, kind="subagent_auto_review", title=title, existing=existing
         )
         previous = self._review_generations.get(item.id)
-        if item.complete:
+        if item.complete and not reobserved:
             self._review_generations.pop(item.id, None)
         else:
             self._review_generations[item.id] = generation

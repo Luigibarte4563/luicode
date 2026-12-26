@@ -152,7 +152,7 @@ NVIDIA NIM is the default and works well as a first provider.
 4. Leave `MODEL` on the default `nvidia_nim/nvidia/nemotron-3-super-120b-a12b`, or search the model dropdown and pick another model.
 5. Click **Apply**.
 
-> **Tip:** To protect the local proxy with a bearer token, enable **Proxy Authentication** in Admin.
+> **Tip:** To protect the local proxy with a bearer token, enable **Proxy Authentication** in Admin (the default token is rejected while authentication is enabled). See [Security](docs/security.md) and [Deployment](docs/deployment.md) before exposing luicode beyond localhost.
 
 Want a different provider? See [Choose a Provider](#choose-a-provider).
 

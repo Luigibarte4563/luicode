@@ -13,9 +13,6 @@ from luicode.application.connected_accounts import (
     ConnectedAccountLoginMode,
     ConnectedAccountState,
 )
-
-pytestmark = pytest.mark.xdist_group("providers_github_copilot")
-
 from luicode.application.errors import InvalidRequestError
 from luicode.core.failures import ExecutionFailure
 from luicode.providers.github_copilot.auth import CopilotAuthManager
@@ -26,6 +23,7 @@ from luicode.providers.github_copilot.types import (
 )
 from tests.providers.copilot_support import FakeRuntime
 
+pytestmark = pytest.mark.xdist_group("providers_github_copilot")
 DEVICE = ConnectedAccountLoginMode.DEVICE
 
 

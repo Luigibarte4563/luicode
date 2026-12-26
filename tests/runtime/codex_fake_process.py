@@ -20,7 +20,10 @@ defaults = {
     "approvalsReviewer": "user",
     "sandbox": {"type": "workspaceWrite"},
     "activePermissionProfile": {"id": ":workspace"},
-    "permission_defaults": {"approvalPolicy": "on-request", "permissions": ":workspace"},
+    "permission_defaults": {
+        "approvalPolicy": "on-request",
+        "permissions": ":workspace",
+    },
 }
 creation_id = None
 turn = "turn-1"
@@ -56,7 +59,11 @@ for line in sys.stdin.buffer:
                             "turns": [],
                             "permission_defaults": defaults["permission_defaults"],
                         },
-                        **{key: value for key, value in defaults.items() if key != "permission_defaults"},
+                        **{
+                            key: value
+                            for key, value in defaults.items()
+                            if key != "permission_defaults"
+                        },
                     },
                 }
             )

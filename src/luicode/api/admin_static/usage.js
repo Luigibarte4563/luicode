@@ -299,6 +299,13 @@
     setStat("totalOutputTokens", formatNumber(totals.total_output));
     setStat("totalTokens", formatNumber((totals.total_input || 0) + (totals.total_output || 0)));
     setStat("totalCost", formatCost(totals.total_cost));
+    const costStat = document.getElementById("totalCost");
+    if (costStat) {
+      const unpriced = totals.unpriced_rows || 0;
+      costStat.title = unpriced
+        ? `Estimated from local price table; ${formatNumber(unpriced)} request(s) have unknown pricing.`
+        : "Estimated from local price table.";
+    }
     setStat("providersUsed", formatNumber(totals.providers_used));
     setStat("agentsUsed", formatNumber(totals.agents_used));
   }

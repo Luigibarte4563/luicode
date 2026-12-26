@@ -26,6 +26,7 @@ pytestmark = pytest.mark.xdist_group(
     "providers_cheaperinference"
 )  # Module-level marker
 
+
 pytestmark = pytest.mark.xdist_group(
     "providers_cheaperinference"
 )  # Module-level marker

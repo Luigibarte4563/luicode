@@ -658,10 +658,19 @@ def test_network_host_without_authentication_is_rejected() -> None:
 
 @pytest.mark.tier1
 def test_network_host_is_allowed_with_proxy_authentication() -> None:
-    settings = Settings(HOST="0.0.0.0", PROXY_AUTH_ENABLED=True)
+    settings = Settings(
+        HOST="0.0.0.0", PROXY_AUTH_ENABLED=True, ANTHROPIC_AUTH_TOKEN="strong-secret"
+    )
 
     assert settings.host == "0.0.0.0"
     assert settings.proxy_auth_enabled is True
+
+
+@pytest.mark.tier1
+def test_proxy_auth_rejects_default_token() -> None:
+    with pytest.raises(ValidationError) as rejected:
+        Settings(PROXY_AUTH_ENABLED=True, ANTHROPIC_AUTH_TOKEN="luicode")
+    assert "default placeholder" in str(rejected.value)
 
 
 def test_env_precedence_e2e() -> None:

@@ -554,6 +554,7 @@ class CodeService:
         self, owner: _SessionRuntime, run_id: str, selection: HarnessSelection
     ) -> None:
         finished = owner.finished
+        close_connection = True
         try:
             connection = owner.connection
             if connection is not None and not connection.supports(selection):
@@ -612,6 +613,7 @@ class CodeService:
                 self._publish(owner, "run.updated")
                 self._schedule_interrupt(owner)
             await finished.wait()
+            close_connection = False
         except asyncio.CancelledError:
             await self._fail(
                 owner,
@@ -623,7 +625,8 @@ class CodeService:
         except Exception as exc:
             await self._fail(owner, run_id, _error_message(exc))
         finally:
-            await self._close_connection(owner)
+            if close_connection and not finished.is_set():
+                await self._close_connection(owner)
 
     async def _recover_locked(
         self, owner: _SessionRuntime, native: NativeThread
@@ -996,7 +999,6 @@ class CodeService:
             raise
         except Exception:
             owner.storage_failed = True
-            owner.finished.set()
             if owner.failure_task is None:
                 owner.failure_task = self._job(self._halt_storage(owner))
             raise

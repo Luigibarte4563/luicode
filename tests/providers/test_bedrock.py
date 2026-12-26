@@ -17,6 +17,7 @@ from tests.providers.support import (
 
 pytestmark = pytest.mark.xdist_group("providers_bedrock")  # Module-level marker
 
+
 pytestmark = pytest.mark.xdist_group("providers_bedrock")  # Module-level marker
 BEDROCK_MODEL = "openai.gpt-oss-120b"
 

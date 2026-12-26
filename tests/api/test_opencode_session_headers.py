@@ -21,6 +21,7 @@ from tests.providers.test_opencode import (
 
 pytestmark = pytest.mark.asyncio
 
+
 OPENCODE_USER_AGENT = "opencode/latest/2.0.10/cli"
 
 

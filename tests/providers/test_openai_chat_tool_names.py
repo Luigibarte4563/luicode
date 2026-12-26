@@ -1,8 +1,9 @@
 """Tests for OpenAI Chat tool name handling."""
 
-import pytest
 from copy import deepcopy
 from typing import Any
+
+import pytest
 
 from luicode.core.anthropic import ReasoningReplayMode
 from luicode.core.anthropic.models import MessagesRequest

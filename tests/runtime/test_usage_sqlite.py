@@ -229,6 +229,7 @@ async def test_timeseries_and_totals_share_the_requested_window(initialized_data
     await initialized_database.close()
 
     assert summary["totals"]["total_requests"] == 1
+    assert "unpriced_rows" in summary["totals"]
     assert len(summary["timeseries"]) == 1
 
 

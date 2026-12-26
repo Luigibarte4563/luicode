@@ -27,6 +27,7 @@ from tests.providers.support import (
 
 pytestmark = pytest.mark.xdist_group("providers_llm7")  # Module-level marker
 
+
 pytestmark = pytest.mark.xdist_group("providers_llm7")  # Module-level marker
 _MODEL = "openai/gpt-oss-120b"
 _SELECTOR_IDS = frozenset({"default", "fast", "pro"})

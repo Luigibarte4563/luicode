@@ -1,8 +1,9 @@
 """Protocol models live with the protocol logic that consumes them."""
 
-import pytest
 import subprocess
 import sys
+
+import pytest
 
 from luicode.core.anthropic import (
     MessagesRequest as PublicMessagesRequest,

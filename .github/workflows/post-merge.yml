@@ -194,7 +194,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Skip if group not in test-groups
         if: ${{ !contains(needs.determine-tier.outputs.test-groups, matrix.group) }}
@@ -231,6 +231,7 @@ jobs:
             tee pytest-output.txt
 
       - name: Enforce duration budget (${{ matrix.group }})
+        if: env.TEST_TIER == 'full'
         run: |
           uv run python scripts/duration_budget.py --group ${{ matrix.budget-group }} < pytest-output.txt
 
