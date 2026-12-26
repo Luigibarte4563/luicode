@@ -156,7 +156,7 @@ jobs:
       # Upload dependency cache as artifact for verify jobs to share
       - name: Upload dependency artifact
         if: steps.environment.outputs.dependencies-hit != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: deps-cache-ubuntu-latest-${{ github.sha }}
           path: ${{ steps.environment.outputs.dependencies-path }}
