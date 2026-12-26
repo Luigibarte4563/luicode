@@ -3,6 +3,8 @@
 import asyncio
 import time
 
+from dataclasses import replace as replace_dc
+
 import pytest
 import pytest_asyncio
 
@@ -231,6 +233,35 @@ async def test_timeseries_and_totals_share_the_requested_window(initialized_data
     assert summary["totals"]["total_requests"] == 1
     assert "unpriced_rows" in summary["totals"]
     assert len(summary["timeseries"]) == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.asyncio
+@pytest.mark.tier1
+async def test_summary_totals_include_input_and_output_tokens(initialized_database):
+    """get_summary must surface input, output, and combined token totals."""
+    now = int(time.time() * 1000)
+    await initialized_database.write_batch(
+        [
+            _request_row("input-output-a", now),
+            replace_dc(
+                _request_row("input-output-b", now + 1000),
+                input_tokens=200,
+                output_tokens=100,
+            ),
+        ],
+        [],
+    )
+    # close() drains the write queue before releasing the store, so the rows are
+    # committed and readable synchronously without racing the background writer.
+    await initialized_database.close()
+
+    summary = initialized_database.get_summary(since_ms=now - 60_000)
+
+    totals = summary["totals"]
+    assert totals["total_input"] == 300
+    assert totals["total_output"] == 150
+    assert totals["total_requests"] == 2
 
 
 @pytest.mark.tier1

@@ -45,11 +45,17 @@ def test_committed_usage_appears_without_a_reload(
 ) -> None:
     _open(page, admin_base_url)
     expect(page.locator("#totalRequests")).to_have_text("0")
+    expect(page.locator("#totalInputTokens")).to_have_text("—")
+    expect(page.locator("#totalOutputTokens")).to_have_text("—")
+    expect(page.locator("#totalTokens")).to_have_text("0")
 
     usage_control.run(usage_control.record("live-request-1"))
 
     # No navigation and no reload: the committed batch arrives over the feed.
     expect(page.locator("#totalRequests")).to_have_text("1", timeout=15_000)
+    expect(page.locator("#totalInputTokens")).to_have_text("100", timeout=15_000)
+    expect(page.locator("#totalOutputTokens")).to_have_text("50", timeout=15_000)
+    expect(page.locator("#totalTokens")).to_have_text("150", timeout=15_000)
 
 
 def test_live_updates_keep_the_open_request_log_panel(
