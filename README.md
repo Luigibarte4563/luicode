@@ -625,13 +625,12 @@ Stop all running luicode commands first, then choose one:
 
 | Command           | What you get                                                                                 |
 | ----------------- | -------------------------------------------------------------------------------------------- |
-| `luicode-update`  | The newest code from the `main` branch.                                                      |
-| `luicode-upgrade` | The newest published release tag, pinned to that release. Tells you if you're already on it. |
+| `luicode-update`  | The newest code from the `main` branch, or the newest published release tag when run as the update command. |
 
-Pinned installations only receive fixes when the next release is published, so `luicode-update` warns you that it is moving you back to `main`.
+Pinned installations only receive fixes when the next release is published.
 
 - Using local voice? Include `--voice-local` (macOS/Linux) or `-VoiceLocal` (Windows), plus your `--torch-backend` / `-TorchBackend` option if you used one.
-- If your installation doesn't have `luicode-update` or `luicode-upgrade` yet, run the [installer](#install) once to add them.
+- If your installation doesn't have `luicode-update` yet, run the [installer](#install) once to add it.
 
 ### Muse Code on native Windows
 

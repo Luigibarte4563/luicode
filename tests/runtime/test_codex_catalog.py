@@ -75,6 +75,7 @@ def test_build_codex_model_catalog_accepts_catalog_models():
     models = advertised["models"]
     assert isinstance(models, list) and len(models) == 1
     entry = models[0]
+    assert isinstance(entry, dict)
     assert entry["slug"] == "open_router/selected"
     assert entry["context_window"] == 32_000
     # supports_reasoning is False, so no reasoning levels are advertised

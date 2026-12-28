@@ -3,6 +3,7 @@ param(
     [string] $TorchBackend = "",
     [switch] $Rtk,
     [switch] $LatestRelease,
+    [switch] $UpdateOnly,
     [switch] $DryRun,
     [switch] $Help,
     [Parameter(ValueFromRemainingArguments = $true)]
@@ -13,6 +14,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
+$script:StepNumber = 0
+
 # Set to your luicode repository (owner/repo).
 $RepoSlug = "Luigibarte4563/luicode"
 $RepoArchiveUrl = "https://github.com/$RepoSlug/archive/refs/heads/main.zip"
@@ -20,7 +23,7 @@ $RepoArchiveUrl = "https://github.com/$RepoSlug/archive/refs/heads/main.zip"
 # GitHub API so the shell installer needs no jq, keeping both platforms in step.
 $RepoReleasesFeedUrl = "https://github.com/$RepoSlug/releases.atom"
 # Windows on ARM emulates x64, whose Python package ecosystem has broader wheel support.
-$PythonRequest = "cpython-3.14.0-windows-x86_64-none"
+$PythonRequest = "3.14"
 $MinUvVersion = "0.12.13"
 # A stale launcher on PATH must never stall the whole installation, so every
 # agent validation runs under a hard timeout instead of an open-ended call.
@@ -82,7 +85,6 @@ $LuicodeCommands = @(
     "luicode-aider",
     "luicode-jcode",
     "luicode-update",
-    "luicode-upgrade",
     "luicode-init",
     "luicode"
 )
@@ -112,6 +114,7 @@ Options:
   -TorchBackend VALUE    Use a uv PyTorch backend, such as cu130. Requires local voice.
   -Rtk                   Install and configure RTK for the selected coding agents.
   -LatestRelease         Install the newest published release tag instead of tracking main.
+  -UpdateOnly            Skip agent installs; only refresh luicode itself.
   -DryRun                Print commands without running them.
   -Help                  Show this help text.
 "@
@@ -120,8 +123,9 @@ Options:
 function Write-Step {
     param([string] $Message)
 
+    $script:StepNumber++
     Write-Host ""
-    Write-Host "==> $Message"
+    Write-Host "==> [$script:StepNumber/6] $Message"
 }
 
 function Test-InteractiveInstaller {
@@ -1811,6 +1815,7 @@ function Ensure-Uv {
         Write-Host "uv is not installed; installing the current standalone uv."
     }
 
+    Write-Host "Downloading uv from $UvInstallUrl"
     Invoke-DownloadedPowerShellInstaller -Url $UvInstallUrl -Name "uv"
     Prioritize-PathEntry (Get-UvInstallBinDirectory)
     Confirm-Uv
@@ -1819,6 +1824,7 @@ function Ensure-Uv {
 function Get-LatestReleaseTag {
     # The releases feed lists published releases newest-first, but that order is by
     # publish date, so sort by [version] to keep v1.0.10 ahead of v1.0.9.
+    Write-Host "Downloading $RepoReleasesFeedUrl"
     $response = Invoke-WebRequest -Uri $RepoReleasesFeedUrl -UseBasicParsing
     [xml] $feed = $response.Content
     if ($null -eq $feed.DocumentElement) {
@@ -1894,20 +1900,25 @@ function Write-WarningWhenReleasePinned {
             $pinned = (Get-Content -LiteralPath $pinFile -Raw -ErrorAction SilentlyContinue)
             if (-not [string]::IsNullOrWhiteSpace($pinned)) {
                 $pinned = $pinned.Trim()
-                Write-Warning "This installation is pinned to release $pinned by luicode-upgrade."
-                Write-Warning "This run installs from the main branch, so you will move back to main."
-                Write-Warning 'Run "luicode-upgrade" instead to stay on a published release.'
+                Write-Warning "This installation is pinned to release $pinned."
+                Write-Warning "luicode-update installs from the main branch, so you will move back to main."
             }
         }
     }
 }
 
 function Write-ReleasePin {
-    if (-not $LatestRelease) {
-        return
-    }
     $configDir = Join-Path $env:USERPROFILE ".luicode"
     $pinFile = Get-ReleasePinFile
+    if ([string]::IsNullOrWhiteSpace($script:LuicodeReleaseTag)) {
+        if ($DryRun) {
+            Write-Host "+ remove $pinFile"
+        }
+        elseif (Test-Path -LiteralPath $pinFile) {
+            Remove-Item -LiteralPath $pinFile -Force
+        }
+        return
+    }
     if ($DryRun) {
         Write-Host "+ write $script:LuicodeReleaseTag -> $pinFile"
         return
@@ -1915,7 +1926,7 @@ function Write-ReleasePin {
     if (-not (Test-Path -LiteralPath $configDir)) {
         New-Item -ItemType Directory -Path $configDir -Force | Out-Null
     }
-    # WriteAllText rather than Set-Content -Encoding utf8NoBOM: the luicode-upgrade.cmd
+    # WriteAllText rather than Set-Content -Encoding utf8NoBOM: the luicode-update.cmd
     # shim runs Windows PowerShell 5.1, where that encoding name does not exist.
     [IO.File]::WriteAllText($pinFile, "$script:LuicodeReleaseTag`n")
     Write-Host "Recorded release pin $script:LuicodeReleaseTag in $pinFile"
@@ -1927,7 +1938,7 @@ function Get-PackageSpec {
     # the install works on platforms with no trusted-publishing support, including
     # Android/Termux. A release upgrade swaps the branch archive for a tag archive.
     $archiveUrl = $RepoArchiveUrl
-    if ($LatestRelease) {
+    if ($LatestRelease -or $UpdateOnly) {
         $archiveUrl = "https://github.com/$RepoSlug/archive/refs/tags/$script:LuicodeReleaseTag.zip"
     }
     if ($VoiceLocal) {
@@ -1943,7 +1954,6 @@ function Install-Luicode {
         "tool",
         "install",
         "--force",
-        "--refresh-package",
         "luicode",
         "--python",
         $PythonRequest
@@ -1961,6 +1971,7 @@ function Install-Luicode {
         }
         $uvPath = $uvCommand.Source
     }
+    Write-Host "Downloading luicode from $packageSpec"
     Invoke-NativeCommand -FilePath $uvPath -Arguments $arguments
 }
 
@@ -2131,7 +2142,7 @@ if ((-not [string]::IsNullOrWhiteSpace($TorchBackend)) -and (-not $VoiceLocal)) 
 $script:OriginalOpenCode = Get-ApplicationCommand "opencode"
 Add-KnownBinDirectories
 
-if ($LatestRelease) {
+if ($LatestRelease -or $UpdateOnly) {
     Resolve-LatestRelease
     # After Add-KnownBinDirectories so the installed luicode-server answers.
     Stop-IfAlreadyOnLatestRelease
@@ -2154,7 +2165,7 @@ if (-not (Test-InteractiveInstaller)) {
     $script:InstallDsh = $hasDsh -or $hasDryRunToolchain -or (Test-DshToolchain)
 }
 
-if (Test-InteractiveInstaller) {
+if ($UpdateOnly -eq $false -and (Test-InteractiveInstaller)) {
     Write-Step "Choosing coding agents"
     Select-CodingAgents
 }
@@ -2162,8 +2173,10 @@ if (Test-InteractiveInstaller) {
 Write-Step "Ensuring uv $MinUvVersion or newer is installed"
 Ensure-Uv
 
-Ensure-SelectedCodingAgents
-Configure-RtkForSelectedAgents
+if ($UpdateOnly -eq $false) {
+    Ensure-SelectedCodingAgents
+    Configure-RtkForSelectedAgents
+}
 
 Write-Step "Installing or updating luicode"
 Install-Luicode

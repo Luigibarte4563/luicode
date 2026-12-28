@@ -34,11 +34,13 @@ LUICODE_MACOS_BUNDLE_ID="com.luicode.desktop"
 LUICODE_MACOS_OWNER_FILE=".luicode-owner"
 # Include every entry point plus the retired `luicode-init` so updates reject
 # older LUICODE processes before replacement.
-LUICODE_COMMANDS="luicode-desktop luicode-server luicode-claude luicode-codex luicode-pi luicode-opencode luicode-cline luicode-hermes luicode-dsh luicode-grok luicode-muse luicode-aider luicode-jcode luicode-update luicode-upgrade luicode-init luicode"
+LUICODE_COMMANDS="luicode-desktop luicode-server luicode-claude luicode-codex luicode-pi luicode-opencode luicode-cline luicode-hermes luicode-dsh luicode-grok luicode-muse luicode-aider luicode-jcode luicode-update luicode-init luicode"
 
 dry_run=0
 voice_local=0
 latest_release=0
+update_only=0
+step_number=0
 install_claude=1
 install_codex=1
 install_pi=1
@@ -101,6 +103,7 @@ Options:
   --torch-backend VALUE    Use a uv PyTorch backend, such as cu130. Requires local voice.
   --rtk                    Install and configure RTK for the selected coding agents.
   --latest-release         Install the newest published release tag instead of tracking main.
+  --update-only            Skip agent installs; only refresh luicode itself.
   --dry-run                Print commands without running them.
   --help                   Show this help text.
 USAGE
@@ -635,7 +638,8 @@ choose_coding_agents() {
 }
 
 step() {
-    printf '\n==> %s\n' "$1"
+    step_number=$((step_number + 1))
+    printf '\n==> [%d/6] %s\n' "$step_number" "$1"
 }
 
 quote_arg() {
@@ -1685,6 +1689,7 @@ ensure_uv() {
         printf 'uv is not installed; installing the current standalone uv.\n'
     fi
 
+    printf 'Downloading uv from %s\n' "$UV_INSTALL_URL"
     download_and_run "$UV_INSTALL_URL" sh "uv"
     uv_bin=$(uv_install_bin_directory) || return $?
     prioritize_path_entry "$uv_bin"
@@ -2194,6 +2199,9 @@ parse_args() {
             --latest-release)
                 latest_release=1
                 ;;
+            --update-only)
+                update_only=1
+                ;;
             --dry-run)
                 dry_run=1
                 ;;
@@ -2226,6 +2234,7 @@ latest_release_tag() {
     # The releases feed lists published releases newest-first, but that order is by
     # publish date, so sort by version to keep v1.0.10 ahead of v1.0.9. Portable
     # sort: -V is not available on the BSD userland that macOS ships.
+    printf 'Downloading %s\n' "$REPO_RELEASES_FEED_URL"
     feed=$(curl -fsSL "$REPO_RELEASES_FEED_URL") ||
         fail "Could not read $REPO_RELEASES_FEED_URL. Check your network connection."
     tag=$(printf '%s\n' "$feed" |
@@ -2279,14 +2288,20 @@ warn_when_release_pinned() {
     [ -f "$LUICODE_RELEASE_PIN_FILE" ] || return 0
     pinned=$(cat "$LUICODE_RELEASE_PIN_FILE" 2>/dev/null || true)
     [ -n "$pinned" ] || return 0
-    printf 'warning: this installation is pinned to release %s by luicode-upgrade.\n' "$pinned" >&2
-    printf 'This run installs from the main branch, so you will move back to main.\n' >&2
-    printf 'Run "luicode-upgrade" instead to stay on a published release.\n' >&2
+    printf 'warning: this installation is pinned to release %s.\n' "$pinned" >&2
+    printf "luicode-update installs from the main branch, so you will move back to main.\n" >&2
 }
 
 record_release_pin() {
-    [ "$latest_release" -eq 1 ] || return 0
     [ -n "${HOME:-}" ] || return 0
+    if [ -z "$LUICODE_RELEASE_TAG" ]; then
+        if [ "$dry_run" -eq 1 ]; then
+            print_command "rm -f $LUICODE_RELEASE_PIN_FILE"
+        else
+            rm -f "$LUICODE_RELEASE_PIN_FILE"
+        fi
+        return 0
+    fi
     if [ "$dry_run" -eq 1 ]; then
         print_command mkdir -p "$LUICODE_CONFIG_DIR"
         print_command "record $LUICODE_RELEASE_TAG in $LUICODE_RELEASE_PIN_FILE"
@@ -2304,7 +2319,7 @@ package_spec() {
     # Android/Termux. A release upgrade swaps the branch archive for a tag archive.
     # On Android/Termux, local Whisper is not supported.
     archive_url=$REPO_ARCHIVE_URL
-    if [ "$latest_release" -eq 1 ]; then
+    if [ "$latest_release" -eq 1 ] || [ "$update_only" -eq 1 ]; then
         archive_url="https://github.com/$REPO_SLUG/archive/refs/tags/$LUICODE_RELEASE_TAG.zip"
     fi
     if [ "$voice_local" -eq 1 ] && [ "$TERMUX" -eq 0 ]; then
@@ -2313,7 +2328,7 @@ package_spec() {
         printf 'luicode @ %s' "$archive_url"
     fi
     # Warn about main-tracking reproducibility
-    if [ "$latest_release" -eq 0 ] && [ "$dry_run" -eq 0 ]; then
+    if [ "$latest_release" -eq 0 ] && [ "$update_only" -eq 0 ] && [ "$dry_run" -eq 0 ]; then
         printf '\nWARNING: Installing from main branch (non-reproducible).\n' >&2
         printf 'The main branch zip changes over time. For reproducible installs, use --latest-release.\n' >&2
     fi
@@ -2328,21 +2343,23 @@ install_luicode() {
         if [ "$dry_run" -eq 1 ]; then
             print_command pkg install python nodejs
             if [ -n "$torch_backend" ]; then
-                print_command uv tool install --force --refresh-package luicode --torch-backend "$torch_backend" "$spec"
+                print_command uv tool install --force --python 3.14 --torch-backend "$torch_backend" luicode "$spec"
             else
-                print_command uv tool install --force --refresh-package luicode "$spec"
+                print_command uv tool install --force --python 3.14 luicode "$spec"
             fi
             return 0
         fi
         run pkg install python nodejs
-        run uv tool install --force --refresh-package luicode "$spec"
+        run uv tool install --force --python 3.14 luicode "$spec"
         return 0
     fi
 
     if [ -n "$torch_backend" ]; then
-        run uv tool install --force --refresh-package luicode --python "$PYTHON_VERSION" --torch-backend "$torch_backend" "$spec"
+        printf 'Downloading luicode from %s\n' "$archive_url"
+        run uv tool install --force --python 3.14 --torch-backend "$torch_backend" luicode "$spec"
     else
-        run uv tool install --force --refresh-package luicode --python "$PYTHON_VERSION" "$spec"
+        printf 'Downloading luicode from %s\n' "$archive_url"
+        run uv tool install --force --python 3.14 luicode "$spec"
     fi
 }
 
@@ -2457,11 +2474,15 @@ PLIST
 parse_args "$@"
 validate_args
 
-if [ "$latest_release" -eq 1 ]; then
-    # Checked here because resolving the tag needs curl, and require_command runs
-    # much later in the prerequisite pass.
+# Preserve the user's winning command before adding installer search paths.
+original_opencode_path=$(command -v opencode || true)
+add_known_bin_directories
+
+if [ "$update_only" -eq 1 ] || [ "$latest_release" -eq 1 ]; then
     require_command curl
     resolve_latest_release
+    # After add_known_bin_directories so the installed luicode-server answers.
+    stop_if_already_on_latest_release
 else
     warn_when_release_pinned
 fi
@@ -2475,14 +2496,6 @@ if [ "$TERMUX" -eq 1 ] && [ "$latest_release" -eq 0 ]; then
     exit 0
 fi
 
-# Preserve the user's winning command before adding installer search paths.
-original_opencode_path=$(command -v opencode || true)
-add_known_bin_directories
-
-# After the bin directories are on PATH so the installed luicode-server answers.
-if [ "$latest_release" -eq 1 ]; then
-    stop_if_already_on_latest_release
-fi
 # npm availability alone must not force Cline on: the detection report now
 # distinguishes a genuinely absent agent from a broken launcher already on PATH.
 if command -v cline >/dev/null 2>&1 || command -v npm >/dev/null 2>&1; then
@@ -2502,7 +2515,7 @@ if ! installer_is_interactive && ! command -v dsh >/dev/null 2>&1; then
     fi
 fi
 
-if installer_is_interactive; then
+if [ "$update_only" -eq 0 ] && installer_is_interactive; then
     step "Choosing coding agents"
     choose_coding_agents /dev/tty /dev/tty
 fi
@@ -2526,8 +2539,10 @@ fi
 step "Ensuring uv $MIN_UV_VERSION or newer is installed"
 ensure_uv
 
-ensure_selected_coding_agents
-configure_rtk_for_selected_agents
+if [ "$update_only" -eq 0 ]; then
+    ensure_selected_coding_agents
+    configure_rtk_for_selected_agents
+fi
 
 step "Installing or updating luicode"
 install_luicode

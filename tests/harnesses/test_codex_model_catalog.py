@@ -55,7 +55,10 @@ def test_codex_catalog_uses_direct_configured_and_cached_model_slugs() -> None:
     )
 
     models = catalog["models"]
-    assert models[0]["slug"] == "nvidia_nim/nvidia/nemotron-3-super"
+    assert isinstance(models, list)
+    first = models[0]
+    assert isinstance(first, dict)
+    assert first["slug"] == "nvidia_nim/nvidia/nemotron-3-super"
     assert _slugs(catalog) == [
         "nvidia_nim/nvidia/nemotron-3-super",
         "open_router/meta-llama/llama-3.3-70b",
@@ -74,7 +77,10 @@ def test_codex_catalog_omits_models_without_context_window() -> None:
     )
 
     # Both models default to 200k context window when none is reported
-    for model in catalog["models"]:
+    models = catalog["models"]
+    assert isinstance(models, list)
+    for model in models:
+        assert isinstance(model, dict)
         assert model["context_window"] == 200_000
 
 
@@ -96,7 +102,12 @@ def test_codex_catalog_preserves_vision_modalities() -> None:
     )
 
     # Vision model should have image modality
+    models = catalog["models"]
+    assert isinstance(models, list)
     vision_model = next(
-        m for m in catalog["models"] if m["slug"] == "open_router/vision-model"
+        m
+        for m in models
+        if isinstance(m, dict) and m["slug"] == "open_router/vision-model"
     )
+    assert isinstance(vision_model, dict)
     assert vision_model["input_modalities"] == ["text", "image"]

@@ -63,8 +63,6 @@ def validate(directory: Path, version: str) -> None:
     updater_names = {
         "luicode-update",
         "luicode-update.cmd",
-        "luicode-upgrade",
-        "luicode-upgrade.cmd",
     }
     require_files(
         set(wheel),

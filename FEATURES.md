@@ -368,7 +368,7 @@ uv sync --extra voice_local
 luicode-update
 
 # Install the newest published release tag instead
-luicode-upgrade
+luicode-update --latest-release
 ```
 
 ### Uninstall

@@ -17,6 +17,8 @@ class FakeRuntime(ProviderRuntime):
         super().__init__(settings)
         self.cleanup_calls = 0
         self.cleanup_error: Exception | None = None
+        self.cleanup_started: asyncio.Event | None = None
+        self.cleanup_release: asyncio.Event | None = None
         self.provider = MagicMock(spec=BaseProvider)
         self.provider.list_model_infos = AsyncMock(return_value=frozenset())
         self._model_cache = {}
@@ -40,12 +42,10 @@ class FakeRuntime(ProviderRuntime):
 
     async def cleanup(self) -> None:
         self.cleanup_calls += 1
-        started = getattr(self, "cleanup_started", None)
-        release = getattr(self, "cleanup_release", None)
-        if started is not None:
-            started.set()
-        if release is not None:
-            await release.wait()
+        if self.cleanup_started is not None:
+            self.cleanup_started.set()
+        if self.cleanup_release is not None:
+            await self.cleanup_release.wait()
         if self.cleanup_error is not None:
             raise self.cleanup_error
 
@@ -65,10 +65,10 @@ class RecordingModelCatalogPublisher:
         self.events: list[str] = []
         self.snapshots: list[tuple[str, tuple[str, ...]]] = []
 
-    def publish(self, snapshot) -> None:
+    def publish(self, runtime) -> None:
         self.events.append("publish")
-        model_ids = tuple(sorted(m.model_id for m in snapshot.model_infos))
-        self.snapshots.append((snapshot.settings.model, model_ids))
+        model_ids = tuple(sorted(m.model_id for m in runtime.model_infos))
+        self.snapshots.append((runtime.settings.model, model_ids))
 
 
 def _settings(model: str) -> Settings:

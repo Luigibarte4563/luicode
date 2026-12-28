@@ -52,13 +52,5 @@ def luicode_update() -> int:
     return _run_script("luicode-update")
 
 
-def luicode_upgrade() -> int:
-    return _run_script("luicode-upgrade")
-
-
 def luicode_update_cmd() -> int:
     return _run_script("luicode-update.cmd")
-
-
-def luicode_upgrade_cmd() -> int:
-    return _run_script("luicode-upgrade.cmd")

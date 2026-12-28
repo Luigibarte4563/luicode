@@ -193,7 +193,7 @@ present are not reinstalled, and your configuration and data are never touched.
 To move to a published release instead of tracking the main branch, run:
 
 ```sh
-luicode-upgrade
+luicode-update --latest-release
 ```
 
 This resolves the newest release tag and installs it with `uv tool` rather than

@@ -28,7 +28,6 @@ LUICODE_COMMANDS = (
     "luicode-aider",
     "luicode-jcode",
     "luicode-update",
-    "luicode-upgrade",
     "luicode-init",
     "luicode",
 )
@@ -1120,7 +1119,7 @@ def test_install_sh_reports_working_existing_agents_with_versions(
     result = posix_harness.run_interactive("\n")
 
     assert result.returncode == 0, result.stdout
-    assert "==> Detecting existing coding agents" in result.stdout
+    assert "Detecting existing coding agents" in result.stdout
     assert (
         "Claude Code\n  ok found and working\n  Version: claude 1.0.0" in result.stdout
     )
@@ -1311,8 +1310,7 @@ def test_install_sh_fresh_install_is_verified(posix_harness: PosixHarness) -> No
     assert calls.index(aider_install) < calls.index("aider:--version")
     assert any(
         call.startswith(
-            "uv:tool install --force --refresh-package luicode "
-            "--python 3.14.0 luicode @ "
+            "uv:tool install --force --python 3.14 luicode @ "
             "https://github.com/Luigibarte4563/luicode/archive/refs/heads/main.zip"
         )
         for call in calls
@@ -2333,11 +2331,74 @@ def test_install_sh_voice_flags_only_change_luicode_spec(
     install_calls = [
         call
         for call in posix_harness.calls()
-        if "tool install" in call and "--refresh-package luicode" in call
+        if "tool install" in call and "--force --python 3.14 luicode" in call
     ]
     assert len(install_calls) == 1
     assert package in install_calls[0]
     assert ("--torch-backend cu130" in install_calls[0]) == ("cu130" in args)
+
+
+@pytest.mark.tier1
+def test_install_sh_update_only_skips_agent_installs(
+    posix_harness: PosixHarness,
+) -> None:
+    posix_harness.add_uv("0.12.13")
+    result = posix_harness.run("--update-only")
+
+    assert result.returncode == 0, result.stderr
+    calls = posix_harness.calls()
+    assert any(
+        call.startswith(
+            "uv:tool install --force --python 3.14 luicode @ "
+            "https://github.com/Luigibarte4563/luicode/archive/refs/tags/"
+        )
+        for call in calls
+    )
+    assert not any(
+        call.endswith(":--version") for call in calls if "install" not in call
+    )
+    assert not any("claude-install" in call for call in calls)
+    assert not any("codex-install" in call for call in calls)
+    assert "uv:tool update-shell" in calls
+
+
+@pytest.mark.tier1
+def test_install_sh_update_only_uses_tag_and_no_refresh(
+    posix_harness: PosixHarness,
+) -> None:
+    posix_harness.add_uv("0.12.13")
+    result = posix_harness.run("--update-only")
+
+    assert result.returncode == 0, result.stderr
+    calls = posix_harness.calls()
+    install_call = next(
+        call
+        for call in calls
+        if call.startswith("uv:tool install --force --python 3.14 luicode @")
+    )
+    assert "archive/refs/tags/" in install_call
+    assert "main.zip" not in install_call
+    assert "--refresh-package" not in install_call
+
+
+@pytest.mark.tier1
+def test_install_sh_already_on_latest_release_exits_early(
+    posix_harness: PosixHarness,
+) -> None:
+    posix_harness.add_uv("0.12.13")
+    _write_executable(
+        posix_harness.bin_dir / "luicode-server",
+        _posix_command("luicode-server", version_output="luicode 1.2.3"),
+    )
+    result = posix_harness.run("--latest-release")
+
+    assert result.returncode == 0, result.stderr
+    calls = posix_harness.calls()
+    assert (
+        "Already on the newest release" in result.stdout
+        or "already on the newest release" in result.stdout
+    )
+    assert not any("tool install" in call for call in calls)
 
 
 @pytest.mark.parametrize("flag", ("--voice-nim", "--voice-all"))
@@ -2393,7 +2454,7 @@ def test_install_sh_rechecks_for_luicode_process_before_tool_replacement(
     assert result.returncode != 0
     assert "luicode-server (PID 4242)" in result.stderr
     assert not any(
-        "--refresh-package luicode" in call for call in posix_harness.calls()
+        "--force --python 3.14 luicode" in call for call in posix_harness.calls()
     )
 
 
@@ -3229,6 +3290,47 @@ $installer = [scriptblock]::Create($installerSource)
     return harness
 
 
+class TestPowerShellUpdateOnly:
+    @pytest.mark.tier1
+    def test_powershell_update_only_skips_agent_installs(
+        self, powershell_harness: PowerShellHarness
+    ) -> None:
+        powershell_harness.add_uv("0.12.13")
+        result = powershell_harness.run("-UpdateOnly")
+
+        assert result.returncode == 0, result.stderr
+        calls = powershell_harness.calls()
+        assert any(
+            call.startswith(
+                'uv:tool install --force luicode --python 3.14 "luicode @ https://github.com/Luigibarte4563/luicode/archive/refs/tags/'
+            )
+            for call in calls
+        )
+        assert not any("claude-install" in call for call in calls)
+        assert not any("codex-install" in call for call in calls)
+        assert "uv:tool update-shell" in calls
+
+    @pytest.mark.tier1
+    def test_powershell_update_only_uses_tag_and_no_refresh(
+        self, powershell_harness: PowerShellHarness
+    ) -> None:
+        powershell_harness.add_uv("0.12.13")
+        result = powershell_harness.run("-UpdateOnly")
+
+        assert result.returncode == 0, result.stderr
+        calls = powershell_harness.calls()
+        install_call = next(
+            call
+            for call in calls
+            if call.startswith(
+                'uv:tool install --force luicode --python 3.14 "luicode @ https://github.com/Luigibarte4563/luicode/archive/refs/tags/'
+            )
+        )
+        assert "archive/refs/tags/" in install_call
+        assert "main.zip" not in install_call
+        assert "--refresh-package" not in install_call
+
+
 class TestPowerShellModuleIsolation:
     @pytest.fixture(autouse=True)
     def unrelated_host_module(self, tmp_path, monkeypatch):
@@ -3470,7 +3572,7 @@ def test_install_ps1_reports_working_existing_agents_with_versions(
     result = powershell_harness.run_interactive([""])
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "==> Detecting existing coding agents" in result.stdout
+    assert "Detecting existing coding agents" in result.stdout
     assert (
         "Claude Code\n  ok found and working\n  Version: claude 1.0.0" in result.stdout
     )
@@ -3732,7 +3834,7 @@ def _assert_setup_preserves_other_commands(
         assert not any(call.startswith("stale-uv:tool") for call in calls)
     else:
         assert not any(call.startswith(f"stale-{other}:") for call in calls)
-    assert any("--refresh-package luicode" in call for call in calls)
+    assert any("--force luicode --python 3.14" in call for call in calls)
 
 
 @pytest.mark.parametrize(
@@ -4062,8 +4164,7 @@ def test_install_ps1_fresh_install_is_verified(
     assert calls.index(aider_install) < calls.index("aider:--version")
     assert any(
         call.startswith(
-            "uv:tool install --force --refresh-package luicode "
-            "--python cpython-3.14.0-windows-x86_64-none "
+            "uv:tool install --force luicode --python 3.14 "
             '"luicode @ '
             'https://github.com/Luigibarte4563/luicode/archive/refs/heads/main.zip"'
         )
@@ -5048,7 +5149,7 @@ def test_install_ps1_voice_flags_only_change_luicode_spec(
     install_calls = [
         call
         for call in powershell_harness.calls()
-        if "tool install" in call and "--refresh-package luicode" in call
+        if "tool install" in call and "--force luicode --python 3.14" in call
     ]
     assert len(install_calls) == 1
     assert package in install_calls[0]
@@ -5114,7 +5215,7 @@ def test_install_ps1_rechecks_for_luicode_process_before_tool_replacement(
     assert result.returncode != 0
     assert "luicode-server (PID 4242)" in result.stderr
     assert not any(
-        "--refresh-package luicode" in call for call in powershell_harness.calls()
+        "--force luicode --python 3.14" in call for call in powershell_harness.calls()
     )
 
 
@@ -5147,8 +5248,10 @@ def test_installers_use_native_clients_and_single_python_selection() -> None:
         # and the archive path rather than a single expanded literal.
         assert "Luigibarte4563/luicode" in text
         assert "archive/refs/heads/main.zip" in text
+        assert "archive/refs/tags/" in text
         assert "python install" not in text
-        assert "--refresh-package" in text
+        assert "--force" in text
+        assert "--refresh-package" not in text
         assert "tool update-shell" in text
         assert "--python" in text
 
@@ -5167,7 +5270,7 @@ def test_installers_use_native_clients_and_single_python_selection() -> None:
 def test_install_ps1_uses_x64_python_for_windows_arm_compatibility() -> None:
     powershell = (_repo_root() / "scripts" / "install.ps1").read_text(encoding="utf-8")
 
-    assert '$PythonRequest = "cpython-3.14.0-windows-x86_64-none"' in powershell
+    assert '$PythonRequest = "3.14"' in powershell
 
 
 @pytest.mark.parametrize("powershell", _powershells())

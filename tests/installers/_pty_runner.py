@@ -10,7 +10,7 @@ def main() -> int:
     #  - a raw wait-status (what os.waitpid() returns as the 'status'),
     #  - or an already-normalized exit code (depending on Python/platform).
     # Accept both by attempting waitstatus_to_exitcode first, then falling back.
-    spawn = pty.spawn
+    spawn = pty.__dict__["spawn"]
     status = spawn(sys.argv[1:])
     try:
         return os.waitstatus_to_exitcode(status)

@@ -500,7 +500,7 @@ async def test_terminal_storage_failure_drains_the_native_dispatcher(
 
     original_prepare = harness.prepare
 
-    async def select(model, effort, mode):
+    async def select(_self, model, effort, mode):
         selection = await original_prepare(model, effort, mode)
 
         async def open_native(cwd, sink):
@@ -523,7 +523,7 @@ async def test_terminal_storage_failure_drains_the_native_dispatcher(
         selection.open = open_native  # Replace open on the selection, not harness
         return selection
 
-    harness.prepare = select  # Replace harness.prepare with our wrapped version
+    monkeypatch.setattr(FakeHarness, "prepare", select)
     store = SQLiteCodeStore(tmp_path / "code.db", tmp_path / "code.lock")
     save = store.save_progress
     rejected = []
@@ -633,7 +633,9 @@ async def test_malformed_frame_reports_closed_only_after_process_termination(
 
     async def receive(event):
         if event.kind == "closed":
-            returncodes.append(native.process.returncode)
+            returncodes.append(
+                native.process.returncode if native.process is not None else None
+            )
             closed.set()
 
     native = CodexAppServer(

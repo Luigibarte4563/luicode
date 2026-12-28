@@ -54,9 +54,7 @@ luicode-muse = "luicode.cli.launchers.muse:launch"
 luicode-aider = "luicode.cli.launchers.aider:launch"
 luicode-jcode = "luicode.cli.launchers.jcode:launch"
 luicode-update = "luicode.cli.updater:luicode_update"
-luicode-upgrade = "luicode.cli.updater:luicode_upgrade"
 "luicode-update.cmd" = "luicode.cli.updater:luicode_update_cmd"
-"luicode-upgrade.cmd" = "luicode.cli.updater:luicode_upgrade_cmd"
 
 [project.gui-scripts]
 luicode-desktop = "luicode.cli.desktop_entrypoint:launch"
@@ -69,8 +67,6 @@ packages = ["src/luicode"]
 [tool.hatch.build.targets.wheel.shared-scripts]
 "scripts/update/luicode-update" = "luicode-update"
 "scripts/update/luicode-update.cmd" = "luicode-update.cmd"
-"scripts/update/luicode-upgrade" = "luicode-upgrade"
-"scripts/update/luicode-upgrade.cmd" = "luicode-upgrade.cmd"
 
 [tool.hatch.version]
 source = "regex"

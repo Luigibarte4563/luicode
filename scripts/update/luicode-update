@@ -1,4 +1,5 @@
 #!/bin/sh
 set -eu
+printf 'luicode-update: starting...\n'
 installer=$(curl -fsSL "https://raw.githubusercontent.com/Luigibarte4563/luicode/main/scripts/install.sh")
-exec sh -c "$installer" sh "$@"
+exec sh -c "$installer" sh --update-only "$@"

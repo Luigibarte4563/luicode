@@ -59,7 +59,7 @@ class CodexAppServer:
         self.generation = str(uuid.uuid4())
         self._protocol = None
         self._turn_id = 0
-        self._pending: dict[int, tuple[str, asyncio.Future]] = {}
+        self._pending: dict[str | int, tuple[str, asyncio.Future]] = {}
         self._prompts: dict = {}
         self._queue: asyncio.Queue = asyncio.Queue()
         self._sink_queue: asyncio.Queue = asyncio.Queue()
@@ -196,8 +196,11 @@ class CodexAppServer:
             "item/commandExecution/requestApproval",
             "item/fileChange/requestApproval",
         }:
+            request_id = data.get("id")
+            if not isinstance(request_id, (str, int)):
+                return None
             try:
-                native_prompt = NativePrompt(method, data.get("id"), params)
+                native_prompt = NativePrompt(method, request_id, params)
                 self._prompts[native_prompt.request_id] = native_prompt
                 prompt_request = replace(native_prompt.request(), turn_id=None)
                 return HarnessEvent(

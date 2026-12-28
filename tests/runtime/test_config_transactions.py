@@ -1,6 +1,6 @@
 import asyncio
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -55,10 +55,7 @@ def _prepared(
 
 @dataclass
 class TrackingFactory:
-    runtimes: list | None = None
-
-    def __post_init__(self):
-        self.runtimes = []
+    runtimes: list = field(default_factory=list)
 
     def __call__(self, settings: Settings):
         from luicode.providers.runtime.runtime import ProviderRuntime
