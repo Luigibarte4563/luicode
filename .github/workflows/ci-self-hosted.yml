@@ -35,7 +35,7 @@ jobs:
   # Self-hosted runners don't need cache warm-up - cache persists
   quality:
     name: Quality checks
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
@@ -66,7 +66,7 @@ jobs:
 
   pytest:
     name: pytest (self-hosted)
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
@@ -95,7 +95,7 @@ jobs:
 
   playwright:
     name: playwright (self-hosted)
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
@@ -135,7 +135,7 @@ jobs:
   # Duration budget enforcement
   duration-budget:
     name: Test duration budget check
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
