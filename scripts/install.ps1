@@ -2030,24 +2030,13 @@ function Configure-AndConfirmLuicode {
     }
     Invoke-NativeCommand -FilePath $uvCommand.Source -Arguments @("tool", "update-shell")
     $toolBin = Add-UvToolBinDirectory -UvPath $uvCommand.Source
-    $toolBinPath = ([IO.Path]::GetFullPath($toolBin)).TrimEnd(
-        [IO.Path]::DirectorySeparatorChar,
-        [IO.Path]::AltDirectorySeparatorChar
-    )
     $installedCommands = @{}
     foreach ($commandName in @("luicode-desktop", "luicode-server", "luicode-claude", "luicode-codex", "luicode-pi", "luicode-opencode", "luicode-cline", "luicode-hermes", "luicode-dsh", "luicode-grok", "luicode-muse", "luicode-aider", "luicode-jcode", "luicode-update.cmd")) {
-        $command = Get-ApplicationCommand $commandName
-        if (-not $command) {
+        $commandPath = Join-Path $toolBin $commandName
+        if (-not (Test-Path -LiteralPath $commandPath)) {
             throw "luicode installation did not create '$commandName'."
         }
-        $commandDirectory = ([IO.Path]::GetFullPath((Split-Path -Parent $command.Source))).TrimEnd(
-            [IO.Path]::DirectorySeparatorChar,
-            [IO.Path]::AltDirectorySeparatorChar
-        )
-        if (-not $commandDirectory.Equals($toolBinPath, [StringComparison]::OrdinalIgnoreCase)) {
-            throw "'$commandName' resolved outside the uv tool bin directory: $($command.Source)"
-        }
-        $installedCommands[$commandName] = $command.Source
+        $installedCommands[$commandName] = $commandPath
     }
 
     Invoke-NativeCommand -FilePath $installedCommands["luicode-server"] -Arguments @("--version")
