@@ -1954,7 +1954,6 @@ function Install-Luicode {
         "tool",
         "install",
         "--force",
-        "luicode",
         "--python",
         $PythonRequest
     )

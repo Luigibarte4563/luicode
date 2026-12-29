@@ -2343,23 +2343,23 @@ install_luicode() {
         if [ "$dry_run" -eq 1 ]; then
             print_command pkg install python nodejs
             if [ -n "$torch_backend" ]; then
-                print_command uv tool install --force --python 3.14 --torch-backend "$torch_backend" luicode "$spec"
+                print_command uv tool install --force --python 3.14 --torch-backend "$torch_backend" "$spec"
             else
-                print_command uv tool install --force --python 3.14 luicode "$spec"
+                print_command uv tool install --force --python 3.14 "$spec"
             fi
             return 0
         fi
         run pkg install python nodejs
-        run uv tool install --force --python 3.14 luicode "$spec"
+        run uv tool install --force --python 3.14 "$spec"
         return 0
     fi
 
     if [ -n "$torch_backend" ]; then
         printf 'Downloading luicode from %s\n' "$archive_url"
-        run uv tool install --force --python 3.14 --torch-backend "$torch_backend" luicode "$spec"
+        run uv tool install --force --python 3.14 --torch-backend "$torch_backend" "$spec"
     else
         printf 'Downloading luicode from %s\n' "$archive_url"
-        run uv tool install --force --python 3.14 luicode "$spec"
+        run uv tool install --force --python 3.14 "$spec"
     fi
 }
 

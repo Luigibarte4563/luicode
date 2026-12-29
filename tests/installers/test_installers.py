@@ -1309,10 +1309,9 @@ def test_install_sh_fresh_install_is_verified(posix_harness: PosixHarness) -> No
     assert calls.index("uv:--version") < calls.index("claude-install")
     assert calls.index(aider_install) < calls.index("aider:--version")
     assert any(
-        call.startswith(
-            "uv:tool install --force --python 3.14 luicode @ "
-            "https://github.com/Luigibarte4563/luicode/archive/refs/heads/main.zip"
-        )
+        "--force --python 3.14" in call
+        and "luicode @" in call
+        and "archive/refs/heads/main.zip" in call
         for call in calls
     )
     assert not any(call.startswith("git:") for call in calls)
@@ -3301,9 +3300,9 @@ class TestPowerShellUpdateOnly:
         assert result.returncode == 0, result.stderr
         calls = powershell_harness.calls()
         assert any(
-            call.startswith(
-                'uv:tool install --force luicode --python 3.14 "luicode @ https://github.com/Luigibarte4563/luicode/archive/refs/tags/'
-            )
+            "--force --python 3.14" in call
+            and "luicode @" in call
+            and "archive/refs/tags/" in call
             for call in calls
         )
         assert not any("claude-install" in call for call in calls)
@@ -3322,11 +3321,10 @@ class TestPowerShellUpdateOnly:
         install_call = next(
             call
             for call in calls
-            if call.startswith(
-                'uv:tool install --force luicode --python 3.14 "luicode @ https://github.com/Luigibarte4563/luicode/archive/refs/tags/'
-            )
+            if "--force --python 3.14" in call
+            and "luicode @" in call
+            and "archive/refs/tags/" in call
         )
-        assert "archive/refs/tags/" in install_call
         assert "main.zip" not in install_call
         assert "--refresh-package" not in install_call
 
@@ -3834,7 +3832,7 @@ def _assert_setup_preserves_other_commands(
         assert not any(call.startswith("stale-uv:tool") for call in calls)
     else:
         assert not any(call.startswith(f"stale-{other}:") for call in calls)
-    assert any("--force luicode --python 3.14" in call for call in calls)
+    assert any("--force --python 3.14" in call for call in calls)
 
 
 @pytest.mark.parametrize(
@@ -4163,11 +4161,9 @@ def test_install_ps1_fresh_install_is_verified(
     assert calls.index("uv:--version") < calls.index("claude-install")
     assert calls.index(aider_install) < calls.index("aider:--version")
     assert any(
-        call.startswith(
-            "uv:tool install --force luicode --python 3.14 "
-            '"luicode @ '
-            'https://github.com/Luigibarte4563/luicode/archive/refs/heads/main.zip"'
-        )
+        "--force --python 3.14" in call
+        and "luicode @" in call
+        and "archive/refs/heads/main.zip" in call
         for call in calls
     )
     assert not any(call.startswith("git:") for call in calls)
@@ -5149,7 +5145,7 @@ def test_install_ps1_voice_flags_only_change_luicode_spec(
     install_calls = [
         call
         for call in powershell_harness.calls()
-        if "tool install" in call and "--force luicode --python 3.14" in call
+        if "tool install" in call and "--force --python 3.14" in call
     ]
     assert len(install_calls) == 1
     assert package in install_calls[0]
@@ -5215,7 +5211,7 @@ def test_install_ps1_rechecks_for_luicode_process_before_tool_replacement(
     assert result.returncode != 0
     assert "luicode-server (PID 4242)" in result.stderr
     assert not any(
-        "--force luicode --python 3.14" in call for call in powershell_harness.calls()
+        "--force --python 3.14" in call for call in powershell_harness.calls()
     )
 
 
